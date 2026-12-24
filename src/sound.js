@@ -1,13 +1,13 @@
 /* ---------- Sound ----------
    The bells come from recordings made at Great St Mary's (see bells/), packed in one file
-   for the belfry and another for the staircase. Neither is fetched until it's wanted. Once you press Listen, every
+   that isn't fetched until it's wanted. Once you press Listen, every
    blow in the next second or two is booked with the audio clock, so the striking stays exactly as the band rang it
    even if the page is busy. */
 const Sound = (() => {
   let ctx = null, bus, knocks, out, epoch, booked = 0, timer = 0, on = false, asked = 0, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null, mine = 0, muffled = () => false;
   const LOUD = 1.25;                                       // the samples are kept near full scale; this is their place in the mix
   const KNOCK = [3.4, .07];                                // the clapper's knock on the stairs, low and high, set to stand out as it does in the staircase recordings
-  const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley'];
+  const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley', 'fen', 'breeze'];
   const echoCode = document.getElementById('echo').textContent, setOf = () => 'belfry';          // every place is worked out from the bells as recorded in the belfry
   let echoed; const echoing = new Promise(f => { echoed = f; }), check = () => { if (KINDS.every(k => echoes[k])) echoed(); };
   const echoHere = () => { const el = document.createElement('script'); el.textContent = echoCode; document.head.append(el); for (const kind of KINDS) echoes[kind] = placeEcho(kind, RATE); check(); };   // no workers allowed
@@ -53,14 +53,20 @@ const Sound = (() => {
   // places to stand. In the belfry the bells are close and all round you, almost dry, as they are in the recordings, which were all made there. The
   // other places are worked out from that: the stairs take off the top, as measured in a recording made on them. Outside they come from one tower, softer in the top, and the street answers.
   const hall = kind => {
-    const [dry, wet, level] = { belfry: [.95, .05, .73], outside: [.9, .12, 1.28], stairs: [.8, .34, .78], valley: [.12, 1, .09] }[kind];
-    const enter = node('Gain'), leave = node('Gain', { gain: 0 }), echo = node('Convolver', { normalize: false, buffer: echoBuffer(kind) }), trim = node('Gain', { gain: level });
-    let head = enter;
-    if (kind === 'outside') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -10 }), l = node('BiquadFilter', { type: 'lowshelf', frequency: 420, gain: 1 }), m = node('Gain', { channelCount: 1, channelCountMode: 'explicit' }); chain(enter, m, l, a); head = a; }
+    const [dry, wet, level] = { belfry: [.95, .05, .73], outside: [.9, .12, 1.12], stairs: [.8, .34, .78], valley: [.12, 1, .09], fen: [0, .62, .14] }[kind];
+    const enter = node('Gain'), leave = node('Gain', { gain: 0 }), echo = node('Convolver', { normalize: false, buffer: echoBuffer(kind) }), trim = node('Gain', { gain: level }), wetness = node('Gain', { gain: wet });
+    const sway = (to, ...waves) => { for (const [f, depth] of waves) { const o = node('Oscillator', { frequency: f }), d = node('Gain', { gain: depth }); chain(o, d).start(); d.connect(to); } };      // the wind carries it
+    let head = enter, into = trim;
+    if (kind === 'outside') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -10 }), l = node('BiquadFilter', { type: 'lowshelf', frequency: 420, gain: 0 }), m = node('Gain', { channelCount: 1, channelCountMode: 'explicit' }); chain(enter, m, l, a); head = a; }
     if (kind === 'stairs') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 800, gain: -16 }), b = node('BiquadFilter', { type: 'highshelf', frequency: 3200, gain: -12 }), c = node('BiquadFilter', { type: 'lowshelf', frequency: 320, gain: 4 }); chain(enter, a, b, c); head = c; }
     if (kind === 'valley') { const a = node('BiquadFilter', { type: 'lowpass', frequency: 1900, Q: .5 }), b = node('BiquadFilter', { type: 'highpass', frequency: 170, Q: .5 }); chain(enter, a, b); head = b; }
-    chain(head, node('Gain', { gain: dry }), trim); chain(head, echo, node('Gain', { gain: wet }), trim); trim.connect(leave);
-    if (kind === 'valley') for (const [f, depth] of [[.13, .2], [.31, .13], [.07, .16]]) { const o = node('Oscillator', { frequency: f }), d = node('Gain', { gain: depth * level }); chain(o, d).start(); d.connect(trim.gain); }   // the wind carries it
+    // The tower is one point far across the fen, and the paths the sound takes are its echo (see echo.js). It drifts between two states of the air, and the top comes and goes most
+    if (kind === 'fen') {
+      const a = node('BiquadFilter', { type: 'highpass', frequency: 200, Q: .5, channelCount: 1, channelCountMode: 'explicit' }), top = node('BiquadFilter', { type: 'highshelf', frequency: 900, gain: 3 }), other = node('Convolver', { normalize: false, buffer: echoBuffer('breeze') }), breeze = node('Gain', { gain: wet });
+      chain(enter, a, other, breeze, top, trim); head = a; into = top; sway(wetness.gain, [.061, .3]); sway(breeze.gain, [.061, -.3]); sway(top.gain, [.23, 2.4], [.137, 2]); sway(trim.gain, [.097, .22 * level], [.19, .12 * level]);
+    }
+    if (kind === 'valley') sway(trim.gain, [.13, .2 * level], [.31, .13 * level], [.07, .16 * level]);
+    chain(head, node('Gain', { gain: dry }), into); chain(head, echo, wetness, into); trim.connect(leave);
     // on the stairs each blow also comes through the stone as a knock: the first few hundredths of a second of the clapper landing, on their own
     let knock; if (kind === 'stairs') { knock = node('Gain'); const low = node('BiquadFilter', { type: 'lowpass', frequency: 750, Q: .6 }); chain(knock, node('BiquadFilter', { type: 'bandpass', frequency: 430, Q: 1.2 }), low, node('Gain', { gain: KNOCK[0] }), trim); chain(low, node('Gain', { gain: KNOCK[0] * .35 }), echo); chain(knock, node('BiquadFilter', { type: 'highpass', frequency: 1800, Q: .5 }), node('BiquadFilter', { type: 'lowpass', frequency: 5500, Q: .5 }), node('Gain', { gain: KNOCK[1] }), trim); }
     leave.connect(out); return { enter, leave, knock };
@@ -96,7 +102,11 @@ const Sound = (() => {
     const s = node('BufferSource', { buffer: pick(sets[setOf(where)][b][back], take) }), g = node('Gain', { gain: level * LOUD }), e = epoch;
     // half-muffled: a leather pad on one side of the clapper, so the backstroke comes as a dull echo of the handstroke
     let last = g; if (back && muffled()) { last = node('BiquadFilter', { type: 'lowpass', frequency: 620, Q: .4 }); g.connect(last); level *= .5; g.gain.value = level * LOUD; }
-    if (where === 'outside') { g.gain.setValueAtTime(level * LOUD, at + .04); g.gain.setTargetAtTime(level * LOUD * .35, at + .04, .7); }   // at a distance the hum is soon lost: set so the blows stand out as they do in the recording from outside
+    // away from the tower you hear the bell and not the clapper landing on it: each blow swells in over a few hundredths of a second, its top last, and the hum is soon lost
+    if (where !== 'belfry' && where !== 'stairs') {
+      const soft = node('BiquadFilter', { type: 'lowpass', frequency: 1000, Q: .5 }), full = level * LOUD; last.connect(soft); last = soft; soft.frequency.setValueAtTime(1000, at + .02); soft.frequency.setTargetAtTime(7000, at + .02, .06);
+      g.gain.setValueAtTime(0, at); g.gain.setTargetAtTime(full, at, .005); g.gain.setTargetAtTime(full * .4, at + .25, .8);
+    }
     let k; if (where === 'stairs' && !(back && muffled())) { k = node('Gain', { gain: 0 }); k.gain.setValueAtTime(level * LOUD, at); k.gain.setTargetAtTime(0, at + .012, .009); chain(s, k, e.k); }
     s.connect(g); last.connect(e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); last.disconnect(); k?.disconnect(); };
   };

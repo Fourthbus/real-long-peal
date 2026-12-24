@@ -30,8 +30,8 @@ const Scene = (() => {
   };
   const ramp = (stops, v) => { const p = clamp(v) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(p)); return mix(stops[k], stops[k + 1], p - k); };
 
-  let W = 0, H = 0, cx = 0, gy = 0, s = 1, wide = true, roof = 0, edge = 0, L = null;
-  const size = o => { ({ W, H, cx, gy, s, wide, roof, edge } = o); };        // roof: how high the sun may climb, clear of the words; edge: the frame's width
+  let W = 0, H = 0, cx = 0, gy = 0, s = 1, wide = true, roof = 0, edge = 0, stand = 'belfry', L = null;
+  const size = o => { ({ W, H, cx, gy, s, wide, roof, edge, stand } = o); };        // roof: how high the sun may climb, clear of the words; edge: the frame's width; stand: where you're listening from
 
   // everything about the light at one moment
   const lightAt = (sun, moon, when) => {
@@ -87,11 +87,9 @@ const Scene = (() => {
   const place = (hy, reach) => (az, alt) => { const far = Math.max(60, (az < 0 ? cx : W - cx) - edge - 34), u = Math.abs(az) / 90 * reach * (wide ? 1.36 : 1.06); return [cx + Math.sign(az) * far * Math.tanh(u / far), hy + 14 - Math.sign(alt) * Math.pow(Math.abs(alt) / 70, .42) * (hy - roof - 44)]; };
   const azimuthAt = x => { const far = Math.max(60, (x < cx ? cx : W - cx) - edge - 34), reach = Math.max(W / 2, 330) * (wide ? 1.36 : 1.06); return Math.sign(x - cx) * Math.atanh(Math.min(.97, Math.abs(x - cx) / far)) * far / reach * 90; };
 
-  /* --- the whole view --- */
-  const land = (g, t, light) => {
-    L = light;
-    const { tint, sky, sun, moon, night } = L, hy = gy - (wide ? 128 : 74) * Math.min(1, s * 1.05), reach = Math.max(W / 2, 330);
-    const spot = place(hy, reach);
+  /* --- the sky --- */
+  const heavens = (g, t, hy) => {
+    const { sky, sun, moon, night } = L, spot = place(hy, Math.max(W / 2, 330));
     // sky in flat bands, closing up toward the horizon
     const N = 11; for (let k = 0; k < N; k++) { const a = Math.pow(k / N, .82), b = Math.pow((k + 1) / N, .82); box(g, 0, Math.floor(a * (hy + 40)), W, Math.ceil((b - a) * (hy + 40)) + 1, css(ramp(sky, (k + .15) / (N - .7)))); }
     // sown with trefoils, like the board's green ground
@@ -118,6 +116,12 @@ const Scene = (() => {
       const w = (120 + rand(k + day) * 190) * (wide ? 1 : .6), x = ((hours * (9 + k * 3) + rand(k * 5.1 + day) * 4000) % (W + 2 * w)) - w, y = hy * (.18 + rand(k * 2.2 + day * 1.3) * .5);
       g.fillStyle = css(cloud, .85); g.beginPath(); for (const [dx, dy, r] of [[0, 0, 1], [.24, -.055, .6], [-.2, .05, .7]]) g.roundRect(x + dx * w - w * r / 2, y + dy * w, w * r, w * .06, w * .03); g.fill();
     }
+  };
+
+  /* --- the whole view, from the street, or from a long way off --- */
+  const land = (g, t, light) => {
+    L = light; if (stand in AFAR) return AFAR[stand](g, t);
+    const { tint, sky } = L, hy = gy - (wide ? 128 : 74) * Math.min(1, s * 1.05); heavens(g, t, hy);
     // Cambridge is flat: a line of trees and roofs, the backs' meadows, and then the middle of town
     const grass = around(L.doy, GRASS), dim = around(L.doy, [[15, '#5c5468'], [120, '#46703e'], [250, '#4d6b3c'], [330, '#5f5362']]);
     hill(g, hy + 14, 1.3, 7, 120, css(mix(tint(dim), sky[3], .6)), gy); hill(g, hy + 28, 4.2, 9, 70, css(mix(tint(dim), sky[3], .4)), gy);
@@ -128,11 +132,82 @@ const Scene = (() => {
     // the paving round the church, its railings, and what's left leaning on them
     const stone = tint('#c9bd9c'), near = mix(stone, tint('#7c745f'), .3); hill(g, gy - 20, 5.5, 0, 260, css(stone), H); box(g, 0, gy + 18, W, H, css(near));
     g.strokeStyle = css(mix(stone, near, .8)); g.lineWidth = 1; g.beginPath(); for (let x = -400; x < W + 400; x += 46) { g.moveTo(cx + (x - cx) * .92, gy - 20); g.lineTo(cx + (x - cx) * 1.12, gy + 18); } g.moveTo(0, gy - 4); g.lineTo(W, gy - 4); g.stroke();
-    g.fillStyle = css(mix(near, tint('#5d5748'), .35)); for (let j = 0; j < 9; j++) for (let x = (j % 2) * 9; x < W; x += 18) { g.beginPath(); g.roundRect(x + 1.5, gy + 21 + j * 10, 15, 7.5, 3); g.fill(); }
-    at(left, gy + 3, nave); if (wide) { at(left - 330 * s, gy + 12, stalls); at(right + 60 * s, gy + 12, bicycle); at(right + 216 * s, gy + 14, lamp); at(right + 268 * s, gy + 14, bicycle); }
-    g.save(); g.translate(cx, gy); g.scale(s, s); tower(g, t); g.restore();
+    g.fillStyle = css(mix(near, tint('#5d5748'), .35)); for (let j = 0; gy + 21 + j * 10 < H; j++) for (let x = (j % 2) * 9; x < W; x += 18) { g.beginPath(); g.roundRect(x + 1.5, gy + 21 + j * 10, 15, 7.5, 3); g.fill(); }
+    at(left, gy + 3, nave); if (wide) { at(left - 330 * s, gy + 12, stalls); at(right + 60 * s, gy + 12, bicycle); at(right + 216 * s, gy + 14, lamp); }
+    g.save(); g.translate(cx, gy); g.scale(s, s); tower(g, t); if (SPOTS[stand]) { const [x, y, z] = SPOTS[stand](); g.translate(x, y); g.scale(z, z); you(g); } g.restore();
     return near;
   };
+
+  /* --- where you can stand --- */
+  // up among the bells, on the turret stair, or in the street: across, up, and how big you look there
+  const SPOTS = { belfry: () => [-177, -(ROOM + FLOOR) + 1, .95], stairs: () => [287, -243, .8], outside: () => wide ? [348, 14, 1.15] : [268, 30, 1.15] };
+  // you, from behind, wrapped up against the cold: a blue coat, as your line is blue
+  const you = g => {
+    const coat = css(L.tint('#3f7fb5', .55)), fold = css(L.tint('#2b5c88', .55)), boot = css(L.tint('#2a2220')), scarf = css(L.tint('#a32c5c', .55)), hat = css(L.tint('#e8b64c', .55));
+    g.fillStyle = 'rgba(12,18,24,.3)'; g.beginPath(); g.ellipse(0, 0, 13, 2.6, 0, 0, TAU); g.fill();
+    box(g, -5.5, -13, 4.4, 13, boot); box(g, 1.1, -13, 4.4, 13, boot);
+    poly(g, [[-6.500, -36], [6.500, -36], [10, -10], [-10, -10]], coat); poly(g, [[-.6, -30], [.6, -30], [2.200, -10], [-2.200, -10]], fold);
+    poly(g, [[-6.500, -36], [-10.500, -20], [-7.500, -19], [-4, -33]], fold); poly(g, [[6.500, -36], [10.500, -20], [7.500, -19], [4, -33]], fold);
+    g.fillStyle = css(L.tint('#d9a47c', .4)); g.beginPath(); g.arc(0, -42, 5.4, 0, TAU); g.fill();
+    g.fillStyle = hat; g.beginPath(); g.arc(0, -43.200, 5.900, Math.PI, 0); g.lineTo(5.900, -40.500); g.lineTo(-5.900, -40.500); g.fill(); g.beginPath(); g.arc(0, -50, 2.200, 0, TAU); g.fill();
+    g.fillStyle = scarf; g.beginPath(); g.roundRect(-6.200, -38.500, 12.400, 4.600, 2); g.fill(); poly(g, [[1.500, -35], [5, -35], [6, -24], [2.500, -24]], scarf);
+  };
+
+  /* --- the tower from a long way off --- */
+  // Each view ends in a grass track along the bottom of the picture, where you've got off your bicycle
+  const track = (g, ground) => {
+    const top = H - edge - (wide ? 62 : 128), at = (x, y, z, f) => { g.save(); g.translate(x, y); g.scale(z, z); f(g); g.restore(); }, x = wide ? Math.min(cx + W * .13, W - edge - 440) : W * .62;
+    g.beginPath(); g.moveTo(0, H); for (let q = 0; q <= W + 12; q += 12) g.lineTo(q, top + Math.sin(q / 90) * 3 + Math.sin(q / 37) * 1.5); g.lineTo(W + 12, H); g.fillStyle = css(ground); g.fill();
+    g.strokeStyle = css(mix(ground, L.tint('#f3e2b4'), .22)); g.lineWidth = 1.4; g.beginPath(); for (let k = 0; k < W / 9; k++) { const q = rand(k * 1.9) * W, y = top + 6 + rand(k * 3.3) * (H - top); g.moveTo(q, y); g.lineTo(q - 2, y - 6); g.moveTo(q + 2, y); g.lineTo(q + 4, y - 5); } g.stroke();
+    at(x + 34, top + 21, 1.15, bicycle); at(x, top + 20, wide ? 1.7 : 1.5, you); return ground;
+  };
+  // the edge of the town, round the foot of the tower: roofs, with a light in some of the windows
+  const roofs = (g, y, many) => {
+    for (const d of [-1, 1]) { let x = 300 * s; for (let k = 0; k < many; k++) { const q = rand(k * 4.7 + d), w = (54 + q * 60) * s, h = (46 + rand(k * 2.9 + d) * 60) * s * (1 - k / many * .55), X = cx + d * (x + w / 2), c = mix(L.tint(k % 2 ? '#b98f6e' : '#cdbb95'), L.sky[3], .3); box(g, X - w / 2, y - h, w + .5, h + 3, css(c)); poly(g, [[X - w / 2 - 1, y - h], [X - w / 4, y - h - 26 * s], [X + w / 4, y - h - 26 * s], [X + w / 2 + 1, y - h]], css(mix(snow('#6b5145'), L.sky[3], .3))); if (lit() && q > .35) box(g, X - 1.5, y - h * .6, 3, 3.5, css(GLOW)); x += w * (1 + (q > .7) * .5); } }
+  };
+  const mill = g => {                                       // one of the wooden pumps that kept the fens dry
+    const wood = css(L.tint('#3a3530')), pale = css(L.tint('#efe6cc')); poly(g, [[-15, 0], [-9, -52], [9, -52], [15, 0]], wood); poly(g, [[-10, -52], [-7, -62], [7, -62], [10, -52]], pale); box(g, -3, -14, 6, 14, pale);
+    g.save(); g.translate(0, -56); g.rotate(.42); for (let k = 0; k < 4; k++) { g.rotate(TAU / 4); box(g, -1, -44, 2, 44, pale); g.strokeStyle = pale; g.lineWidth = .8; g.beginPath(); for (let j = 0; j < 7; j++) { g.moveTo(1, -42 + j * 5); g.lineTo(8, -42 + j * 5); } g.moveTo(8, -42); g.lineTo(8, -12); g.stroke(); } g.restore();
+  };
+  const reeds = (g, x, y, w, tall, seed) => {
+    const c = around(L.doy, [[15, '#b99a5e'], [110, '#a9a05a'], [160, '#7f9a4c'], [250, '#94964e'], [310, '#c0a060']]);
+    for (let k = 0; k < w / 3; k++) { const q = x + rand(seed + k) * w, h = tall * (.55 + rand(seed + k * 2.3) * .45), lean = (rand(seed + k * 1.7) - .3) * h * .22; g.strokeStyle = css(mix(L.tint(c), L.tint('#4c4a2c'), rand(seed + k * 5.1) * .5)); g.lineWidth = 1.5; g.beginPath(); g.moveTo(q, y); g.quadraticCurveTo(q + lean * .3, y - h * .6, q + lean, y - h); g.stroke(); if (k % 3 === 0) { g.fillStyle = css(L.tint('#6a4a2c')); g.beginPath(); g.ellipse(q + lean * .9, y - h * .95, 1.8, 6.500, lean / h, 0, TAU); g.fill(); } }
+  };
+  const swan = g => { const white = css(L.tint('#fbf6e6')); g.fillStyle = white; g.beginPath(); g.ellipse(0, -4, 11, 5, 0, 0, TAU); g.fill(); poly(g, [[-9, -6], [-15, -11], [-6, -8]], white); g.strokeStyle = white; g.lineWidth = 2.4; g.beginPath(); g.moveTo(8, -5); g.bezierCurveTo(15, -9, 5, -15, 11, -20); g.stroke(); box(g, 11, -21.500, 5, 2.200, css(L.tint('#d9772f'))); };
+  const AFAR = {
+    // the fen: black earth, winter wheat and stubble as flat as a table, and a lode running dead straight to the town
+    fen: (g, t) => {
+      const { tint, sky } = L, deep = H - gy, vx = cx - 4; heavens(g, t, gy - 4);
+      hill(g, gy - 3, 2.6, 2.200, 80, css(mix(tint('#4d6350'), sky[3], .5)), gy + 4);
+      g.save(); g.translate(cx, gy); g.scale(s, s); tower(g, t); g.restore(); roofs(g, gy + 1, wide ? 9 : 5);
+      const fields = crops(L.doy), rows = [0, .035, .085, .16, .28, .47, .72, 1]; box(g, 0, gy + 1, W, deep, css(tint(fields[0])));
+      for (let j = 0; j < rows.length - 1; j++) for (let k = -9; k < 9; k++) { const a = rows[j] * deep + 1, b = rows[j + 1] * deep + 1.5, o = (j % 3) * .33, w = W * .42, X = (q, y) => vx + (q + o) * w * (.16 + y / deep), far = .3 * (1 - rows[j]); poly(g, [[X(k, a), gy + a], [X(k + 1, a), gy + a], [X(k + 1, b), gy + b], [X(k, b), gy + b]], css(mix(tint(fields[Math.floor(rand(j * 5.3 + k * 2.9) * fields.length)]), sky[3], far))); }
+      // the lode, holding the sky upside down, between its banks
+      const lx = cx - W * (wide ? .05 : .12), run = (l, r, c) => poly(g, [[vx - 1, gy + 1], [vx + 1, gy + 1], [lx + r, H], [lx + l, H]], c), half = W * (wide ? .13 : .24), bank = tint(around(L.doy, GRASS));
+      run(-half * 1.42, half * 1.42, css(mix(bank, tint('#4f5f38'), .35))); run(-half * 1.12, half * 1.12, css(mix(bank, tint('#26301f'), .5)));
+      for (let k = 0; k < 9; k++) { const a = Math.pow(k / 9, 1.7), b = Math.pow((k + 1) / 9, 1.7), X = (d, q) => lerp(vx, lx + d * half, q); poly(g, [[X(-1, a), gy + 1 + a * deep], [X(1, a), gy + 1 + a * deep], [X(1, b), gy + 2 + b * deep], [X(-1, b), gy + 2 + b * deep]], css(mix(ramp(sky, 1 - (k + .4) / 11), hex('#1c3136'), .2))); }
+      const shine = L.night > .5 ? css([255, 240, 200], .5 * L.moonlight + .12) : css(sky[3], .6); g.fillStyle = shine; for (let k = 0; k < 16; k++) { const u = Math.pow((k + 1) / 17, 1.5), w = half * u * (.2 + rand(k) * .5), x = lerp(vx, lx, u) + (rand(k * 3.1) - .5) * half * u; g.fillRect(x - w / 2, gy + u * deep, w, 1 + u * 1.6); }
+      const at = (x, y, z, f) => { g.save(); g.translate(x, y); g.scale(z, z); f(g); g.restore(); }; at(cx + W * (wide ? .27 : .33), gy + deep * .11, wide ? .85 : .55, mill);
+      for (let k = 0; k < (wide ? 3 : 2); k++) { const u = .1 + k * .08; tree(g, lerp(vx, lx + half * 1.7, u) + W * .05 * (k + 1), gy + u * deep, 34 + k * 14, 3.1 + k); }
+      at(lerp(vx, lx, .42) + half * .1, gy + deep * .42, .8, swan); at(lerp(vx, lx, .5) - half * .2, gy + deep * .5, 1, swan);
+      const foot = H - edge - (wide ? 54 : 120); reeds(g, lx - half * 1.5, foot, half * .62, deep * .3, 5); reeds(g, lx + half * .86, foot, half * .5, deep * .24, 9);
+      return track(g, mix(bank, tint('#57562f'), .35));
+    },
+    // the hills: the town in the bottom of a valley, with the sound coming back off every side of it
+    valley: (g, t) => {
+      const { tint, sky } = L, u = wide ? 1 : .62, grass = around(L.doy, GRASS), far = (y, seed, amp, len, c, haze, to) => hill(g, gy + y * u, seed, amp * u, len, css(mix(tint(c), sky[3], haze)), to); heavens(g, t, gy - 60 * u);
+      far(-118, 1.9, 34, 105, '#6c7f86', .5, gy); far(-74, 4.4, 28, 130, '#5f7a68', .36, gy); far(-30, 7.7, 16, 150, '#5c7f52', .24, H);
+      box(g, 0, gy - 4, W, H - gy, css(mix(tint(grass), sky[3], .12))); g.save(); g.translate(cx, gy); g.scale(s, s); tower(g, t); g.restore(); roofs(g, gy + 1, wide ? 5 : 3);
+      const slope = (d, y, reach, c) => { g.beginPath(); g.moveTo(cx + d * reach, gy + y); g.bezierCurveTo(cx + d * reach * 1.7, gy + y - 6, d < 0 ? W * .1 : W * .9, gy - 34 * u, d < 0 ? 0 : W, gy - 62 * u); g.lineTo(d < 0 ? 0 : W, H); g.lineTo(cx + d * reach, H); g.fillStyle = css(c); g.fill(); }, near = mix(tint(grass), tint('#5b7a3a'), .25);
+      slope(-1, 4, 330 * s, mix(near, sky[3], .1)); slope(1, 4, 330 * s, mix(near, sky[3], .06)); box(g, 0, gy + 10, W, H, css(near));
+      for (let k = 0; k < (wide ? 12 : 6); k++) { const d = k % 2 ? 1 : -1, x = cx + d * (360 * s + rand(k * 3.3) * W * .34), y = gy + 14 + rand(k * 1.9) * (H - gy) * .28; if (x > 0 && x < W) tree(g, x, y, 26 + (y - gy) * .7, k * 2.1 + 1); }
+      g.strokeStyle = css(mix(near, tint('#2c3a20'), .6)); g.lineWidth = 4; g.beginPath(); for (const [a, b] of [[.05, .3], [.34, .52], [.98, .62]]) { g.moveTo(W * a, gy + (H - gy) * .56); g.quadraticCurveTo(W * (a + b) / 2, gy + (H - gy) * .4, W * b, gy + (H - gy) * .16); } g.stroke();
+      const wool = css(tint('#f3ead2')), face = css(tint('#2b2622')); for (let k = 0; k < 9; k++) { const x = W * (.36 + rand(k * 7.7) * .6), y = gy + (H - gy) * (.3 + rand(k * 2.2) * .24), z = .5 + (y - gy) / (H - gy); g.fillStyle = face; g.fillRect(x - 4 * z, y - 2, 1.5, 5 * z); g.fillRect(x + 3 * z, y - 2, 1.5, 5 * z); g.fillStyle = wool; g.beginPath(); g.ellipse(x, y - 3 * z, 8 * z, 5 * z, 0, 0, TAU); g.fill(); g.fillStyle = face; g.beginPath(); g.ellipse(x + 8 * z, y - 5 * z, 3 * z, 2.200 * z, .4, 0, TAU); g.fill(); }
+      return track(g, mix(near, tint('#57562f'), .3));
+    }
+  };
+  // what's in the fields round the fens, month by month
+  const crops = d => d < 60 || d > 300 ? ['#3f3731', '#7d9a58', '#4a4037', '#b59c66', '#6f8c50'] : d < 150 ? ['#7fa04e', '#4a4037', '#92b257', '#d8c65a', '#6f9448'] : d < 235 ? ['#d9b758', '#8fae55', '#cfa94c', '#6f9448', '#e2c878'] : ['#c2a562', '#4a4037', '#8fa257', '#b59552', '#5a4c3e'];
 
   /* --- what stands round Great St Mary's, looking south: the church itself and the market to the left, King's and the Senate House to the right --- */
   const lit = () => L.night > .45, snow = c => mix(L.tint(c), L.tint('#ffffff'), L.doy < 45 || L.doy > 335 ? .2 : 0), GLOW = [255, 200, 104];
@@ -230,6 +305,9 @@ const Scene = (() => {
       g.fillStyle = slit; for (const [q, w] of [[-W2 * .355, 6], [0, 11], [W2 * .355, 6]]) { g.beginPath(); g.roundRect(x + q - w / 2, top - 101, w, 20, [w / 2, w / 2, 0, 0]); g.fill(); }
       box(g, x - W2 / 2 - 1, top - 110, W2 + 2, 4, ledge); battlement(g, x - W2 / 2, x + W2 / 2, top - 109, 11, 14, mid);
     }
+    // a piece of the turret is cut away too, to show the stair winding up it
+    { const x = 268, y = -308, w = 38, h = 68, step = L.tint('#b8a783'), dusky = mix(hex('#5a4a34'), L.tint('#5a4a34'), .3); g.save(); arch(g, x - 3, y - 4, w + 6, h + 4); g.fillStyle = Board.GILT; g.fill(); arch(g, x, y, w, h); g.clip(); box(g, x, y, w, h, css(dusky)); g.fillStyle = css([255, 210, 120], .2 + L.night * .25); g.beginPath(); g.arc(x + 10, y + 16, 26, 0, TAU); g.fill();
+      for (let k = 0; k < 6; k++) { box(g, x + k * 7 - 1, y + h - 5 - k * 9, w, 9.500, css(mix(step, dusky, .1 + k * .13))); box(g, x + k * 7 - 1, y + h - 5 - k * 9, w, 1.6, css(mix(step, hex('#fff2cc'), .3))); } g.restore(); }
     // inside
     const loft = mix(hex('#8ca487'), L.tint('#8ca487'), .3), deep = mix(loft, hex('#33493a'), .38), wall = mix(hex('#f3e6c2'), L.tint('#f3e2b4'), .2);
     box(g, -IN, top, IN * 2, LOFT, css(loft)); box(g, -IN, -ROOM, IN * 2, ROOM, css(wall));
@@ -420,5 +498,5 @@ const Scene = (() => {
     g.fillStyle = 'rgba(255,190,215,.3)'; g.fillRect(x - w * .34, y - 6, w * .2, h + 8); g.fillStyle = 'rgba(40,8,30,.3)'; g.fillRect(x + w * .2, y - 6, w, h + 8); g.restore();
     g.restore();
   };
-  return { size, label, azimuthAt, lightAt, land, flag, works, angle, WALL, BELLS, HANG, lum };
+  return { size, spot: () => Object.fromEntries(Object.entries(SPOTS).map(([k, f]) => [k, f()])), label, azimuthAt, lightAt, land, flag, works, angle, WALL, BELLS, HANG, lum };
 })();

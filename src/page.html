@@ -13,10 +13,10 @@
 <meta property="og:title" content="The Real Long Peal">
 <meta property="og:description" content="A made-up church tower, painted in the style of a peal board of 1788, with bells that really ring. Choose the bells and any of 23,665 methods, and hear them rung.">
 <meta property="og:url" content="https://fourthbus.github.io/real-long-peal/">
-<meta property="og:image" content="https://fourthbus.github.io/real-long-peal/cambridge-28-february.png">
+<meta property="og:image" content="https://fourthbus.github.io/real-long-peal/cambridge-ely-flag.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Cambridge Surprise Maximus: a gilt-framed view of a church tower flying the rainbow flag, cut open to show black and gold bells, with a tall chapel and a pillared hall beside it.">
+<meta property="og:image:alt" content="Cambridge Surprise Maximus on Easter Day: a gilt-framed view of a church tower flying the flag of the Diocese of Ely, cut open to show black and gold bells, with a tall chapel and a pillared hall beside it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -49,6 +49,14 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 <style>
 #hero{position:relative;overflow:hidden;background:#1d3b45;min-height:560px}
 #hero canvas{position:absolute}#land{left:0;top:0;width:100%;height:100%}#flag{pointer-events:none}#works{cursor:pointer}
+#stand{position:absolute;inset:0;border:0;margin:0;padding:0;pointer-events:none}#stand label{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:7px 4px;cursor:pointer;pointer-events:auto}#stand input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#stand i{font-style:normal}
+#stand span{display:flex;align-items:center;gap:4px;min-height:30px;padding:2px 11px 2px 7px;border:1.5px solid var(--leaf);border-radius:15px;background:#14191aee;color:#f5dfa8;font-size:var(--note);line-height:1.2;white-space:nowrap}#stand svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}#stand label:hover span{background:#3a3220}#stand :checked+span{background:var(--gold);border-color:var(--gold);color:#1b1608;font-weight:600}#stand :focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}
+#hero:not(.afar) .far,.afar .near,.afar #stand label:has([value=belfry],[value=stairs]),.afar #stand :checked+span,.afar #stand svg{display:none}.afar #stand label:has(:checked){pointer-events:none}
+/* the signpost: an arm for each place out of town, and once you're out there, one for the way back */
+#stand label.arm,.afar #stand label{--y:116px;transform:none;left:auto;right:calc(var(--post) + 3px);top:auto;bottom:var(--y);padding:2px 0}#stand label.arm{right:auto;left:calc(100% - var(--post) + 3px)}#stand label.arm:has([value=valley]),.afar:has([value=valley]:checked) #stand label:has([value=outside]){--y:74px}
+.afar #stand span,#stand .arm span{min-height:36px;padding:3px 12px 3px 26px;border:0;border-radius:0;clip-path:polygon(15px 0,100% 0,100% 100%,15px 100%,0 50%);background:#f0e2ba;color:#1b1608;font-weight:600}#stand .arm span{padding:3px 26px 3px 12px;clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%)}#stand .arm:hover span,.afar #stand label:hover span{background:var(--gold)}
+#stand{--post:176px}#stand b{position:absolute;right:calc(var(--post) - 3px);width:6px;height:112px;bottom:52px;background:#f0e2ba;border-radius:3px 3px 0 0}#stand b::before{content:"";position:absolute;left:-3px;top:-9px;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+#hero:not(.wide) #stand b{display:none}#hero:not(.wide) #stand label.arm,.afar:not(.wide) #stand label{--y:62px}#hero:not(.wide) #stand{--post:50%}#hero:not(.wide,.afar) #stand .arm:has([value=valley]){left:auto;right:calc(50% + 3px)}#hero:not(.wide,.afar) #stand .arm:has([value=valley]) span{padding:3px 12px 3px 26px;clip-path:polygon(15px 0,100% 0,100% 100%,15px 100%,0 50%)}
 #words{position:absolute;z-index:1;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 48px));padding:20px;display:grid;gap:14px;color:var(--ink);background:var(--paper);border:3px solid var(--leaf);border-radius:8px}
 .wide #words{transform:none;width:clamp(300px,24vw,390px);padding:clamp(20px,1.8vw,30px)}
 #tablet{display:grid;gap:8px}#boardmethod{font-family:var(--serif);font-size:clamp(30px,2.7vw,44px);line-height:1.04;color:#f5d68c;text-wrap:balance}#boardlength{font-size:var(--text);font-weight:600}#boardwhen,#boardby{font-size:var(--note);line-height:1.35;color:var(--dim)}
@@ -69,6 +77,10 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
     <p id="wait"></p>
     <div class="acts"><button class="btn main" id="listen" type="button">Ring this peal</button><button class="btn" id="back" type="button" hidden>From the start</button><button class="btn" id="other" type="button">Choose what to ring</button></div>
   </div>
+  <fieldset id="stand"><legend class="sr">Where to listen from</legend>
+    <label><input type="radio" name="stand" value="belfry" checked><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8a5 5 0 0 1 10 0c0 3.4-3 4-3 6.6a2.6 2.6 0 0 1-4.8 1.2M7.8 8.2a2.3 2.3 0 0 1 4.5 0c0 1.5-1.6 1.6-1.6 3"/></svg>Belfry</span></label><label><input type="radio" name="stand" value="stairs"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8a5 5 0 0 1 10 0c0 3.4-3 4-3 6.6a2.6 2.6 0 0 1-4.8 1.2M7.8 8.2a2.3 2.3 0 0 1 4.5 0c0 1.5-1.6 1.6-1.6 3"/></svg>Stairs</span></label><label><input type="radio" name="stand" value="outside"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8a5 5 0 0 1 10 0c0 3.4-3 4-3 6.6a2.6 2.6 0 0 1-4.8 1.2M7.8 8.2a2.3 2.3 0 0 1 4.5 0c0 1.5-1.6 1.6-1.6 3"/></svg><i class="near">Street</i><i class="far">Back to the tower</i></span></label>
+    <label class="arm"><input type="radio" name="stand" value="fen"><span>Across the fen</span></label><label class="arm"><input type="radio" name="stand" value="valley"><span>Up in the hills</span></label><b></b>
+  </fieldset>
   <fieldset id="light"><legend>See it by the light of</legend><div>
     <label><input type="radio" name="light" value="now" checked>now</label><label><input type="radio" name="light" value="morning">morning</label><label><input type="radio" name="light" value="afternoon">afternoon</label><label><input type="radio" name="light" value="dusk">dusk</label><label><input type="radio" name="light" value="night">night</label></div>
   </fieldset>
@@ -176,7 +188,6 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
     <div><h3 id="ringershead">Who’s ringing</h3><p class="note">Tap a ringer and somebody else takes the rope. Can you get a star with a learner in the band?</p><div id="ringers" role="group" aria-labelledby="ringershead"></div>
       <div class="small"><button class="btn" id="newband" type="button">Try another band</button><button class="btn" id="usual" type="button">Back to the usual</button></div></div>
     <div class="dial"><label for="pace">Peal speed</label><output id="pacesay" for="pace"></output><input type="range" id="pace" min="150" max="230" step="5"><p class="ends"><span>quicker</span><span>slower</span></p><small id="pacenote"></small></div>
-    <fieldset id="stand"><legend>Listen from</legend><label><input type="radio" name="stand" value="belfry" checked>the belfry</label><label><input type="radio" name="stand" value="stairs">the staircase</label><label><input type="radio" name="stand" value="outside">outside</label><label><input type="radio" name="stand" value="valley">across the fields</label></fieldset>
     <fieldset id="muffles"><legend>Muffles</legend><label><input type="radio" name="muffles" id="open" value="open" autocomplete="off" checked>open</label><label><input type="radio" name="muffles" id="halfmuffled" value="half" autocomplete="off">half-muffled</label></fieldset>
     <p class="note" id="mufflenote">Half-muffled, each backstroke is a dull echo of the handstroke. It’s for funerals, Remembrance Sunday and the last of the old year.</p>
   </div>

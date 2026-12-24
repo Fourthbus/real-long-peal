@@ -30,13 +30,16 @@
 
   /* --- the picture --- */
   const hero = $('hero'), land = $('land'), works = $('works'), banner = $('flag'), words = $('words');
-  let size = null, followed = +keep.get('follow', 12), lightKey = '', signs = [], daylight = keep.get('light', 'now');
+  let size = null, followed = +keep.get('follow', 12), lightKey = '', signs = [], daylight = keep.get('light', 'now'), stand = keep.get('place', 'belfry');
   const TALL = 742 + Scene.WALL;                              // from the ground to the top of the flagpole
-  const layout = () => {
+  const TAGS = { belfry: [[-190, -318], [-190, -318]], stairs: [[290, -212], [272, -212]], outside: [[352, 30], [290, -58]] };       // where each place's name hangs: across and up, on a wide screen and on a narrow one
+  const layout = () => {                                      // everything in the picture, for the place you're standing
     const W = hero.clientWidth, wide = W >= 1000, view = innerHeight - $('strip').offsetHeight, f = Math.round(Math.max(8, Math.min(16, W * .012))); let H, gy, s, cx, roof;
     hero.classList.toggle('wide', wide); words.style.top = f + (wide ? 0 : 16) + 'px';
     if (wide) { H = Math.max(620, words.offsetHeight + 2 * f + 144, Math.min(980, view)); gy = H - f - 64; s = Math.min(1.12, (gy - f - 8) / TALL); const left = f + W * .03, w = words.offsetWidth; words.style.left = left + 'px'; cx = Math.max(W * .57, left + w + 34 + 322 * s); words.style.top = Math.round(f + Math.max(24, (gy - 150 - f - words.offsetHeight) * .45)) + 'px'; roof = f; }
-    else { words.style.left = ''; roof = words.offsetTop + words.offsetHeight; s = Math.min((W - 2 * f - 4) / 644, Math.max(420, innerHeight * .7) / TALL, 1); H = Math.round(roof + TALL * s + 22 + 58 + f); gy = H - f - 58; cx = W / 2; }
+    else { words.style.left = ''; roof = words.offsetTop + words.offsetHeight; s = Math.min((W - 2 * f - 4) / 644, Math.max(420, innerHeight * .7) / TALL, 1); H = Math.round(roof + TALL * s + 22 + 106 + f); gy = H - f - 106; cx = W / 2; }
+    const shot = Scene.spot(), afar = !shot[stand];                          // from the fen or the hills the tower is small, and stands on the horizon
+    if (afar) { s *= wide ? .3 : .36; gy = Math.round(wide ? H * .6 : roof + (H - roof) * .52); }
     const tab = { x: (wide ? words.offsetLeft : Math.round((W - words.offsetWidth) / 2)), y: words.offsetTop, w: words.offsetWidth, h: words.offsetHeight };
     hero.style.height = H + 'px'; $('light').style.bottom = f + 1 + 'px';
     const dpr = Math.min(2, devicePixelRatio || 1); land.width = W * dpr; land.height = H * dpr; land.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -44,7 +47,8 @@
     works.width = w * dpr; works.height = h * dpr; works.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; works.getContext('2d').setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr);
     const fx = Math.floor(cx - 104 * s), fy = Math.floor(gy - TALL * s), fw = Math.ceil(208 * s), fh = Math.ceil(134 * s);                                                       // and the flag has a small one round its pole
     banner.width = fw * dpr; banner.height = fh * dpr; banner.style.cssText = `left:${fx}px;top:${fy}px;width:${fw}px;height:${fh}px`; banner.getContext('2d').setTransform(dpr, 0, 0, dpr, -fx * dpr, -fy * dpr);
-    size = { W, H, cx, gy, s, wide, roof: wide ? roof : roof - 20, edge: f, x, y, tab }; Scene.size(size); Scene.label(signs); lightKey = '';
+    size = { W, H, cx, gy, s, wide, roof: wide ? roof : roof - 20, edge: f, x, y, tab, stand }; Scene.size(size); Scene.label(signs); lightKey = '';
+    hero.classList.toggle('afar', afar); for (const l of $('stand').querySelectorAll('label')) { const at = !afar && TAGS[l.control.value]?.[wide ? 0 : 1]; if (at) { l.style.setProperty('--x', Math.min(W - f - 6 - l.offsetWidth / 2, cx + at[0] * s) + 'px'); l.style.setProperty('--y', gy + at[1] * s + 'px'); } else l.removeAttribute('style'); }
   };
   // the light is the real one, for this minute in Cambridge, unless another time of day has been picked
   const momentOf = now => {
@@ -458,10 +462,17 @@
   $('prev').onclick = () => goRow(Math.max(0, P.page - 1) * pageSize() + 1); $('next').onclick = () => goRow((P.page + 1) * pageSize());
   const follow = b => { followed = b; if (own) take(b); else $('take').textContent = `Ring the ${name(b)} yourself`; if (N === 12) keep.set('follow', b); for (const r of $('bells').querySelectorAll('input')) r.checked = +r.value === b; shownRow = null; told = -1; struck = null; if (P) { P.page = -1; weave(); } };
   $('bells').addEventListener('change', ev => follow(+ev.target.value));
-  for (const r of document.querySelectorAll('[name=stand]')) { r.checked = r.value === keep.get('place', 'belfry'); r.addEventListener('change', () => { keep.set('place', r.value); Sound.stand(r.value); }); } Sound.stand(keep.get('place', 'belfry'));
+  // walk to another place: the picture and the sound go with you
+  const STREET = land.getAttribute('aria-label'), AFAR = { fen: 'The church tower seen from far out on the fen, small on a dead flat horizon under a wide sky, with its bells still turning. A straight lode with swans on it runs from your feet to the town, between fields of black earth and winter wheat, and a wind pump stands to the right. You’re on the bank in a blue coat, beside your bicycle.', valley: 'The church tower seen from up in the hills, small in the bottom of a green valley, with its bells still turning and sheep on the slopes. You’re on the hillside in a blue coat, beside your bicycle.' };
+  const walk = to => {
+    const was = hero.classList.contains('afar'); stand = to; keep.set('place', to); Sound.stand(to); for (const r of $('stand').querySelectorAll('input')) r.checked = r.value === to; if (!size) return;
+    layout(); relight(); land.setAttribute('aria-label', AFAR[to] || STREET); if (!still.matches && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
+  };
+  if (!$('stand').querySelector(`[value="${stand}"]`)) stand = 'belfry'; walk(stand); $('stand').addEventListener('change', ev => walk(ev.target.value));
   // open unless you ask for muffles
   const muffled = () => $('halfmuffled').checked; Sound.muffles(muffled); $('muffles').addEventListener('change', Sound.jumped);
   works.addEventListener('click', ev => {
+    if (hero.classList.contains('afar')) return walk('outside');                                  // the tower in the distance is the way back
     const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s; let best = 0, near = 7;                    // a bell, or its rope
     Scene.BELLS.forEach((q, k) => { const d = Math.min(Math.hypot(q.x - x, q.y - y) - q.r, y > -200 && y < 0 ? Math.abs(q.x - x) - 4 : 1e9); if (d < near) { near = d; best = k + 1; } });
     if (!best) return; const b = peal.ring.findIndex((_, j) => spot(j + 1) === best) + 1; if (b) follow(b); Sound.ring(Scene.HANG[best - 1]);
