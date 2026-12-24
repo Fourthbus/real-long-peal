@@ -32,24 +32,25 @@ const Find = (() => {
     return { nodes, far, count: ids.size, start: m.six ? 2 : 0 };
   };
 
-  // the longest true calling found that's between least and most rows, as { calls, length }, or null
+  // the longest true calling found that's between least and most rows, as { calls, length }, or null. With first, it goes on from those calls
   const graphs = new Map();
-  const search = (m, least, most, effort = 400000) => {
+  const search = (m, least, most, effort = 400000, first = '') => {
     if (!Object.keys(m.calls).length) return null;
     let G = graphs.get(m); if (!G) { G = graph(m); if (graphs.size > 6) graphs.clear(); graphs.set(m, G); }
     const { nodes, far, count, start } = G; if (!Number.isFinite(far[0])) return null;
     let seed = 7; const rnd = () => (seed = Math.imul(seed, 48271) % 2147483647 >>> 0 || 7) / 4294967296;
-    let best = null, steps = 0; const used = new Uint8Array(count);
+    let best = null, steps = 0, from = 0, begun = start; const used = new Uint8Array(count), rung = [];
+    for (const c of first) { const w = nodes[from].ways.find(w => w.call === c); if (!w || w.to < 0 || w.rows.some(r => rung.includes(r))) return null; rung.push(...w.rows); begun += w.rows.length; from = w.to; } if (!Number.isFinite(far[from])) return null;
     for (let go = 0; steps < effort; go++) {
-      used.fill(0); const stack = [], order = n => { const w = nodes[n].ways.map(q => [q.call === 'p' ? rnd() * .55 : q.call === 'b' ? rnd() * .8 + .1 : rnd() + .25, q]); return w.sort((a, b) => a[0] - b[0]).map(q => q[1]); };
-      let len = start, budget = Math.max(3000, effort / 12); stack.push({ ways: order(0), k: 0, took: null });
+      used.fill(0); for (const r of rung) used[r] = 1; const stack = [], order = n => { const w = nodes[n].ways.map(q => [q.call === 'p' ? rnd() * .55 : q.call === 'b' ? rnd() * .8 + .1 : rnd() + .25, q]); return w.sort((a, b) => a[0] - b[0]).map(q => q[1]); };
+      let len = begun, budget = Math.max(3000, effort / 12); stack.push({ ways: order(from), k: 0, took: null });
       while (stack.length && budget-- > 0) {
         steps++; const top = stack[stack.length - 1];
         if (top.took) { for (const r of top.took.rows) used[r] = 0; len -= top.took.rows.length; top.took = null; }
         if (top.k >= top.ways.length) { stack.pop(); continue; }
         const w = top.ways[top.k++], then = len + w.rows.length; if (then > most || w.to >= 0 && then + far[w.to] > most) continue;
         let ok = true; for (const r of w.rows) if (used[r]) { ok = false; break; } if (!ok) continue;
-        if (w.to < 0) { if (then > (best ? best.length : 0)) best = { calls: stack.slice(0, -1).map(q => q.took.call).join('') + w.call, length: then }; if (then >= least) return best; continue; }
+        if (w.to < 0) { if (then > (best ? best.length : 0)) best = { calls: first + stack.slice(0, -1).map(q => q.took.call).join('') + w.call, length: then }; if (then >= least) return best; continue; }
         for (const r of w.rows) used[r] = 1; len = then; top.took = w; stack.push({ ways: order(w.to), k: 0, took: null });
       }
     }

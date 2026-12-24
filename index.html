@@ -129,26 +129,37 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 #choice :checked+span{background:var(--gold);border-color:var(--gold);color:#1b1608}#choice :focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}#stages b,#sets b{font-weight:600}#sets label{min-width:min(210px,100%)}
 #stages label span{padding-inline:12px}#finder{display:grid;gap:12px}#finder h3{margin:0}#find{width:100%;max-width:440px;min-height:48px;padding:6px 16px;border:1.5px solid var(--leaf);border-radius:6px;background:#0c1011}#find::placeholder{color:var(--dim);opacity:.85}
 #methods-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px;max-height:338px;overflow-y:auto;overscroll-behavior:contain;padding:4px;margin:-4px}#methods-list label span{height:100%}
+#compose{display:grid;gap:14px;max-width:760px}#compose h3{margin:0}#observe label span{min-width:44px;padding:9px 8px;text-align:center}
+#blocks{display:grid;grid-template-columns:repeat(var(--per,11),minmax(0,1fr));gap:4px;max-height:508px;overflow-y:auto;overscroll-behavior:contain;padding:3px;margin:-3px}#blocks button{height:42px;padding:0;border:0;border-radius:4px;background:#2b2a22;color:var(--dim);font-variant-numeric:tabular-nums}#blocks button:hover{background:#4a4027}#blocks .b{background:#f5c04a;color:#17183b;font-weight:600}#blocks .s{background:#ff9079;color:#17183b;font-weight:600}#blocks .b:hover{background:#f8cf74}#blocks .s:hover{background:#ffa996}#blocks i{font-style:normal}#blocks .wrong{outline:2px solid var(--red);outline-offset:1px}
+#letters{font-size:var(--note);color:var(--dim)}#choice label#callinghelp{display:block;cursor:auto}#calling{width:100%;min-height:76px;padding:10px 16px;border:1.5px solid var(--leaf);border-radius:6px;background:#0c1011;color:inherit;font:inherit;font-size:var(--lead);line-height:1.4;resize:vertical}#calling::placeholder{color:var(--dim);opacity:.6}#proof b{font-weight:600;color:#f5d68c}#proof.false b{color:var(--red)}
 #score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px clamp(28px,5vw,72px);align-items:start}#score>div{display:grid;gap:14px}#scorelength{margin-top:-8px}
 #courses{overflow:auto;max-height:560px}#courses thead th{position:sticky;top:0;background:var(--paper)}#courses table{border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.3}#courses th{font-weight:400;border-bottom:2px solid currentColor;padding:2px 9px 5px;text-align:center}#courses td{padding:2px 9px;text-align:center}#courses :is(th,td):first-child{text-align:left;padding-left:0;letter-spacing:.02em}#courses tr.now td{color:var(--gold)}
 #leads{width:100%;display:block;cursor:pointer}.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:var(--note)}.key i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:7px;vertical-align:-2px}
 @media(max-width:1000px){#score{grid-template-columns:minmax(0,1fr)}#courses{max-height:380px}}@media(max-width:620px){#choice label span{padding:9px 12px}#sets label{flex:1 1 100%}}
 </style>
 <section id="peals" class="band"><div class="in">
-  <div class="head"><div><h2>Choose what to ring</h2><p>Pick a stage, the bells, and any of the <span id="count">23,665</span> methods in the Central Council of Church Bell Ringers’ library. For some there’s a peal by a known composer. For most of the others the page works out a peal, a quarter peal or a shorter touch while you wait. They’re all true. On six bells or fewer a peal is made of whole extents.</p></div></div>
+  <div class="head"><div><h2>Choose what to ring</h2><p>Pick a stage, the bells, and any of the <span id="count">23,665</span> methods in the Central Council of Church Bell Ringers’ library. For some there’s a peal by a known composer. For most of the others the page works out a peal, a quarter peal or a shorter touch while you wait. They’re all true. On six bells or fewer a peal is made of whole extents. Or write your own, and the page proves it as you go.</p></div></div>
   <div id="choice">
     <fieldset id="stages"></fieldset>
     <fieldset id="covers"></fieldset>
     <fieldset id="sets"></fieldset>
     <div id="finder"><h3 id="methodtitle">Method</h3><input type="search" id="find" placeholder="Search by name, such as bristol" aria-label="Search the methods by name" autocomplete="off" spellcheck="false"><p id="found" aria-live="polite"></p><div id="methods-list" role="radiogroup" aria-labelledby="methodtitle"></div><div><button class="btn" id="more" type="button">Show more</button></div></div>
     <fieldset id="what"></fieldset>
+    <div id="compose" hidden>
+      <h3>Your own composition</h3><p id="composesay"></p>
+      <fieldset id="observe"></fieldset>
+      <div id="blocks" role="group" aria-label="The leads, in order"></div><p id="letters"></p>
+      <label for="calling" id="callinghelp"></label><textarea id="calling" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p id="proof" aria-live="polite"></p>
+      <div class="small"><button class="btn" id="again" type="button" hidden></button><button class="btn" id="finish" type="button">Finish it for me</button><button class="btn" id="takeback" type="button">Undo</button><button class="btn" id="wipe" type="button">Clear</button></div>
+    </div>
     <div><button class="btn main" id="ringit" type="button">Ring it</button></div>
   </div>
   <div id="score">
     <div><h3 id="scoretitle"></h3><p id="scorelength"></p><div id="courses" tabindex="0" role="region" aria-label="The composition"></div></div>
     <div><p id="scoresay"></p><canvas id="leads" role="img" aria-label="Every lead of the peal as a small block, with the bobs and singles marked"></canvas>
       <p class="key"><span><i style="background:#7d6540"></i><span id="keyplain">Plain lead</span></span><span id="keycalls"><i style="background:#f5c04a"></i>Bob <i style="background:#ff9079;margin-left:14px"></i>Single</span><span id="keybig"><i style="background:#9fe0c8"></i>Big bob</span><span>Tap a block to go there.</span></p>
-      <p id="scorenote"></p><p><a id="scorelink" target="_blank" rel="noopener">See where it’s published</a></p></div>
+      <p id="scorenote"></p><p><a id="scorelink" target="_blank" rel="noopener">See where it’s published</a></p><div><button class="btn" id="edit" type="button">Change this composition</button></div></div>
   </div>
 </div></section>
 
@@ -617,24 +628,25 @@ const Find = (() => {
     return { nodes, far, count: ids.size, start: m.six ? 2 : 0 };
   };
 
-  // the longest true calling found that's between least and most rows, as { calls, length }, or null
+  // the longest true calling found that's between least and most rows, as { calls, length }, or null. With first, it goes on from those calls
   const graphs = new Map();
-  const search = (m, least, most, effort = 400000) => {
+  const search = (m, least, most, effort = 400000, first = '') => {
     if (!Object.keys(m.calls).length) return null;
     let G = graphs.get(m); if (!G) { G = graph(m); if (graphs.size > 6) graphs.clear(); graphs.set(m, G); }
     const { nodes, far, count, start } = G; if (!Number.isFinite(far[0])) return null;
     let seed = 7; const rnd = () => (seed = Math.imul(seed, 48271) % 2147483647 >>> 0 || 7) / 4294967296;
-    let best = null, steps = 0; const used = new Uint8Array(count);
+    let best = null, steps = 0, from = 0, begun = start; const used = new Uint8Array(count), rung = [];
+    for (const c of first) { const w = nodes[from].ways.find(w => w.call === c); if (!w || w.to < 0 || w.rows.some(r => rung.includes(r))) return null; rung.push(...w.rows); begun += w.rows.length; from = w.to; } if (!Number.isFinite(far[from])) return null;
     for (let go = 0; steps < effort; go++) {
-      used.fill(0); const stack = [], order = n => { const w = nodes[n].ways.map(q => [q.call === 'p' ? rnd() * .55 : q.call === 'b' ? rnd() * .8 + .1 : rnd() + .25, q]); return w.sort((a, b) => a[0] - b[0]).map(q => q[1]); };
-      let len = start, budget = Math.max(3000, effort / 12); stack.push({ ways: order(0), k: 0, took: null });
+      used.fill(0); for (const r of rung) used[r] = 1; const stack = [], order = n => { const w = nodes[n].ways.map(q => [q.call === 'p' ? rnd() * .55 : q.call === 'b' ? rnd() * .8 + .1 : rnd() + .25, q]); return w.sort((a, b) => a[0] - b[0]).map(q => q[1]); };
+      let len = begun, budget = Math.max(3000, effort / 12); stack.push({ ways: order(from), k: 0, took: null });
       while (stack.length && budget-- > 0) {
         steps++; const top = stack[stack.length - 1];
         if (top.took) { for (const r of top.took.rows) used[r] = 0; len -= top.took.rows.length; top.took = null; }
         if (top.k >= top.ways.length) { stack.pop(); continue; }
         const w = top.ways[top.k++], then = len + w.rows.length; if (then > most || w.to >= 0 && then + far[w.to] > most) continue;
         let ok = true; for (const r of w.rows) if (used[r]) { ok = false; break; } if (!ok) continue;
-        if (w.to < 0) { if (then > (best ? best.length : 0)) best = { calls: stack.slice(0, -1).map(q => q.took.call).join('') + w.call, length: then }; if (then >= least) return best; continue; }
+        if (w.to < 0) { if (then > (best ? best.length : 0)) best = { calls: first + stack.slice(0, -1).map(q => q.took.call).join('') + w.call, length: then }; if (then >= least) return best; continue; }
         for (const r of w.rows) used[r] = 1; len = then; top.took = w; stack.push({ ways: order(w.to), k: 0, took: null });
       }
     }
@@ -678,6 +690,89 @@ const Find = (() => {
   return { search, extents, callFrom };
 })();
 if (typeof module !== 'undefined') module.exports = Find;
+
+/* ---------- Writing your own ----------
+   A composition is written the way ringers write it: a list of the places the observation bell is in when each call is
+   made. "W sH" is a bob at Wrong and a single at Home, with as many plain leads before each as it takes to get there.
+   "3(W H)" rings the part in brackets three times, "2H" is H twice, and "p" is one plain lead more than there'd otherwise
+   be. After the last call it's plain leads until rounds. Where a method has no calling positions, as in Stedman and
+   Grandsire, a call is the number of its six or lead in the course instead: "1 5 s13". */
+const Own = (() => {
+  const MOST = 10100, UNITS = 1400;                       // about two peals, and as many leads as a link will hold
+  const key = r => { let k = 0; for (const b of r) k = k * 13 + b; return k; }, factorial = n => { let f = 1; for (let k = 2; k <= n; k++) f *= k; return f; };
+  const canCall = m => Object.keys(m.calls).length > 0;
+  const course = m => m.six ? 2 * m.stage : m.leads;                                        // how many leads, or sixes, bring a plain course round
+  const slow = ['3', '1', '3', '1', '3'], quick = ['1', '3', '1', '3', '1'];
+  const unit = (m, k, call) => {                                                            // the changes of one lead or six
+    const q = call === 'p' ? [] : m.calls[call]; if (m.six) return [q[0] || Peal.SIGN[m.stage - 1], ...(k % 2 ? quick : slow)];
+    return [...m.lead.slice(0, m.lead.length - q.length), ...q];
+  };
+  const start = m => m.six ? ['3', '1'] : [], ring = (m, row, list) => { for (const pn of list) row = Peal.move(row, pn, m.stage); return row; };
+  const first = m => ring(m, Peal.rounds(m.stage), start(m));
+  // what a call at lead k is called, given the row that lead starts from
+  const nameAt = (m, bell, row, k, call) => Peal.positioned(m) ? Peal.positionOf(m.stage, ring(m, row, unit(m, k, call)).indexOf(bell) + 1, call) : [String(k % course(m) + 1), `${m.six ? 'six' : 'lead'} ${k % course(m) + 1}`];
+
+  // the words into one letter a lead, or { bad } with what couldn't be read
+  const read = (m, bell, text) => {
+    const words = text.match(/\d+\s*\(|[()]|[^\s,.;()]+/g) || [], out = [[]], many = [];
+    for (const w of words) {
+      if (/\($/.test(w)) { many.push(Math.max(1, parseInt(w) || 1)); out.push([]); if (many.length > 6) return { bad: '(' }; }
+      else if (w === ')') { if (!many.length) return { bad: ')' }; const part = out.pop(), n = many.pop(); if (part.length * n > UNITS) return { long: true }; for (let k = 0; k < n; k++) out.at(-1).push(...part); }
+      else { const W = w.toUpperCase().replace('V', '5'), q = W.match(/^(\d*)(S?)([A-RT-Z])$/) || W.match(/^()(S?)(\d+)$/); if (!q || +q[1] > UNITS) return { bad: w }; for (let k = 0; k < (+q[1] || 1); k++) out.at(-1).push([q[2] ? 's' : 'b', q[3], w]); }
+      if (out.at(-1).length > UNITS) return { long: true };
+    }
+    if (many.length) return { bad: '(' };
+    let calls = '', row = first(m); const on = call => { row = ring(m, row, unit(m, calls.length, call)); calls += call; };
+    for (const [call, where, w] of out[0]) {
+      if (where === 'P' && call === 'b') { on('p'); continue; } if (!m.calls[call]) return { bad: w, calls };
+      let left = course(m) + 1; while (left && nameAt(m, bell, row, calls.length, call)[0] !== where) { on('p'); left--; } if (!left) return { bad: w, calls }; on(call);
+      if (calls.length > UNITS || calls.length * unit(m, 0, 'p').length > MOST) return { long: true };
+    }
+    return { calls };
+  };
+  // and one letter a lead back into words
+  const write = (m, bell, calls) => {
+    const out = [], end = calls.replace(/p+$/, ''); let row = first(m), k = 0;
+    while (k < end.length) {
+      const next = k + end.slice(k).search(/[^p]/), call = end[next]; let r = row, names = []; for (let j = k; j <= next; j++) { names.push(nameAt(m, bell, r, j, call)[0]); r = ring(m, r, unit(m, j, end[j])); }
+      const want = names.at(-1), late = names.slice(0, -1).lastIndexOf(want) + 1; for (let j = 0; j < late; j++) out.push('p'); out.push((call === 's' ? 's' : '') + want); row = r; k = next + 1;
+    }
+    return out.join(' ');
+  };
+
+  /* Rings it through, with plain leads after the last call until rounds or for a course. A row may come once in anything up to an
+     extent; in anything longer, every row has to come as often as every other, give or take one. */
+  const prove = (m, calls, bell = m.stage) => {
+    const written = calls.replace(/p+$/, ''), L = course(m), home = key(Peal.rounds(m.stage)), at = new Map(), leads = [], begun = [], begin = start(m);
+    let row = Peal.rounds(m.stage), n = 0, length = 0, early = 0, end = begin.length;
+    const put = pn => { row = Peal.move(row, pn, m.stage); n++; const q = key(row), was = at.get(q); was ? was.push(n) : at.set(q, [n]); return q === home; };
+    for (const pn of begin) put(pn);
+    for (let k = 0; !length && k <= written.length + L && n < MOST; k++) {
+      const call = written[k] || 'p', list = unit(m, k, call), last = k === written.length - 1; begun.push(n);
+      leads.push({ call, name: nameAt(m, bell, row, k, call === 'p' ? m.calls.b ? 'b' : 's' : call) });
+      for (let j = 0; j < list.length; j++) if (put(list[j])) { if (k >= written.length || last && j === list.length - 1) { length = n; break; } early ||= n; }
+      if (last) end = n;
+    }
+    const upto = length || end, times = [...at.values()].map(q => q.filter(i => i <= upto)).filter(q => q.length), least = times.length < factorial(m.stage) ? 0 : Math.min(...times.map(q => q.length)), over = times.filter(q => q.length > least + 1);
+    const again = over.reduce((a, q) => !a || q[least + 1] < a[1] ? [q[0], q[least + 1]] : a, null), wrong = new Set(); for (const q of over) for (const i of q.slice(least + 1)) { let k = begun.findIndex(s => s >= i); wrong.add(k < 0 ? begun.length - 1 : Math.max(0, k - 1)); }
+    const whole = begun.length - (n - begun.at(-1) < unit(m, 0, 'p').length ? 1 : 0);      // rounds can come part way through a lead
+    if (!length) leads.length = Math.min(leads.length, Math.ceil((written.length + 1) / L) * L);
+    return { round: length > 0, length, upto, calls: length ? written.padEnd(whole, 'p') : written, true: !over.length, over: over.length, again, each: least, early, leads, wrong };
+  };
+
+  // the fewest times round that bring a part home and leave it true
+  const repeat = (m, bell, text) => {
+    for (let n = 2; n <= 12; n++) { const again = `${n}(${text.trim()})`, r = read(m, bell, again); if (r.bad || r.long) return null; const p = prove(m, r.calls, bell); if (p.true && p.round) return { text: again, parts: n, length: p.length }; if (!p.true && m.stage > 6) return null; }
+    return null;
+  };
+  // the page's own ending to what's been written, true all through
+  const finish = (m, calls) => {
+    const S = m.stage, all = factorial(S), written = calls.replace(/p+$/, ''), n = written.length * (m.six ? 6 : m.lead.length); if (S < 7) return Find.search(m, all, all, 400000, written);
+    return n < 1250 && Find.search(m, 1250, 1500, 400000, written) || Find.search(m, 5000, 5500, 600000, written);
+  };
+  return { canCall, course, read, write, prove, repeat, finish };
+})();
+if (typeof module !== 'undefined') module.exports = Own;
 
 /* ---------- The band ----------
    Turns rows into moments. Nobody rings like a clock: the pace drifts through a peal, every ringer
@@ -1617,6 +1712,7 @@ const Sound = (() => {
     return best;
   };
   const relight = () => {
+    if (!size) return;                                                                            // nothing's laid out yet
     const now = real(), key = [daylight, Math.floor(now / 6e4)].join(); if (key === lightKey) return; lightKey = key;
     const t = momentOf(now), light = Scene.lightAt(Sky.sunAt(t), Sky.moonAt(t), t), g = land.getContext('2d');
     const ground = Scene.land(g, t, light); $('light').style.color = Scene.lum(ground) > .19 ? '#14180f' : '#f7dfa3';
@@ -1738,6 +1834,18 @@ const Sound = (() => {
   const radio = (group, value, html, on, cls = '') => `<label class="${cls}"><input type="radio" name="${group}" value="${esc(String(value))}"${on ? ' checked' : ''}><span>${html}</span></label>`;
   const pick = { stage: 12, covers: 0, ring: 'all12', title: '', what: '' }; let shown = 40;
   const published = title => Peal.COMPOSITIONS.filter(c => Peal.METHODS[c.method].name === title);
+  // compositions written here, one to a method: { text, bell, past }, where past is what Undo goes back to
+  let written = {}; try { written = JSON.parse(keep.get('own', '{}')) || {}; } catch { /* start afresh */ }
+  const methodNamed = title => Peal.method(title, Library.get(title).pn), ownOf = title => { const m = methodNamed(title), w = written[title] ||= { text: '', bell: m.stage }; w.past ||= []; if (!(w.bell > 1 && w.bell <= m.stage)) w.bell = m.stage; return w; };
+  const proofs = new Map(), proofOf = title => {
+    const w = ownOf(title), m = methodNamed(title), k = [title, w.bell, w.text].join('|'); if (proofs.has(k)) return proofs.get(k);
+    const r = Own.read(m, w.bell, w.text), p = { ...r, ...Own.prove(m, r.calls || '', w.bell) }; if (r.bad || r.long) p.round = false; if (proofs.size > 40) proofs.clear(); proofs.set(k, p); return p;
+  };
+  const rungOwn = new Map(), ownPiece = title => {                                                   // what's written, once it comes round; until then, the last thing that did
+    const m = methodNamed(title); if (!Own.canCall(m)) return []; const w = ownOf(title), p = proofOf(title); if (p.round) rungOwn.set(title, { calls: p.calls, length: p.length, bell: w.bell, sound: p });
+    const c = rungOwn.get(title) || { ...Peal.course(m), bell: w.bell }, whose = published(title).find(q => q.length === c.length && q.calls === c.calls);
+    return [{ ...c, method: m, id: '', what: 'own', own: true, by: whose?.by, source: whose?.source, label: w.text.trim() ? `Your own${p.round ? `, ${say(p.length)}` : ''}` : 'Write your own' }];
+  };
   const pieces = (() => { const kept = new Map(); return (title, covers) => {                        // everything there is to ring in a method
     if (!kept.has(title)) {
       const lib = Library.get(title), m = Peal.method(title, lib.pn), all = times(m.stage), course = Peal.course(m), out = published(title).map(c => ({ ...c, what: c.id, label: c.label || `${say(c.length)}, published` }));
@@ -1747,7 +1855,7 @@ const Sound = (() => {
       const whole = Peal.build(course), rows = new Set(); for (let k = 1; k <= whole.total; k++) rows.add(whole.rowAt(k).join()); const twice = rows.size < whole.total;       // a few on small numbers of bells can't help repeating themselves
       out.push({ ...course, twice, what: 'course', label: `${course.length === all ? `Extent of ${say(all)}, a plain course` : `Plain course of ${say(course.length)}`}${twice ? ', false' : ''}` }); if (kept.size > 60) kept.clear(); kept.set(title, out);
     }
-    return kept.get(title).map(c => ({ ...c, covers }));
+    return [...kept.get(title), ...ownPiece(title)].map(c => ({ ...c, covers }));
   }; })();
   const showMethods = () => {
     const found = Library.search(pick.stage, $('find').value), all = Library.of(pick.stage).length, list = found.slice(0, shown); if (!$('find').value && !list.some(m => m.title === pick.title)) list.unshift(Library.get(pick.title));
@@ -1759,7 +1867,7 @@ const Sound = (() => {
     $('stages').innerHTML = '<legend>Stage</legend>' + Object.entries(Peal.STAGES).map(([k, t]) => radio('stage', k, `<b>${k}</b> ${t}`, +k === S)).join('');
     $('covers').innerHTML = '<legend>Cover bells</legend>' + COUNT.slice(0, 13 - S).map((t, k) => radio('covers', k, t, k === pick.covers)).join('');
     $('sets').innerHTML = `<legend>Which ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n]} bells</legend>` + Peal.ringsFor(n).map(r => radio('ring', r.id, `<b>${r.title}</b><small>${r.bells.map(bellName).join(' ')}</small><small>${r.key}</small>`, r.id === pick.ring)).join('');
-    $('what').innerHTML = `<legend>Length</legend>` + pieces(pick.title, pick.covers).map(c => radio('what', c.what, `${esc(c.label)}<small data-rows="${c.length}"></small>`, c.what === pick.what)).join('');
+    $('what').innerHTML = `<legend>Length</legend>` + pieces(pick.title, pick.covers).map(c => radio('what', c.what, `${esc(c.label)}${c.own && !(ownOf(pick.title).text.trim() && proofOf(pick.title).round) ? '<small>call by call</small>' : `<small data-rows="${c.length}"></small>`}`, c.what === pick.what)).join(''); showOwn();
   };
   // change part of the choice; whatever no longer fits is put right
   const alter = (change, e) => {
@@ -1767,7 +1875,7 @@ const Sound = (() => {
     if (change.stage && change.covers === undefined) pick.covers = pick.stage === 2 ? 10 : pick.stage % 2; pick.covers = Math.min(12 - pick.stage, Math.max(0, pick.covers | 0));
     pick.ring = Peal.ringOf(pick.ring, pick.stage + pick.covers).id;
     if (!Library.get(pick.title) || Library.get(pick.title).stage !== pick.stage) pick.title = (Library.of(pick.stage).find(m => published(m.title).length) || Library.of(pick.stage)[0]).title;
-    const P = pieces(pick.title, pick.covers); if (pick.title !== was.title && !change.what || !P.some(c => c.what === pick.what)) pick.what = (P.find(c => c.id && c.source) || P.find(c => c.what === was.what && c.what !== 'course') || P[0]).what;
+    const P = pieces(pick.title, pick.covers); if (pick.title !== was.title && !change.what || !P.some(c => c.what === pick.what)) pick.what = (was.what === 'own' && P.find(c => c.own) || P.find(c => c.id && c.source) || P.find(c => c.what === was.what && c.what !== 'course') || P[0]).what;
     keep.set('choice', JSON.stringify(pick)); choose(P.find(c => c.what === pick.what), pick.ring, e); showChoice(); describe(); if (pick.stage !== was.stage || !$('methods-list').children.length) { shown = 40; $('find').value = ''; showMethods(); } else for (const r of $('methods-list').querySelectorAll('input')) r.checked = r.value === pick.title;
   };
   const choose = (c, ring, e) => {
@@ -1778,18 +1886,60 @@ const Sound = (() => {
     const unit = peal.six ? 'six' : 'lead', n = peal.marks.length, tally = k => peal.marks.filter(m => m.call === k).length, on = onBells(), cell = (l, tag = 'td') => `<tr>${l.map(x => `<${tag}>${x === '.' ? '' : esc(String(x))}</${tag}>`).join('')}</tr>`;
     $('scoretitle').textContent = curl(peal.methodName); $('scorelength').textContent = `${say(peal.total)} changes`;
     const table = (head, lines) => `<table><thead>${cell(head, 'th')}</thead><tbody>${lines.map(l => cell(l)).join('')}</tbody></table>`, order = i => Array.from(peal.rowAt(i), name).slice(0, peal.changing).join('');
-    const from = !Peal.positioned(peal.plain) || !n ? null : c.each ? Find.callFrom(peal.plain, c.each[0]) : { bell: peal.changing, at: [] }, few = from && from.at.length < 5;       // a call is named by where one bell is
+    const from = !Peal.positioned(peal.plain) || !n ? null : c.each ? Find.callFrom(peal.plain, c.each[0]) : { bell: c.bell || peal.changing, at: [] }, few = from && from.at.length < 5;       // a call is named by where one bell is
     if (c.table) $('courses').innerHTML = table([peal.six ? '2314567890E' : Array.from({ length: Math.min(peal.changing > 7 ? 5 : 6, peal.changing - 1) }, (_, k) => k + 2).join(''), ...c.heads.split(' ')], c.table.split('|').map(l => l.split(' ')));
     else if (from && c.extents > 1) $('courses').innerHTML = table(['Extents', 'Observation', 'Calling positions'], c.each.map((calls, k) => { const f = Find.callFrom(peal.plain, calls), T = c.each.length, more = c.extents - k - 1; return [`${k + 1}${more >= T ? `, ${k + 1 + T}` : ''}${more >= 2 * T ? ' …' : ''}`, `the ${name(f.bell)}`, few ? f.at.map(q => (q.short[0] === 's' ? 'single ' : '') + q.long).join(', ') : f.at.map(q => q.short).join(' ')]; }));
     else if (n) $('courses').innerHTML = table(['Change', 'Call', ...(from ? [`${name(from.bell)} at`] : []), 'Row'], peal.marks.map(m => [say(m.row), MARK[m.call], ...(from ? [Peal.positionOf(peal.changing, peal.rowAt(m.row).indexOf(from.bell) + 1, m.call)[1]] : []), order(m.row)]));
     else { const k = Math.min(peal.plain.leads, 60); $('courses').innerHTML = table(['Change', 'Row'], Array.from({ length: k }, (_, j) => [say((j + 1) * peal.lead), order(Math.min(peal.total, (j + 1) * peal.lead))])); }
     const parts = [['b', 'bob'], ['s', 'single'], ['x', 'big bob']].map(([k, w]) => [tally(k), w]).filter(q => q[0]).map(([k, w]) => `${say(k)} ${w}${k > 1 ? 's' : ''}`), COVER = peal.covers > 1 ? ` The ${COUNT[peal.covers].toLowerCase()} back bells cover.` : peal.covers ? ' The tenor covers.' : '', every = times(peal.changing);
     $('scoresay').textContent = `${c.by ? `Composed by ${c.by}. ` : ''}Rung on ${on}: ${peal.ring.map(bellName).join(', ')}. That’s in ${peal.set.key}.${COVER} ${n ? `The conductor calls ${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0]}.` : 'It’s a plain course, so there are no calls.'}`;
-    $('scorenote').textContent = c.note || (c.extents > 1 ? `The extent of ${Peal.STAGES[peal.changing]} is ${say(every)}, so this is ${say(c.extents)} extents, one after another, and every row comes ${say(c.extents)} times.${from ? ` ${c.each.length > 1 ? 'Each extent starts the calling a lead later than the one before, so it’s called from a different observation bell. ' : ''}${few ? 'At a call at Home the observation bell is at the back.' : 'The calling positions are H for Home, W for Wrong, F for fourths, T for thirds, I for In, O for Out and B for Before. An s marks a single.'}` : ''}` : c.found ? `This isn’t a published composition. The page tried callings of bobs and singles until it found a true one.${peal.total === times(peal.changing) ? ` It’s the extent of ${Peal.STAGES[peal.changing]}.` : ''}` : c.twice ? 'This plain course is false: some rows come more than once.' : ''); $('scorelink').hidden = !peal.source; $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('bb.ringing') ? 'See it on BellBoard' : peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
+    $('scorenote').textContent = c.note || (c.own && n ? `Written out here${c.by ? '' : ', call by call'}. ${verdict(peal.plain, c.sound)}` : '') || (c.extents > 1 ? `The extent of ${Peal.STAGES[peal.changing]} is ${say(every)}, so this is ${say(c.extents)} extents, one after another, and every row comes ${say(c.extents)} times.${from ? ` ${c.each.length > 1 ? 'Each extent starts the calling a lead later than the one before, so it’s called from a different observation bell. ' : ''}${few ? 'At a call at Home the observation bell is at the back.' : 'The calling positions are H for Home, W for Wrong, F for fourths, T for thirds, I for In, O for Out and B for Before. An s marks a single.'}` : ''}` : c.found ? `This isn’t a published composition. The page tried callings of bobs and singles until it found a true one.${peal.total === times(peal.changing) ? ` It’s the extent of ${Peal.STAGES[peal.changing]}.` : ''}` : c.twice ? 'This plain course is false: some rows come more than once.' : ''); $('scorelink').hidden = !peal.source; $('edit').hidden = c.own || !n || !!c.use || /x/.test(peal.calls) || peal.calls.length > 1400 || !Own.canCall(peal.plain); $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('bb.ringing') ? 'See it on BellBoard' : peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
     $('pages').textContent = say(pages()); $('boardmethod').textContent = curl(peal.methodName); $('boardlength').textContent = `${say(peal.total)} changes on ${on}`;
     describe(); if (size) { layout(); ruleSheet(); weave(); drawLeads(); showPicks(); } changed();
   };
-  $('choice').addEventListener('change', ev => { const { name: group, value } = ev.target; if (group === 'stage') alter({ stage: +value }); else if (group === 'covers') alter({ covers: +value }); else if (group === 'ring') alter({ ring: value }); else if (group === 'method') alter({ title: value }); else if (group === 'what') alter({ what: value }); else return; const f = document.querySelector(`[name=${group}]:checked`); if (group !== 'method') f?.focus({ preventScroll: true }); });
+  /* --- writing your own --- */
+  const verdict = (m, p) => {
+    const row = i => { const q = Peal.build({ method: m, calls: p.calls, length: p.upto }); return Array.from(q.rowAt(i), name).join(''); };
+    if (!p.true) return `It’s false: ${say(p.over)} row${p.over > 1 ? 's come' : ' comes'} ${p.each ? 'more often than the rest' : 'more than once'}. The first is ${row(p.again[1])}, at change ${say(p.again[0])} and again at ${say(p.again[1])}.${p.early ? ` It also comes round early, at change ${say(p.early)}.` : ''}`;
+    if (!p.round) return ''; const all = times(m.stage); return p.length === all ? `It’s true, and it’s the extent of ${Peal.STAGES[m.stage]}: every row comes once.` : p.length > all ? `It’s true: every row comes ${p.length % all ? `${say(p.each)} or ${say(p.each + 1)} times` : `${say(p.each)} times`}.` : 'It’s true: no row comes twice.';
+  };
+  const showOwn = typed => {
+    const on = pick.what === 'own'; $('compose').hidden = !on; $('ringit').disabled = false; $('score').hidden = false; if (!on) return;
+    const w = ownOf(pick.title), m = methodNamed(pick.title), p = proofOf(pick.title), L = Own.course(m), unit = m.six ? 'six' : 'lead', units = m.six ? 'sixes' : 'leads', placed = Peal.positioned(m), called = /[bs]/.test(p.calls || ''), both = m.calls.b && m.calls.s, stop = !!(p.bad || p.long);
+    $('ringit').disabled = !p.round; $('score').hidden = !p.round;
+    $('composesay').textContent = `Tap a ${unit} to call a ${m.calls.b ? 'bob' : 'single'} ${m.six ? 'there' : 'at the end of it'}${both ? ', again for a single' : ''}, and ${both ? 'a third time' : 'again'} to take it off. ${placed ? 'Each is marked with where the observation bell will be if you call it' : `They’re numbered through a course of ${L}`}. After your last call it’s plain ${units} until rounds.`;
+    $('observe').hidden = !placed; $('observe').innerHTML = '<legend>Observation bell</legend>' + (placed ? Array.from({ length: m.stage - 1 }, (_, k) => radio('observe', k + 2, name(k + 2), k + 2 === w.bell)).join('') : '');
+    $('blocks').style.setProperty('--per', L <= 12 || L > 24 ? Math.min(12, L) : Math.ceil(L / 2));
+    $('blocks').innerHTML = p.leads.map((q, k) => { const long = `${unit[0].toUpperCase() + unit.slice(1)} ${say(k + 1)}: ${q.call === 'p' ? 'plain' : CALL[q.call].toLowerCase()}${placed ? `, ${q.name[1]}` : ''}`; return `<button type="button" tabindex="-1" data-k="${k}" class="${q.call}${p.wrong.has(k) ? ' wrong' : ''}" title="${long}" aria-label="${long}">${q.call === 's' ? '<i>s</i>' : ''}${q.name[0]}</button>`; }).join('');
+    if (placed) { const names = new Map(); for (const call of Object.keys(m.calls)) for (let q = m.stage; q > 1; q--) { const [s, t] = Peal.positionOf(m.stage, q, call); if (isNaN(s)) names.set(s, t); } $('letters').textContent = [...names].map(([s, t]) => `${s} ${t}`).join(', ') + (m.stage > 7 ? '. A number is the place it’s in.' : '.'); } $('letters').hidden = !placed;
+    if (!typed) $('calling').value = w.text;
+    const [one, where, two, there] = !placed ? ['1', `the first ${unit}`, '8', 'the eighth'] : m.stage > 5 ? ['W', 'Wrong', 'H', 'Home'] : ['H', 'Home', 'H', 'Home'], ways = [m.calls.b && `${one} is a bob at ${where}`, m.calls.s && `s${two} is a single at ${there}`].filter(Boolean);
+    $('calling').placeholder = [m.calls.b && one, m.calls.s && 's' + two].filter(Boolean).join(' '); $('callinghelp').textContent = `Or write it. ${ways.join(', ')}, and 3( … ) rings what’s in the brackets three times.`;
+    const ends = !stop && !p.round && called && p.upto, last = ends ? (q => Array.from(q.rowAt(p.upto), name).join(''))(Peal.build({ method: m, calls: p.calls, length: p.upto })) : '';
+    $('proof').className = stop || !p.true ? 'false' : ''; const head = p.long ? 'That’s too long.' : p.bad ? /^[()]$/.test(p.bad) ? 'A bracket is missing.' : `I can’t place “${p.bad}”.` : p.round ? `${say(p.length)} changes, and it comes round.` : `${say(p.upto)} changes so far.`;
+    $('proof').innerHTML = `<b>${esc(head)}</b> ${esc(p.long ? 'The most there’s room for is about 10,000 changes.' : p.bad ? '' : !called ? `That’s the plain course. ${verdict(m, p)}` : p.round || !p.true ? verdict(m, p) : `It’s true so far, but plain ${units} from ${last} don’t come round. It needs more calls.`)}`;
+    const again = !stop && !p.round && called && p.true && Own.repeat(m, w.bell, w.text); $('again').hidden = !again; if (again) { $('again').textContent = `Ring it ${['', '', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times', 'nine times', 'ten times', 'eleven times', 'twelve times'][again.parts]} over: ${say(again.length)}`; $('again').onclick = () => rewrite(again.text); }
+    $('finish').disabled = stop || !p.true || called && p.round; $('takeback').disabled = !w.past.length; $('wipe').disabled = !w.text.trim();
+  };
+  let settle = 0, typedAt = 0; const rewrite = (text, { typed, bell, back } = {}) => {
+    const w = ownOf(pick.title); if (text === w.text && (bell || w.bell) === w.bell) return; if (!back && !(typed && Date.now() - typedAt < 1500)) w.past.push([w.text, w.bell]); if (typed) typedAt = Date.now();
+    w.text = text; if (bell) w.bell = bell; stored(); showOwn(typed); clearTimeout(settle);
+    settle = setTimeout(() => { if (pick.what !== 'own') return; const p = proofOf(pick.title); if (p.round && (p.length !== peal.total || p.calls !== peal.calls || w.bell !== peal.bell)) { const box = $('calling'), here = document.activeElement === box && [box.value, box.selectionStart, box.selectionEnd]; alter({ what: 'own' }); if (here) { box.value = here[0]; box.focus({ preventScroll: true }); box.setSelectionRange(here[1], here[2]); } } }, typed ? 500 : 0);
+  };
+  const stored = () => keep.set('own', JSON.stringify(Object.fromEntries(Object.entries(written).filter(([, w]) => w.text.trim() || w.past?.length).slice(-60).map(([t, w]) => [t, { text: w.text, bell: w.bell, past: (w.past || []).slice(-20) }]))));
+  $('blocks').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return; const w = ownOf(pick.title), m = methodNamed(pick.title), p = proofOf(pick.title), k = +b.dataset.k, turn = ['p', ...['b', 's'].filter(c => m.calls[c])], calls = [...(p.calls || '').padEnd(k + 1, 'p')];
+    calls[k] = turn[(turn.indexOf(calls[k]) + 1) % turn.length]; rewrite(Own.write(m, w.bell, calls.join('')));
+  });
+  $('calling').addEventListener('input', () => rewrite($('calling').value, { typed: true }));
+  $('takeback').onclick = () => { const was = ownOf(pick.title).past.pop(); if (was) rewrite(was[0], { bell: was[1], back: true }); };
+  $('wipe').onclick = () => rewrite('');
+  $('finish').onclick = () => {
+    const m = methodNamed(pick.title), title = pick.title; $('proof').innerHTML = '<b>Working it out…</b>'; $('finish').disabled = true;
+    setTimeout(() => { if (pick.title !== title || pick.what !== 'own') return; const p = proofOf(title), r = Own.finish(m, p.calls || ''); if (r) rewrite(Own.write(m, ownOf(title).bell, r.calls)); else { showOwn(); $('proof').insertAdjacentText('beforeend', ' I couldn’t find a true way to finish from here. Taking off a call or two may help.'); } }, 40);
+  };
+  $('edit').onclick = () => { const w = ownOf(pick.title), text = Own.write(methodNamed(pick.title), w.bell, peal.calls); pick.what = 'own'; rewrite(text); alter({ what: 'own' }); $('compose').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' }); };
+  $('choice').addEventListener('change', ev => { const { name: group, value } = ev.target; if (group === 'stage') alter({ stage: +value }); else if (group === 'covers') alter({ covers: +value }); else if (group === 'ring') alter({ ring: value }); else if (group === 'method') alter({ title: value }); else if (group === 'what') alter({ what: value }); else if (group === 'observe') { const w = ownOf(pick.title), p = proofOf(pick.title); rewrite(p.bad || p.long ? w.text : Own.write(methodNamed(pick.title), +value, p.calls), { bell: +value }); } else return; const f = document.querySelector(`[name=${group}]:checked`); if (group !== 'method') f?.focus({ preventScroll: true }); });
   $('find').addEventListener('input', () => { shown = 40; showMethods(); }); $('more').onclick = () => { shown += 120; showMethods(); };
   const leadCount = () => Math.ceil((peal.total - peal.offset) / (peal.six ? 6 : peal.lead)), leadSize = () => peal.six ? 6 : peal.lead, leadStart = k => k * leadSize() + (peal.six ? 2 : 0);
   let grid = null; const drawLeads = () => {
@@ -1882,17 +2032,20 @@ const Sound = (() => {
   $('goto').onclick = () => { if (mine < 0) return; goRow(mine - 2); listen(true); toTop(); };
 
   /* --- a link to this ringing: which peal, when its changes began, and which band --- */
-  const link = () => `${location.href.split('#')[0]}#${new URLSearchParams({ ring: pick.ring, covers: pick.covers, method: pick.title, what: pick.what, ...(peal.found && !peal.extents && { calls: peal.calls, rows: peal.total }), at: Math.round((run.on ? real() - elapsed() : real() + PAUSE + 6e4) / 100), ringers: wants.ringers.slice(0, N), band: [wants.row.toFixed(3), wants.band].join('_') })}`;
+  const link = () => `${location.href.split('#')[0]}#${new URLSearchParams({ ring: pick.ring, covers: pick.covers, method: pick.title, what: pick.what, ...((peal.found && !peal.extents || peal.own) && { calls: peal.calls, rows: peal.total }), ...(peal.own && { bell: peal.bell }), at: Math.round((run.on ? real() - elapsed() : real() + PAUSE + 6e4) / 100), ringers: wants.ringers.slice(0, N), band: [wants.row.toFixed(3), wants.band].join('_') })}`;
   $('share').onclick = async () => { const url = link(); $('sharesay').textContent = run.on ? 'Copied. It works until this comes round.' : 'Copied. The ringing in the link starts in a minute.'; try { await navigator.clipboard.writeText(url); } catch { $('sharesay').textContent = url; } };
   const fromLink = () => {
     const old = location.hash.match(/^#([a-z]+\d+)(?:@|$)/), was = old && Peal.COMPOSITIONS.find(c => c.id === old[1]); if (was) { const title = Peal.METHODS[was.method].name; alter({ stage: Library.get(title).stage, title, what: was.id }); return true; }   // links from before there was a choice of bells
     const q = new URLSearchParams(location.hash.slice(1)), title = q.get('method'), lib = title && Library.get(title); if (!lib) return false;
     const v = (q.get('band') || '').split('_').map(Number), covers = Math.max(0, +q.get('covers') | 0);
+    if (q.get('what') === 'own') {                                                                // somebody else's: what was written here before is a step back with Undo
+      const m = Peal.method(title, lib.pn), calls = q.get('calls') || '', w = ownOf(title), bell = +q.get('bell'); if (/^[pbs]{1,1400}$/.test(calls) && [...calls].every(c => c === 'p' || m.calls[c])) { if (bell > 1 && bell <= m.stage) w.bell = bell | 0; const text = Own.write(m, w.bell, calls); if (text !== w.text) { if (w.text.trim()) w.past.push([w.text, w.bell]); w.text = text; stored(); } }
+    }
     alter({ stage: lib.stage, covers, ring: q.get('ring') || '', title, what: q.get('what') || '' });
     // band is the row's length and which band, and ringers who's on each rope. Older links have a level in the middle instead, from a scale of five, and the oldest how many ms out the band was: a band all of the nearest standard rings now
     const five = [.3, .2, .145, .09, .065], ms = v.length > 3 ? v[1] : five[v[1]] * Math.min(300, band.beat), who = q.get('ringers'), near = Band.LEVELS.reduce((a, l, k, all) => Math.abs(l.ms - ms) < Math.abs(all[a].ms - ms) ? k : a, 0);
     if (v.length > 1 && v[0] > 0) wants = { row: Math.min(usualRow() * 1.15, Math.max(usualRow() * .9, v[0])), ringers: v.length > 2 ? Band.crew([near]) : /^[0-8]{2,12}$/.test(who) ? Band.crew(who) : Band.USUAL.ringers, band: Math.min(9999, Math.max(1, Math.floor(v.length > 3 ? v[4] : v.at(-1)) || 1)) };
-    const calls = q.get('calls'), rows = +q.get('rows'); if (calls && /^[pbs]{1,1400}$/.test(calls) && rows > 0 && rows <= 6000) { const m = Peal.method(title, lib.pn); if ([...calls].every(c => c === 'p' || m.calls[c])) choose({ method: m, calls, length: rows, covers: pick.covers, found: true, what: pick.what }, pick.ring); }
+    const calls = pick.what === 'own' ? '' : q.get('calls'), rows = +q.get('rows'); if (calls && /^[pbs]{1,1400}$/.test(calls) && rows > 0 && rows <= 6000) { const m = Peal.method(title, lib.pn); if ([...calls].every(c => c === 'p' || m.calls[c])) choose({ method: m, calls, length: rows, covers: pick.covers, found: true, what: pick.what }, pick.ring); }
     else choose(pieces(pick.title, pick.covers).find(c => c.what === pick.what), pick.ring);
     const at = +q.get('at'); if (!(at > 0)) return true; const e = real() - at * 100; if (e >= band.stands) { run.from = opening(); changed(); return true; }
     run.on = true; run.from = Math.max(e, -36e5); run.since = real(); changed(); return true;

@@ -37,7 +37,7 @@ page = page.replace('/*FONTS*/', fonts.strip())
 page = page.replace('<!--CODE-->', html.escape((here / 'check/prove.js').read_text().rstrip(), quote=False))
 page = page.replace('<!--ECHO-->', src('echo.js').rstrip())
 page = page.replace('<!--METHODS-->', base64.b64encode(gzip.compress((here / 'src/methods.txt').read_bytes(), 9, mtime=0)).decode())
-page = page.replace('<!--SCRIPTS-->', '\n'.join(src(n + '.js').rstrip() + '\n' for n in ('peal', 'library', 'find', 'human', 'sky', 'board', 'flags', 'scene', 'sound', 'main')).rstrip())
+page = page.replace('<!--SCRIPTS-->', '\n'.join(src(n + '.js').rstrip() + '\n' for n in ('peal', 'library', 'find', 'own', 'human', 'sky', 'board', 'flags', 'scene', 'sound', 'main')).rstrip())
 page = page.replace('{/*FLAGS*/}', json.dumps(flags, separators=(',', ':')))
 def write(name, page):
     (here / name).write_text(page, encoding='utf8')

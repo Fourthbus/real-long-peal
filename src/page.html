@@ -127,26 +127,37 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 #choice :checked+span{background:var(--gold);border-color:var(--gold);color:#1b1608}#choice :focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}#stages b,#sets b{font-weight:600}#sets label{min-width:min(210px,100%)}
 #stages label span{padding-inline:12px}#finder{display:grid;gap:12px}#finder h3{margin:0}#find{width:100%;max-width:440px;min-height:48px;padding:6px 16px;border:1.5px solid var(--leaf);border-radius:6px;background:#0c1011}#find::placeholder{color:var(--dim);opacity:.85}
 #methods-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px;max-height:338px;overflow-y:auto;overscroll-behavior:contain;padding:4px;margin:-4px}#methods-list label span{height:100%}
+#compose{display:grid;gap:14px;max-width:760px}#compose h3{margin:0}#observe label span{min-width:44px;padding:9px 8px;text-align:center}
+#blocks{display:grid;grid-template-columns:repeat(var(--per,11),minmax(0,1fr));gap:4px;max-height:508px;overflow-y:auto;overscroll-behavior:contain;padding:3px;margin:-3px}#blocks button{height:42px;padding:0;border:0;border-radius:4px;background:#2b2a22;color:var(--dim);font-variant-numeric:tabular-nums}#blocks button:hover{background:#4a4027}#blocks .b{background:#f5c04a;color:#17183b;font-weight:600}#blocks .s{background:#ff9079;color:#17183b;font-weight:600}#blocks .b:hover{background:#f8cf74}#blocks .s:hover{background:#ffa996}#blocks i{font-style:normal}#blocks .wrong{outline:2px solid var(--red);outline-offset:1px}
+#letters{font-size:var(--note);color:var(--dim)}#choice label#callinghelp{display:block;cursor:auto}#calling{width:100%;min-height:76px;padding:10px 16px;border:1.5px solid var(--leaf);border-radius:6px;background:#0c1011;color:inherit;font:inherit;font-size:var(--lead);line-height:1.4;resize:vertical}#calling::placeholder{color:var(--dim);opacity:.6}#proof b{font-weight:600;color:#f5d68c}#proof.false b{color:var(--red)}
 #score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px clamp(28px,5vw,72px);align-items:start}#score>div{display:grid;gap:14px}#scorelength{margin-top:-8px}
 #courses{overflow:auto;max-height:560px}#courses thead th{position:sticky;top:0;background:var(--paper)}#courses table{border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.3}#courses th{font-weight:400;border-bottom:2px solid currentColor;padding:2px 9px 5px;text-align:center}#courses td{padding:2px 9px;text-align:center}#courses :is(th,td):first-child{text-align:left;padding-left:0;letter-spacing:.02em}#courses tr.now td{color:var(--gold)}
 #leads{width:100%;display:block;cursor:pointer}.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:var(--note)}.key i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:7px;vertical-align:-2px}
 @media(max-width:1000px){#score{grid-template-columns:minmax(0,1fr)}#courses{max-height:380px}}@media(max-width:620px){#choice label span{padding:9px 12px}#sets label{flex:1 1 100%}}
 </style>
 <section id="peals" class="band"><div class="in">
-  <div class="head"><div><h2>Choose what to ring</h2><p>Pick a stage, the bells, and any of the <span id="count">23,665</span> methods in the Central Council of Church Bell Ringers’ library. For some there’s a peal by a known composer. For most of the others the page works out a peal, a quarter peal or a shorter touch while you wait. They’re all true. On six bells or fewer a peal is made of whole extents.</p></div></div>
+  <div class="head"><div><h2>Choose what to ring</h2><p>Pick a stage, the bells, and any of the <span id="count">23,665</span> methods in the Central Council of Church Bell Ringers’ library. For some there’s a peal by a known composer. For most of the others the page works out a peal, a quarter peal or a shorter touch while you wait. They’re all true. On six bells or fewer a peal is made of whole extents. Or write your own, and the page proves it as you go.</p></div></div>
   <div id="choice">
     <fieldset id="stages"></fieldset>
     <fieldset id="covers"></fieldset>
     <fieldset id="sets"></fieldset>
     <div id="finder"><h3 id="methodtitle">Method</h3><input type="search" id="find" placeholder="Search by name, such as bristol" aria-label="Search the methods by name" autocomplete="off" spellcheck="false"><p id="found" aria-live="polite"></p><div id="methods-list" role="radiogroup" aria-labelledby="methodtitle"></div><div><button class="btn" id="more" type="button">Show more</button></div></div>
     <fieldset id="what"></fieldset>
+    <div id="compose" hidden>
+      <h3>Your own composition</h3><p id="composesay"></p>
+      <fieldset id="observe"></fieldset>
+      <div id="blocks" role="group" aria-label="The leads, in order"></div><p id="letters"></p>
+      <label for="calling" id="callinghelp"></label><textarea id="calling" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p id="proof" aria-live="polite"></p>
+      <div class="small"><button class="btn" id="again" type="button" hidden></button><button class="btn" id="finish" type="button">Finish it for me</button><button class="btn" id="takeback" type="button">Undo</button><button class="btn" id="wipe" type="button">Clear</button></div>
+    </div>
     <div><button class="btn main" id="ringit" type="button">Ring it</button></div>
   </div>
   <div id="score">
     <div><h3 id="scoretitle"></h3><p id="scorelength"></p><div id="courses" tabindex="0" role="region" aria-label="The composition"></div></div>
     <div><p id="scoresay"></p><canvas id="leads" role="img" aria-label="Every lead of the peal as a small block, with the bobs and singles marked"></canvas>
       <p class="key"><span><i style="background:#7d6540"></i><span id="keyplain">Plain lead</span></span><span id="keycalls"><i style="background:#f5c04a"></i>Bob <i style="background:#ff9079;margin-left:14px"></i>Single</span><span id="keybig"><i style="background:#9fe0c8"></i>Big bob</span><span>Tap a block to go there.</span></p>
-      <p id="scorenote"></p><p><a id="scorelink" target="_blank" rel="noopener">See where it’s published</a></p></div>
+      <p id="scorenote"></p><p><a id="scorelink" target="_blank" rel="noopener">See where it’s published</a></p><div><button class="btn" id="edit" type="button">Change this composition</button></div></div>
   </div>
 </div></section>
 

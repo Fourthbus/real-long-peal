@@ -11,6 +11,7 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 - Rings any of the 23,665 methods on two to twelve bells in the Central Council's library, with any number of covering bells up to twelve in all.
 - Has seventeen published compositions, from 720 Plain Bob Minor to 25,056 Bristol Surprise Maximus. For most other methods it works out a true peal, quarter peal or touch.
 - Rings peals on six bells or fewer as whole extents, so that every row comes equally often: 5,040 Plain Bob Doubles is 42 extents.
+- Lets you write your own composition for any method that takes bobs or singles. Tap the leads to place calls, or type them by calling position: `W sH`, or `3(W H)` to ring a part three times. The page proves it as you write, outlines false leads, and can finish one that you've begun. You can also start by changing a published composition.
 - Names each call by where the conductor's bell is, such as Home or Wrong.
 - Rings like a band of people. Every bell has its own ringer, from learners to the best, and the stars, on the scale HawkEar uses, come from how they all ring together. One control asks for a band of a given standard, from learners, who get no stars, to six stars; “Try another band” deals one at random, and tapping a ringer swaps them for somebody else. One poor ringer unsettles the rest. At a quicker peal speed the same standard strikes closer, in milliseconds. A ringer's standard sets how accurate each blow is, how quick or slow each ringer is at handstroke and backstroke, how even the handstroke leads and the speed are, and how often bells clash. The other sets the peal speed. Peal speed is the time 5,040 changes would take. The Strikeometer shows how late (+) or early (−) each bell struck, in milliseconds, at handstroke and at backstroke.
 - Lets you ring one of the bells yourself. Press the space bar, or the button, for each blow. The page tells you your place and which bell to follow, and measures your striking.
@@ -30,6 +31,7 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 | [`src/peal.js`](src/peal.js) | Turns place notation and calls into rows; names calling positions; holds the published compositions and the sets of bells |
 | [`src/library.js`](src/library.js) | Reads and searches the methods in [`src/methods.txt`](src/methods.txt) |
 | [`src/find.js`](src/find.js) | Finds a true calling for a method with no published composition here, and builds peals out of extents |
+| [`src/own.js`](src/own.js) | Reads and writes callings by calling position, and proves them |
 | [`src/human.js`](src/human.js) | Turns rows into times: peal speed, habits at each stroke, ringers listening to the bell in front, and the error HawkEar would hear |
 | [`src/sound.js`](src/sound.js), [`src/echo.js`](src/echo.js) | Load the bells, schedule each blow, and make the echo of each listening place |
 | [`src/sky.js`](src/sky.js) | Works out where the sun, moon and stars are |
@@ -48,10 +50,11 @@ python3 tools/methods.py      # fetches the library of methods again
 
 To see it, open `index.html` in a browser.
 
-Two checks need Node:
+Three checks need Node:
 
 ```
 node check/prove.js           # rings every published composition: length, truth, course ends, music
+node check/own.js             # writes the published callings by calling position, reads them back and proves them
 node check/library.js         # reads every method and rings a spread of the callings and extents found; add a number to try more, then a number of bells
 ```
 
