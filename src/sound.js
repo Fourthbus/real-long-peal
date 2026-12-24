@@ -1,9 +1,10 @@
 /* ---------- Sound ----------
    The bells come from recordings made at Great St Mary's (see bells/), packed in one file
-   for the belfry and another for the staircase. Neither is fetched until it's wanted. Once you press Listen, every blow in the next second or two is booked with
-   the audio clock, so the striking stays exactly as the band rang it even if the page is busy. */
+   for the belfry and another for the staircase. Neither is fetched until it's wanted. Once you press Listen, every
+   blow in the next second or two is booked with the audio clock, so the striking stays exactly as the band rang it
+   even if the page is busy. */
 const Sound = (() => {
-  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, held = false, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null;
+  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, asked = 0, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null;
   let tone = null, weight = 0;                             // weight: how many decibels the deep notes of every bell are lifted
   const LOUD = 1.25;                                       // the samples are kept near full scale; this is their place in the mix
   const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley'], SET = { stairs: 'stairs' };
@@ -105,7 +106,7 @@ const Sound = (() => {
     gap = gap === null || Math.abs(g - gap) > 90 ? g : gap + (g - gap) * .06; return p;
   };
   const book = () => {
-    if (!on || held || !ctx || ctx.state !== 'running') return;
+    if (!on || !ctx || ctx.state !== 'running') return;
     const perf = align(), now = getTime(), R = getBand(); if (now === null || !R) return;
     const until = now + (document.hidden ? 4200 : 1400), from = Math.max(booked, now - 20);
     const a = Math.max(R.FIRST, R.at(from).i - 1), z = Math.min(R.LAST, R.at(until).i + 1);           // a row either side, for blows that stray
@@ -116,12 +117,11 @@ const Sound = (() => {
   return {
     clock: (f, g) => { getTime = f; getBand = g; },
     get on() { return on; }, get ready() { return isReady(); }, get failed() { return failed; },
-    start: then => { open(); ctx.resume(); whenReady(no => { if (no) { then && then(); return; } fit(); fresh(); on = true; clearInterval(timer); timer = setInterval(book, 200); ctx.resume().then(book); then && then(); }); },
-    stop: () => { on = false; clearInterval(timer); if (epoch) fresh(); },
-    hold: h => { held = h; if (h && on && ctx) fresh(); },
+    start: then => { open(); ctx.resume(); const turn = ++asked; whenReady(no => { if (turn !== asked) return; if (no) { then && then(); return; } fit(); fresh(); on = true; clearInterval(timer); timer = setInterval(book, 200); ctx.resume().then(book); then && then(); }); },
+    stop: () => { asked++; on = false; clearInterval(timer); if (epoch) fresh(); },
     jumped: () => { if (on && ctx) { fresh(); book(); } },
     warm: () => { load(setOf(wish)).catch(() => {}); },
     ring: b => { open(); ctx.resume(); const turn = ++rung; whenReady(no => { if (no || turn !== rung) return; fit(); if (!epoch) fresh(); blow(b, 0, ctx.currentTime + .01, 1); }); },
-    stand, weigh, get where() { return where; }, get context() { return ctx; }
+    stand, weigh, get context() { return ctx; }
   };
 })();

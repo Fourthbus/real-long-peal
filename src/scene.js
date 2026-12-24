@@ -46,7 +46,7 @@ const Scene = (() => {
       const n = mix(mix(hex('#060f14'), hex(moonlight > .3 ? '#a3bdae' : '#75938a'), Math.pow(g, 1.25) * lerp(.8, 1, moonlight)), c, .1);
       return mix(mix(c, n, night * (1 - flat)), hex('#ff9a5c'), dusk * .16 * (1 - flat));
     };
-    return { sun, moon, night, dusk, moonlight, doy, sky, tint, hour: year.getUTCHours() + year.getUTCMinutes() / 60 };
+    return { sun, moon, night, dusk, moonlight, doy, sky, tint };
   };
 
   /* --- seasons --- */
@@ -205,7 +205,8 @@ const Scene = (() => {
   };
 
   /* --- the tower, cut open --- */
-  const ROOM = 214, FLOOR = 14, TIER = 107, LOFT = TIER * 3 + 8, IN = 230, OUT = 254;   // chamber height, floor, one row of bells, belfry height, half widths
+  const WALL = 112;                  // a piece of the outer wall left standing between the bells and the ringers, with the clock on it
+  const ROOM = 214, BEAM = 14, FLOOR = BEAM + WALL, TIER = 107, LOFT = TIER * 3 + 8, IN = 230, OUT = 254;   // chamber height, floor, one row of bells, belfry height, half widths
   const HANG = [1, 2, 3, 4, 5, 6, 13, 7, 8, 9, 10, 11, 12], MANY = HANG.length;                                                        // the bells from left to right; 13 is the 6 flat, whose rope falls close beside the 6's
   const BELLS = HANG.map((_, k) => { const u = k / (MANY - 1), tier = k % 3, near = .6, along = (k - (k > 5 ? 1 - near : 0)) / (MANY - 2 + near); return { x: lerp(-193, 183, along), y: -(ROOM + FLOOR) - TIER * (2.5 - tier) - 1, r: lerp(31, 45.5, Math.pow(u, .85)), tier }; });
 
@@ -234,7 +235,7 @@ const Scene = (() => {
     for (let k = 0; k < 3; k++) { const y = BELLS[k].y; box(g, -IN, y + 5, IN * 2, 7, oak2); box(g, -IN, y - 5, IN * 2, 10, oak); }
     for (const { x, y } of BELLS) for (const d of [-1, 1]) poly(g, [[x - 3, y], [x + 3, y], [x + d * 15 + 3.5, y + 53], [x + d * 15 - 3.5, y + 53]], oak2);
     // the floor between, with a hole for each rope
-    box(g, -IN, -(ROOM + FLOOR), IN * 2, FLOOR, oak); box(g, -IN, -ROOM - 5, IN * 2, 5, oak2);
+    box(g, -IN, -(ROOM + BEAM), IN * 2, BEAM, oak); box(g, -IN, -ROOM - 5, IN * 2, 5, oak2); box(g, -IN, -(ROOM + FLOOR), IN * 2, WALL, css(mix(deep, hex('#1c2a24'), .35)));
     // the ringing chamber
     g.save(); g.beginPath(); g.rect(-IN, -ROOM, IN * 2, ROOM); g.clip();
     const glow = .22 + L.night * .5; for (const [r, a] of [[250, .16], [165, .2], [92, .28]]) { g.fillStyle = css([255, 210, 120], a * glow); g.beginPath(); g.arc(0, -ROOM + 30, r, 0, TAU); g.fill(); }
@@ -246,8 +247,38 @@ const Scene = (() => {
     if (L.night > .02 || L.dusk > .02) { g.fillStyle = `rgba(6,15,20,${.26 * L.night})`; g.fillRect(-OUT, top - 24, OUT * 2, 24); for (const d of [-OUT, IN]) g.fillRect(d, top, OUT - IN, 18 - top); }
     // the parapet between the turrets, and the flagpole
     box(g, -OUT, top - 37, OUT * 2, 13, css(pale)); battlement(g, -OUT + 2, OUT - 2, top - 37, 30, 24, css(stone)); box(g, -OUT, top - 26, OUT * 2, 2.5, css(dim)); flag(g, 0, top - 37, t);
+    ashlar(g, stone, dim, pale); clock(g, 0, -(ROOM + BEAM) - 51, 96, t);
     for (const { x } of BELLS) box(g, x - 5, -ROOM - 5, 10, 8, css(hex('#33203a')));
-    if (s > .8) { g.fillStyle = '#f7dfa3'; g.font = '13px Cabin, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; BELLS.forEach(({ x }, k) => g.fillText(signs[k] || '', x + 12, -ROOM - FLOOR / 2 - 1)); }
+    if (s > .68) { g.fillStyle = '#f7dfa3'; g.font = Math.max(13, 11.5 / s).toFixed(1) + 'px Cabin, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; BELLS.forEach(({ x }, k) => g.fillText(signs[k] || '', x + 12, -ROOM - BEAM / 2 - 1)); }
+  };
+  // Great St Mary's clock, measured off a photograph: a blue square edged in gold, leaf scrolls in its corners, a blue ring of gold numerals
+  // and, over the bare stone inside it, twelve gold rays, straight and wavy by turns. It tells the time in Cambridge for the light the picture is in
+  const SUNRAY = new Path2D('M-2.2 -3L-.3 -35.5L.3 -35.5L2.2 -3Z'), WAVYRAY = new Path2D('M-2.6 -3C-4.8 -9 .6 -13 -2 -19C-3.6 -24 .8 -27 -.3 -35.5L.3 -35.5C2.6 -28 -1 -24 1.4 -18C3.4 -12 -.4 -9 2.6 -3Z');
+  const VINE = new Path2D('M46 46C41 44 39 41 36.5 36.5M41 42C46 38 41 33 45.5 26M42 41C38 46 33 41 26 45.5'), VINELEAF = new Path2D('M0 -3.4C2.6 -1.8 2.6 1.2 0 2.6C-2.6 1.2 -2.6 -1.8 0 -3.4Z');
+  const HOURHAND = new Path2D('M-1.8 8L-1.5 -21C-5.6 -22 -4.6 -27 0 -35.5C4.6 -27 5.6 -22 1.5 -21L1.8 8Z'), MINUTEHAND = new Path2D('M-.9 17L-1.6 0L-1.2 -30L0 -47L1.2 -30L1.6 0L.9 17Z M2.5 18.5A2.5 2.5 0 1 1 -2.5 18.5A2.5 2.5 0 1 1 2.5 18.5Z');
+  const clock = (g, x, y, size, t) => {
+    const own = (c, k = .4) => css(mix(hex(c), L.tint(c), k)), blue = own('#2453a6'), gold = own('#e8b64c'), light = own('#ffdc85'), dark = 'rgba(24,20,16,.62)';
+    g.save(); g.translate(x, y); g.scale(size / 102, size / 102); g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = own('#8a5a12'); g.font = '700 11px Cabin, sans-serif'; [...'1679'].forEach((d, k) => g.fillText(d, [-40, -14, 12, 39][k], -53.5));
+    g.fillStyle = 'rgba(30,26,20,.28)'; g.fillRect(-49.5, -49, 103, 103); g.fillStyle = gold; g.fillRect(-51, -51, 102, 102); g.fillStyle = blue; g.fillRect(-48.8, -48.8, 97.6, 97.6);
+    for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.save(); g.scale(a, b); g.strokeStyle = gold; g.lineWidth = 1.1; g.stroke(VINE); g.fillStyle = light; for (const [u, v, r] of [[45.5, 27, 0], [27, 45.5, 1.57], [42, 35, .8], [35, 42, .8], [44.5, 44.5, 2.36]]) { g.save(); g.translate(u, v); g.rotate(r); g.fill(VINELEAF); g.restore(); } g.restore(); }
+    g.beginPath(); g.arc(0, 0, 49.3, 0, TAU); g.fillStyle = gold; g.fill(); g.beginPath(); g.arc(0, 0, 47.5, 0, TAU); g.fillStyle = blue; g.fill(); g.beginPath(); g.arc(0, 0, 37, 0, TAU); g.fillStyle = gold; g.fill();
+    g.save(); g.beginPath(); g.arc(0, 0, 35.3, 0, TAU); g.clip(); g.fillStyle = css(L.tint('#a48d68')); g.fillRect(-36, -36, 72, 72); g.fillStyle = css(L.tint('#8d7653')); g.fillRect(-36, -13, 40, 13); g.fillRect(2, 13, 36, 13); g.fillStyle = css(L.tint('#77613f')); for (let k = -2; k < 3; k++) g.fillRect(-36, k * 13, 72, .6); g.restore();
+    g.fillStyle = light; g.strokeStyle = light; g.lineWidth = .45; g.font = '10.5px Feijoa, Georgia, serif';
+    ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((n, k) => { g.save(); g.rotate(k * TAU / 12); g.translate(0, -38.7); if (n.length > 3) g.scale(.86, 1); g.fillText(n, 0, 0); g.strokeText(n, 0, 0); g.restore(); g.save(); g.rotate((k + .5) * TAU / 12); g.translate(0, -42.2); g.rotate(TAU / 8); g.fillRect(-.9, -.9, 1.8, 1.8); g.restore(); });
+    for (let k = 0; k < 12; k++) { g.save(); g.rotate(k * TAU / 12); g.fillStyle = gold; g.fill(k % 2 ? WAVYRAY : SUNRAY); g.restore(); }
+    const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: 'numeric' }).format(t).split(':').map(Number);
+    for (const [a, hand] of [[(h % 12 + m / 60) * TAU / 12, HOURHAND], [m * TAU / 60, MINUTEHAND]]) { g.save(); g.rotate(a); g.strokeStyle = dark; g.lineWidth = 1.3; g.stroke(hand); g.fillStyle = light; g.fill(hand); g.restore(); }
+    g.fillStyle = gold; g.strokeStyle = dark; g.lineWidth = .9; g.beginPath(); g.arc(0, 0, 3.6, 0, TAU); g.fill(); g.stroke(); g.fillStyle = light; g.fillRect(-1.2, -1.2, 2.4, 2.4); g.restore();
+  };
+  // what's left of the wall: whole behind the clock, and broken off stone by stone towards its edges
+  const COURSE = 14, STONES = []; for (let j = 0; j < WALL / COURSE; j++) for (let x = -OUT - (j % 2) * 19; x < OUT; ) { const w = 30 + rand(j * 31 + x) * 18, a = Math.max(-OUT, x), z = Math.min(OUT, x + w), edge = Math.min(j, WALL / COURSE - 1 - j); STONES.push({ a, z, j, there: a <= 58 && z >= -58 || edge > 1 || z === OUT || a === -OUT || rand(j * 7.3 + x * 1.7) > (edge ? .3 : .72) }); x += w; }
+  for (const q of STONES) if (q.there && (q.j === 0 || q.j === WALL / COURSE - 1)) { const n = q.j ? q.j - 1 : 1; if (!STONES.some(o => o.j === n && o.there && o.a < q.z - 8 && o.z > q.a + 8)) q.there = false; }
+  const wallTop = x => { let y = -(ROOM + BEAM); for (const q of STONES) if (q.there && x >= q.a - 1 && x <= q.z + 1) y = Math.min(y, -(ROOM + BEAM) - (q.j + 1) * COURSE); return y; };
+  const ashlar = (g, stone, dim, pale) => {
+    g.fillStyle = '#5a4a2a'; for (const { x } of BELLS) g.fillRect(x - .75, -(ROOM + BEAM) - COURSE * 2, 1.5, COURSE * 2);
+    for (const { a, z, j, there } of STONES) if (there) { const y = -(ROOM + BEAM) - (j + 1) * COURSE; box(g, a + 1.5, y + 3, z - a, COURSE, 'rgba(20,26,24,.28)'); }
+    for (const { a, z, j, there } of STONES) if (there) { const y = -(ROOM + BEAM) - (j + 1) * COURSE; box(g, a, y, z - a, COURSE, css(mix(dim, stone, .55))); box(g, a, y, z - a - .9, COURSE - .9, css(mix(stone, rand(a + j) > .5 ? pale : dim, rand(a * 3 + j) * .22))); }
   };
   const flag = (g, x, y, t) => {                            // the pole, and on special days a flag: see flags.js
     box(g, x - 2, y - 128, 4, 128, css(L.tint('#f0ead8'))); g.fillStyle = Board.GILT; g.beginPath(); g.arc(x, y - 130, 4.5, 0, TAU); g.fill();
@@ -280,7 +311,7 @@ const Scene = (() => {
     g.fillStyle = Board.PALE; [[30, 2], [38, 1.3], [34, 1.3], [40, 3.2], [36, 1.3], [26, 1.3], [38, 2.4]].forEach(([q, t], k) => g.fillRect(m - q / 2, Y + 5 + k * 5.6, q, t)); for (let k = 0; k < 6; k++) { g.fillRect(m - 21, Y + 47 + k * 4.8, 18, 1.4); g.fillRect(m + 3, Y + 47 + k * 4.8, 18, 1.4); }
     // the old tower, painted below
     const ty = Y + 84, th = ih - 84; box(g, m - 17, ty, 34, th, Board.GILT); box(g, m - 15.5, ty + 1.5, 31, th - 1.5, css(hex('#1b2a3a'))); g.fillStyle = css(hex('#9aa08c')); g.fillRect(m - 8, ty + 9, 16, th - 9); for (const d of [-9, 6]) g.fillRect(m + d, ty + 5, 3.4, th - 5); g.fillStyle = css(hex('#1b2a3a')); g.fillRect(m - 3.6, ty + 13, 2.8, 8); g.fillRect(m + 1, ty + 13, 2.8, 8); g.fillRect(m - 3, ty + 25, 6, th - 25);
-    for (let k = 0; k < 6; k++) for (const d of [-1, 1]) { const r = 5 + k * .8; g.save(); g.translate(m + d * (iw / 2 - 9.4), Y + 9 + k * 20.5); g.scale(r * 1.55, r * 1.55); g.translate(0, .45); g.rotate(Math.PI * 0); Board.bell(g, 0, 0); g.restore(); }
+    for (let k = 0; k < 6; k++) for (const d of [-1, 1]) { const r = 5 + k * .8; g.save(); g.translate(m + d * (iw / 2 - 9.4), Y + 9 + k * 20.5); g.scale(r * 1.55, r * 1.55); g.translate(0, .45); Board.bell(g, 0, 0); g.restore(); }
   };
   const lines = (g, x, y, w, h, n) => { g.fillStyle = css(hex('#d8a83e')); g.fillRect(x + w * .18, y + 9, w * .64, 4); for (let k = 0; k < n; k++) { const q = (.55 + rand(x + k) * .22) * w; g.fillRect(x + (w - q) / 2, y + 19 + k * (h - 30) / n, q, 1.6); } };
   const board = (g, x, y, w, h) => { box(g, x - 3, y - 3, w + 6, h + 6, css(hex('#b98a35'))); box(g, x - 1.5, y - 1.5, w + 3, h + 3, css(hex('#2a1c14'))); box(g, x, y, w, h, css(hex('#14171a'))); g.strokeStyle = css(hex('#d8a83e')); g.lineWidth = 1.2; g.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7); g.beginPath(); for (const [a, b, c] of [[x + 3.5, y + h - 3.5, 1], [x + w - 3.5, y + h - 3.5, -1]]) { g.moveTo(a, b - 15); g.quadraticCurveTo(a + c * 3, b - 3, a + c * 15, b); g.moveTo(a + c * 9, b - 8); g.arc(a + c * 6, b - 8, 3, 0, TAU); } g.stroke(); lines(g, x, y, w, h, Math.floor(h / 9)); };
@@ -327,13 +358,13 @@ const Scene = (() => {
     return blows[k].hand ? a : TAU - a;
   };
   const works = (g, st) => {                                 // st: { turn, hot, tongue, idle: one for each bell from left to right; follow, red: which places to mark }
-    g.save(); g.translate(cx, gy); g.scale(s, s); g.clearRect(-240, -570, 480, 575);
+    g.save(); g.translate(cx, gy); g.scale(s, s); g.clearRect(-240, -570 - WALL, 480, 575 + WALL);
     for (let tier = 0; tier < 3; tier++) { for (let k = tier; k < MANY; k += 3) ropeAbove(g, k); for (let k = tier; k < MANY; k += 3) bell(g, k, st); }
     for (const idle of [true, false]) for (let k = 0; k < MANY; k++) if (st.idle[k] === idle) sally(g, k, st);
     g.restore();
   };
   const GARTER = .75;                                        // where on the wheel the rope is tied
-  const ropeAbove = (g, k) => { const { x, y, r } = BELLS[k]; g.strokeStyle = '#5a4a2a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y + r); g.lineTo(x, -ROOM - 2); g.stroke(); };
+  const ropeAbove = (g, k) => { const { x, y, r } = BELLS[k]; g.strokeStyle = '#5a4a2a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y + r); g.lineTo(x, wallTop(x)); g.stroke(); };
   const bell = (g, k, st) => {
     const { x, y, r } = BELLS[k], turn = st.turn[k], hot = st.hot[k], u = r * 1.08, rot = Math.PI + turn;
     const rim = st.red === k + 1 ? '#e0523f' : st.follow === k + 1 ? '#5fa8ea' : '#edc878';
@@ -366,5 +397,5 @@ const Scene = (() => {
     g.fillStyle = 'rgba(255,190,215,.3)'; g.fillRect(x - w * .34, y - 6, w * .2, h + 8); g.fillStyle = 'rgba(40,8,30,.3)'; g.fillRect(x + w * .2, y - 6, w, h + 8); g.restore();
     g.restore();
   };
-  return { size, label, azimuthAt, lightAt, land, works, angle, BELLS, HANG, LATE, lum, css, mix, hex, clamp, lerp, ease };
+  return { size, label, azimuthAt, lightAt, land, works, angle, WALL, BELLS, HANG, lum };
 })();

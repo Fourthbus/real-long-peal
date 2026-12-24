@@ -30,15 +30,16 @@
   /* --- the picture --- */
   const hero = $('hero'), land = $('land'), works = $('works'), words = $('words');
   let size = null, followed = +keep.get('follow', 12), lightKey = '', signs = [], daylight = keep.get('light', 'now');
+  const TALL = 742 + Scene.WALL;                              // from the ground to the top of the flagpole
   const layout = () => {
     const W = hero.clientWidth, wide = W >= 1000, view = innerHeight - $('strip').offsetHeight, f = Math.round(Math.max(8, Math.min(16, W * .012))); let H, gy, s, cx, roof;
     hero.classList.toggle('wide', wide); words.style.top = f + (wide ? 0 : 16) + 'px';
-    if (wide) { H = Math.max(620, words.offsetHeight + 2 * f + 144, Math.min(980, view)); gy = H - f - 64; s = Math.min(1.12, (gy - f - 8) / 742); const left = f + W * .03, w = words.offsetWidth; words.style.left = left + 'px'; cx = Math.max(W * .57, left + w + 34 + 300 * s); words.style.top = Math.round(f + Math.max(24, (gy - 150 - f - words.offsetHeight) * .45)) + 'px'; roof = f; }
-    else { words.style.left = ''; roof = words.offsetTop + words.offsetHeight; s = Math.min((W - 2 * f - 4) / 592, Math.max(420, innerHeight * .7) / 742, 1); H = Math.round(roof + 742 * s + 22 + 58 + f); gy = H - f - 58; cx = W / 2; }
+    if (wide) { H = Math.max(620, words.offsetHeight + 2 * f + 144, Math.min(980, view)); gy = H - f - 64; s = Math.min(1.12, (gy - f - 8) / TALL); const left = f + W * .03, w = words.offsetWidth; words.style.left = left + 'px'; cx = Math.max(W * .57, left + w + 34 + 300 * s); words.style.top = Math.round(f + Math.max(24, (gy - 150 - f - words.offsetHeight) * .45)) + 'px'; roof = f; }
+    else { words.style.left = ''; roof = words.offsetTop + words.offsetHeight; s = Math.min((W - 2 * f - 4) / 592, Math.max(420, innerHeight * .7) / TALL, 1); H = Math.round(roof + TALL * s + 22 + 58 + f); gy = H - f - 58; cx = W / 2; }
     const tab = { x: (wide ? words.offsetLeft : Math.round((W - words.offsetWidth) / 2)), y: words.offsetTop, w: words.offsetWidth, h: words.offsetHeight };
     hero.style.height = H + 'px'; $('light').style.bottom = f + 1 + 'px';
     const dpr = Math.min(2, devicePixelRatio || 1); land.width = W * dpr; land.height = H * dpr; land.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-    const x = Math.floor(cx - 232 * s), y = Math.floor(gy - 562 * s), w = Math.ceil(464 * s), h = Math.ceil(562 * s);                    // the moving layer only covers the inside of the tower
+    const x = Math.floor(cx - 232 * s), y = Math.floor(gy - (562 + Scene.WALL) * s), w = Math.ceil(464 * s), h = Math.ceil((562 + Scene.WALL) * s);                    // the moving layer only covers the inside of the tower
     works.width = w * dpr; works.height = h * dpr; works.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; works.getContext('2d').setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr);
     size = { W, H, cx, gy, s, wide, roof: wide ? roof : roof - 20, edge: f, x, y, tab }; Scene.size(size); Scene.label(signs); lightKey = '';
   };
@@ -55,7 +56,7 @@
   };
   const relight = () => {
     const now = real(), key = [daylight, Math.floor(now / 6e4)].join(); if (key === lightKey) return; lightKey = key;
-    const t = momentOf(now), light = Scene.lightAt(Sky.sunAt(t), Sky.moonAt(t), t), d = new Date(t), g = land.getContext('2d'); light.localHour = d.getHours() + d.getMinutes() / 60;
+    const t = momentOf(now), light = Scene.lightAt(Sky.sunAt(t), Sky.moonAt(t), t), g = land.getContext('2d');
     const ground = Scene.land(g, t, light); $('light').style.color = Scene.lum(ground) > .19 ? '#14180f' : '#f7dfa3';
     Board.frame(g, 0, 0, size.W, size.H, size.edge);
   };
@@ -274,7 +275,7 @@
     if (v.length === 5) { wants = { row: fit(v[0], L.row, Band.rowFor(N)), spread: fit(v[1], L.spread, U.spread), habit: fit(v[2], L.habit, U.habit), sway: fit(v[3], L.sway, U.sway), band: Math.min(9999, Math.max(1, Math.floor(v[4]) || 1)) }; }
     const calls = q.get('calls'), rows = +q.get('rows'); if (calls && /^[pbs]{1,1400}$/.test(calls) && rows > 0 && rows <= 6000) { const m = Peal.method(title, lib.pn); if ([...calls].every(c => c === 'p' || m.calls[c])) choose({ method: m, calls, length: rows, covers, found: true, what: pick.what }, pick.ring); }
     else choose(pieces(pick.title, covers).find(c => c.what === pick.what), pick.ring);
-    if (!q.get('at')) return true; const e = real() - +q.get('at') * 100; if (e >= band.stands) { run.from = opening(); changed(); return true; }
+    const at = +q.get('at'); if (!(at > 0)) return true; const e = real() - at * 100; if (e >= band.stands) { run.from = opening(); changed(); return true; }
     run.on = true; run.from = Math.max(e, -36e5); run.since = real(); changed(); return true;
   };
   addEventListener('hashchange', () => { fromLink(); });
@@ -364,7 +365,7 @@
   Sound.clock(() => run.on ? elapsed() : null, () => band);
   Library.open().then(() => {
   $('count').textContent = say(Library.size);
-  if (!fromLink()) { const at = parseFloat(keep.get('at', 'NaN')); let was = {}; try { was = JSON.parse(keep.get('pick', '{}')); } catch { /* start afresh */ } alter(was.title ? was : { stage: 12, covers: 0, title: 'Yorkshire Surprise Maximus', what: 'yorkshire5042' }); if (at > 0 && at < band.ends) run.from = at; }
+  if (!fromLink()) { const at = parseFloat(keep.get('at', 'NaN')); let was = {}; try { was = JSON.parse(keep.get('pick', '{}')) || {}; } catch { /* start afresh */ } alter(was.title ? was : { stage: 12, covers: 0, title: 'Yorkshire Surprise Maximus', what: 'yorkshire5042' }); if (at > 0 && at < band.ends) run.from = at; }
   let lastW = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - lastW) > 1) { lastW = innerWidth; fit(); } }).observe(document.body);
   let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; } }).observe(words);
   new MutationObserver(() => { ruleSheet(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => ruleSheet());
