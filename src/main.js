@@ -1,259 +1,373 @@
 /* ---------- The page ----------
-   Everything hangs off one number, the time. "Live" means the real time; otherwise you are
-   visiting some other moment, and time runs on from there. */
+   Everything hangs off one number: how long ago the peal began. While it's ringing that comes from
+   the clock; while it's stood, the place is held. */
 {
-  const $ = id => document.getElementById(id), E = Extent, say = n => n.toLocaleString('en-GB'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const keep = { get: (k, d) => { try { return localStorage.getItem('longpeal.' + k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('longpeal.' + k, v); } catch { /* private window */ } } };
+  const $ = id => document.getElementById(id), say = n => n.toLocaleString('en-GB'), still = matchMedia('(prefers-reduced-motion: reduce)'), name = Peal.name;
+  const keep = { get: (k, d) => { try { return localStorage.getItem('reallongpeal.' + k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('reallongpeal.' + k, v); } catch { /* private window */ } } };
+  const spell = r => Array.from(r, name).join(' ');
 
-  /* --- time --- */
+  /* --- the peal, the band and the time --- */
   let skew = Date.now() - performance.now();
   const resync = () => { const d = Date.now() - performance.now(); if (Math.abs(d - skew) > 40) skew = d; };
   const real = () => performance.now() + skew;
-  const play = { live: true, from: 0, since: 0 };
-  const time = () => play.live ? real() : play.from + real() - play.since;
-  const visit = (t, quiet) => { play.live = false; play.from = Math.min(Math.max(t, E.START - 6000), E.END + 9000); play.since = real(); changed(quiet); };
-  const goLive = () => { play.live = true; changed(); };
-  const FINISH = E.strike(E.TOTAL, 11);
-  const phase = t => t < E.START ? 'before' : t > FINISH + 1500 ? 'after' : 'ringing';
+  let wants = { ...Band.USUAL }; try { Object.assign(wants, JSON.parse(keep.get('band4', '{}'))); } catch { /* start afresh */ }
+  let peal = null, band = null, N = 12;
+  const spot = b => Scene.HANG.indexOf(peal.ring[b - 1]) + 1;                                     // where a bell hangs in the picture, the 6 flat between the 6 and the 7
+  const onBells = () => N === 12 ? 'all twelve' : `the ${peal.set.title.toLowerCase()}`;
+  const noun = () => peal.total >= 5000 ? 'peal' : peal.total >= 1250 ? 'quarter peal' : 'touch', times = n => { let f = 1; for (let k = 2; k <= n; k++) f *= k; return f; };
+  const run = { on: false, from: 0, since: 0 }, PAUSE = 1500;                                     // a breath before the first blow
+  const elapsed = () => run.on ? run.from + real() - run.since : run.from;                        // 0 is the moment the changes begin
+  const opening = () => band.begins - PAUSE;
+  const phase = e => e < band.begins ? 'before' : e < 0 ? 'rounds' : e <= band.ends + 200 ? 'changes' : e < band.stands ? 'after' : 'stood';
+  const visit = (e, quiet) => { run.from = Math.min(Math.max(e, opening()), band.stands); run.since = real(); changed(quiet); };
+  const rowNow = e => Math.min(Math.max(band.at(e).i, band.FIRST), band.LAST);
 
-  const cache = new Map();
-  const row = i => { let r = cache.get(i); if (!r) { if (cache.size > 900) cache.clear(); cache.set(i, r = E.rowAt(i)); } return r; };
-  const spell = r => r.map(E.name).join(' ');
-
-  const fDay = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const fTime = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
-  const fStrip = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  const fShort = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), fHM = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
-  const clockOf = t => { const d = new Date(t), s = d.getMinutes() + d.getSeconds(); return s || d.getHours() % 12 ? fTime.format(t).replace(/^0:/, '12:') : d.getHours() ? 'noon' : 'midnight'; };
-  const dayOf = t => fDay.format(t).replace(',', '');
+  const fTime = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const clockOf = t => fTime.format(t).replace(/^0:/, '12:');
+  const span = ms => { if (ms < 57e3) { const n = Math.max(0, Math.round(ms / 1000)); return `${n} second${n === 1 ? '' : 's'}`; } const m = Math.max(0, Math.round(ms / 6e4)), h = Math.floor(m / 60), q = m % 60; return [h && `${h} hour${h > 1 ? 's' : ''}`, (q || !h) && `${q} minute${q === 1 ? '' : 's'}`].filter(Boolean).join(' '); };
+  const stamp = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); return `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; };
 
   /* --- the picture --- */
   const hero = $('hero'), land = $('land'), works = $('works'), words = $('words');
-  let size = null, lightKey = '', followed = +keep.get('follow', 12), holdHour = null;
+  let size = null, followed = +keep.get('follow', 12), lightKey = '', signs = [], daylight = keep.get('light', 'now');
   const layout = () => {
-    const W = hero.clientWidth, view = innerHeight, wide = W >= 1000; let H, gy, s, cx, roof;
-    hero.classList.toggle('wide', wide);
-    if (wide) { H = Math.max(590, Math.min(940, view - $('strip').offsetHeight)); gy = H - 68; s = Math.min(1.12, (gy - 12) / 742); cx = Math.max(W * .57, 294 * s + 400); roof = 0; }
-    else { roof = words.offsetTop + words.offsetHeight + 6; s = Math.min((W - 10) / 590, Math.max(420, view * .66) / 742, 1); H = Math.round(roof + 742 * s + 58); gy = H - 54; cx = W / 2; }
-    hero.style.height = H + 'px';
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    land.width = W * dpr; land.height = H * dpr; land.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-    const x = Math.floor(cx - 232 * s), y = Math.floor(gy - 562 * s), w = Math.ceil(464 * s), h = Math.ceil(562 * s);        // the moving layer only covers the inside of the tower
+    const W = hero.clientWidth, wide = W >= 1000, view = innerHeight - $('strip').offsetHeight, f = Math.round(Math.max(8, Math.min(16, W * .012))); let H, gy, s, cx, roof;
+    hero.classList.toggle('wide', wide); words.style.top = f + (wide ? 0 : 16) + 'px';
+    if (wide) { H = Math.max(620, words.offsetHeight + 2 * f + 144, Math.min(980, view)); gy = H - f - 64; s = Math.min(1.12, (gy - f - 8) / 742); const left = f + W * .03, w = words.offsetWidth; words.style.left = left + 'px'; cx = Math.max(W * .57, left + w + 34 + 300 * s); words.style.top = Math.round(f + Math.max(24, (gy - 150 - f - words.offsetHeight) * .45)) + 'px'; roof = f; }
+    else { words.style.left = ''; roof = words.offsetTop + words.offsetHeight; s = Math.min((W - 2 * f - 4) / 592, Math.max(420, innerHeight * .7) / 742, 1); H = Math.round(roof + 742 * s + 22 + 58 + f); gy = H - f - 58; cx = W / 2; }
+    const tab = { x: (wide ? words.offsetLeft : Math.round((W - words.offsetWidth) / 2)), y: words.offsetTop, w: words.offsetWidth, h: words.offsetHeight };
+    hero.style.height = H + 'px'; $('light').style.bottom = f + 1 + 'px';
+    const dpr = Math.min(2, devicePixelRatio || 1); land.width = W * dpr; land.height = H * dpr; land.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    const x = Math.floor(cx - 232 * s), y = Math.floor(gy - 562 * s), w = Math.ceil(464 * s), h = Math.ceil(562 * s);                    // the moving layer only covers the inside of the tower
     works.width = w * dpr; works.height = h * dpr; works.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; works.getContext('2d').setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr);
-    size = { W, H, cx, gy, s, wide, roof: wide ? 0 : roof - 34, x, y }; Scene.size(size); lightKey = '';
+    size = { W, H, cx, gy, s, wide, roof: wide ? roof : roof - 20, edge: f, x, y, tab }; Scene.size(size); Scene.label(signs); lightKey = '';
   };
-  const relight = t => {
-    if (holdHour !== null) t = Math.floor(t / 864e5) * 864e5 + holdHour;                  // while dragging through years, keep the same hour of day
-    const sun = Sky.sunAt(t), moon = Sky.moonAt(t), key = [Math.round(sun.alt * 5), Math.round(moon.az * 2), Math.floor(t / 6e4)].join();
-    if (key === lightKey) return; lightKey = key;
-    const light = Scene.lightAt(sun, moon, t), d = new Date(t); light.localHour = d.getHours() + d.getMinutes() / 60;
-    const ground = Scene.land(land.getContext('2d'), t, light); $('stand').style.color = Scene.lum(ground) > .19 ? '#15173a' : '#fff';
-    // letters go dark on a bright sky and light on a dark one
-    const horizon = size.gy - 100, at = y => { const v = Math.min(1, Math.max(0, y / horizon)) ** 1.2 * 3, k = Math.min(2, Math.floor(v)); return Scene.mix(light.sky[k], light.sky[k + 1], v - k); };
-    for (const el of words.querySelectorAll('[data-ink]')) {
-      const y = words.offsetTop + el.offsetTop, h = el.offsetHeight, l = [at(y + h * .1), at(y + h * .9)].map(Scene.lum), white = Math.min(...l.map(v => 1.05 / (v + .05))), navy = Math.min(...l.map(v => (v + .05) / .0596));
-      el.style.color = navy > white ? '#15173a' : '#fff'; el.style.setProperty('--halo', Scene.css(at(y + h / 2), .9));
-    }
+  // the light is the real one, for this minute in Cambridge, unless another time of day has been picked
+  const momentOf = now => {
+    if (daylight === 'now') return now;
+    const noon = Math.floor(now / 864e5) * 864e5 + 432e5, find = (from, to, ok) => { for (let t = from; t < to; t += 3e5) if (ok(Sky.sunAt(t))) return t; return to; }, { W, cx, s, tab, wide, edge } = size, wall = 292 * s;
+    if (daylight === 'morning') { const az = wide ? Scene.azimuthAt((tab.x + tab.w + cx - wall) / 2) : -62; return find(noon - 8 * 36e5, noon, q => q.alt > 3 && q.az > az); }           // when the sun stands in the gap beside the tower
+    if (daylight === 'afternoon') { const az = wide ? Scene.azimuthAt((cx + wall + W - edge) / 2 - 20) : 50; let t = find(noon, noon + 9 * 36e5, q => q.az > az || q.alt < 5); return t; }
+    const set = find(noon, noon + 11 * 36e5, q => q.alt < -2.5); if (daylight === 'dusk') return set;
+    let best = set + 3 * 36e5, clear = 0;                                                         // some time in the night when the moon stands clear of the tower and the tablet, if there is one
+    for (let t = set + 54e5; t < noon + 18 * 36e5 && Sky.sunAt(t).alt < -9; t += 6e5) { const q = Sky.moonAt(t), x = wide ? [(tab.x + tab.w + cx - wall) / 2, (cx + wall + W - edge) / 2].map(p => Math.abs(q.az - Scene.azimuthAt(p))) : [Math.abs(Math.abs(q.az) - 45)], v = q.alt > 8 ? q.lit * (2 - Math.min(...x) / 12) : 0; if (v > clear) { clear = v; best = t; } }
+    return best;
   };
-  const blows = (b, i) => { const out = []; for (let k = Math.max(0, i - 2); k <= Math.min(E.TOTAL, Math.max(0, i) + 2); k++) out.push({ at: E.strike(k, row(k).indexOf(b)), hand: !(k & 1) }); return out; };
-  const REST = .4, swingTongue = (q, t) => { const u = Math.min(1, Math.max(0, (t - q.at) / 260 + 1)); return (q.hand ? 1 : -1) * REST * (u * u * (3 - 2 * u) * 2 - 1); };
-  const pose = t => {
-    const turn = [], hot = [], tongue = [], i = Math.min(E.TOTAL, E.at(t).i);
-    for (let b = 1; b <= 12; b++) {
-      const q = blows(b, i); let last = null, next = q[0]; for (const x of q) { if (x.at <= t) last = x; else { next = x; break; } }
-      hot.push(last ? Math.exp(-(t - last.at) / 190) : 0);
-      if (still.matches) { turn.push(0); tongue.push(-REST); continue; }
-      turn.push(Scene.angle(b, q, t));
-      tongue.push(next && next.at > t && next.at - t < 260 ? swingTongue(next, t) : last ? (last.hand ? REST : -REST) : -REST);
+  const relight = () => {
+    const now = real(), key = [daylight, Math.floor(now / 6e4)].join(); if (key === lightKey) return; lightKey = key;
+    const t = momentOf(now), light = Scene.lightAt(Sky.sunAt(t), Sky.moonAt(t), t), d = new Date(t), g = land.getContext('2d'); light.localHour = d.getHours() + d.getMinutes() / 60;
+    const ground = Scene.land(g, t, light); $('light').style.color = Scene.lum(ground) > .19 ? '#14180f' : '#f7dfa3';
+    Board.frame(g, 0, 0, size.W, size.H, size.edge);
+  };
+  const blows = (b, i) => { const out = []; for (let k = Math.max(band.FIRST, i - 2); k <= Math.min(band.LAST, i + 2); k++) out.push({ at: band.strike(k, band.rowAt(k).indexOf(b)), hand: band.hand(k) }); return out; };
+  // the bells swing full circle, mouth up to mouth up, and speak just after the bottom
+  const REST = .4, swingTongue = (q, e) => { const u = Math.min(1, Math.max(0, (e - q.at) / 260 + 1)); return (q.hand ? 1 : -1) * REST * (u * u * (3 - 2 * u) * 2 - 1); };
+  const pose = e => {
+    const turn = Array(13).fill(Math.PI), hot = Array(13).fill(0), tongue = Array(13).fill(0), idle = Array(13).fill(true), i = rowNow(e);       // a bell that isn't wanted hangs mouth down
+    for (let b = 1; b <= N; b++) {
+      const k = spot(b) - 1, q = blows(b, i); let last = null, next = null; for (const x of q) { if (x.at <= e) last = x; else { next = x; break; } }
+      idle[k] = false; hot[k] = last ? Math.exp(-(e - last.at) / 190) : 0; if (still.matches) { turn[k] = 0; tongue[k] = -REST; continue; }
+      turn[k] = Scene.angle(spot(b), q, e); tongue[k] = next && next.at - e < 260 ? swingTongue(next, e) : last && last.hand ? REST : -REST;
     }
-    return { turn, hot, tongue, follow: followed };
+    return { turn, hot, tongue, idle, follow: spot(followed), red: spot(1) };
+  };
+
+  /* --- the roll of bells on the tablet --- */
+  const ORD = n => n === 1 ? 'Treble' : n === N ? 'Tenor' : n + (n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'), roll = $('roll'); let told = -1, rollCells = [];
+  const setRoll = () => { roll.style.setProperty('--n', N); roll.style.setProperty('--half', Math.ceil(N / 2)); roll.innerHTML = Array.from({ length: N }, (_, k) => `<li><b>${ORD(k + 1)}</b><i></i></li>`).join(''); rollCells = [...roll.children]; told = -1; };
+  const showRoll = e => {
+    const { i, blow } = band.at(e), ph = phase(e), live = ph !== 'before' && ph !== 'stood', key = live ? i * N + Math.floor(blow) : -2; if (key === told) return; told = key;
+    rollCells.forEach((c, k) => { const b = k + 1; c.classList.toggle('treble', b === 1); c.classList.toggle('mine', b === followed); if (!live || i > band.LAST) { c.lastChild.textContent = '–'; c.classList.remove('rung'); return; }
+      const p = band.rowAt(i).indexOf(b), now = p <= blow, at = now || i <= band.FIRST ? i : i - 1, v = Math.round(band.error(at, b)); c.classList.toggle('rung', now); c.lastChild.textContent = `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}ms`; });
   };
 
   /* --- the row being rung, in figures --- */
-  const figures = $('row'); figures.innerHTML = Array.from({ length: 12 }, () => '<li></li>').join('');
-  const cells = [...figures.children]; let shownRow = null, shownBlow = -1;
-  const showRow = t => {
-    const ph = phase(t); let { i, blow } = E.at(t); if (ph === 'before') { i = 0; blow = -1; } if (i > E.TOTAL) { i = E.TOTAL; blow = 12; }
-    const n = Math.min(11, Math.floor(blow));
-    if (i !== shownRow) { const r = row(i); cells.forEach((c, p) => { c.textContent = E.name(r[p]); c.className = (r[p] === 1 ? 'treble ' : '') + (r[p] === followed ? 'mine ' : ''); }); shownRow = i; shownBlow = -1; }
+  const figures = $('row'); let cells = []; const setCells = () => { figures.innerHTML = Array.from({ length: N }, () => '<li></li>').join(''); figures.style.gridTemplateColumns = `repeat(${N},1fr)`; cells = [...figures.children]; shownRow = null; };
+  let shownRow = null, shownBlow = -1;
+  const showRow = e => {
+    const ph = phase(e); let { i, blow } = band.at(e); if (ph === 'before') { i = band.FIRST; blow = -1; } if (i > band.LAST) { i = band.LAST; blow = N; }
+    const n = Math.min(N - 1, Math.floor(blow));
+    if (i !== shownRow) { const r = band.rowAt(i); cells.forEach((c, p) => { c.textContent = name(r[p]); c.className = (r[p] === 1 ? 'treble ' : '') + (r[p] === followed ? 'mine ' : ''); }); shownRow = i; shownBlow = -2; }
     if (n !== shownBlow) { cells.forEach((c, p) => { c.classList.toggle('rung', p <= n); }); shownBlow = n; }
   };
 
   /* --- a page of rows --- */
-  const sheet = $('sheet'), scroller = $('scroller'), cursor = $('cursor'); let P = null, inked = -1, touchedAt = 0, column = -1;
-  const inkOf = name => getComputedStyle($('rows')).getPropertyValue(name).trim();
+  const COLS = 6, sheet = $('sheet'), scroller = $('scroller'), cursor = $('cursor'); let P = null, inked = -1, touchedAt = 0, column = -1, DEEP = 48;
+  const inkOf = n => getComputedStyle($('rows')).getPropertyValue(n).trim(), pageSize = () => DEEP * COLS, pages = () => Math.ceil((peal.total + 1) / pageSize());
   const ruleSheet = () => {
-    const full = scroller.clientWidth, col = full / 11 >= 102 ? full / 11 : 122, W = Math.round(col * 11), pitch = (col - 16) / 11.9, line = Math.max(16, Math.min(18, pitch * 2)), H = Math.round(line * 24 + 20), dpr = Math.min(2, devicePixelRatio || 1);
+    const full = scroller.clientWidth, col = Math.max(128, full / COLS), W = Math.round(col * COLS), pitch = Math.min(17, (col - 26) / 11.9), line = 17, H = line * DEEP + 20, dpr = Math.min(2, devicePixelRatio || 1);
     sheet.width = W * dpr; sheet.height = H * dpr; sheet.style.width = W + 'px'; sheet.style.height = H + 'px';
-    P = { g: sheet.getContext('2d'), col, pitch, line, W, H, dpr, font: Math.min(17, pitch * 1.72) + 'px Radley, Georgia, serif', c: { ink: inkOf('--ink'), red: inkOf('--red'), blue: inkOf('--line'), ghost: +inkOf('--ghost') } };
-    cursor.style.width = col - 6 + 'px'; cursor.style.height = line + 'px'; inked = -1; column = -1; P.page = -1;
+    P = { g: sheet.getContext('2d'), col, pitch, line, W, H, dpr, font: Math.min(17, pitch * 1.72) + 'px Cabin, system-ui, sans-serif', c: { ink: inkOf('--ink'), red: inkOf('--red'), blue: inkOf('--line'), ghost: +inkOf('--ghost') } };
+    cursor.style.width = pitch * N + 6 + 'px'; cursor.style.height = line + 'px'; inked = -1; column = -1; P.page = -1;
   };
-  const spotOf = (r, p) => [Math.floor(r / 24) * P.col + 8 + (p + .5) * P.pitch, (r % 24) * P.line + 10 + P.line / 2];
-  const stroke = (g, bell, base, a, z, colour, alpha, width) => {                          // the path of one bell from row a to row z of the page
+  const spotOf = (r, p) => [Math.floor(r / DEEP) * P.col + 6 + (p + .5) * P.pitch, (r % DEEP) * P.line + 10 + P.line / 2];
+  const placeOf = (i, b) => peal.rowAt(i).indexOf(b);
+  const stroke = (g, b, base, a, z, colour, alpha, width) => {                                    // the path of one bell from row a to row z of the page
     g.strokeStyle = colour; g.globalAlpha = alpha; g.lineWidth = width; g.lineJoin = 'round'; g.beginPath();
-    for (let r = a; r <= z; r++) { const [x, y] = spotOf(r, row(base + r).indexOf(bell)); r === a || r % 24 === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+    for (let r = a; r <= z; r++) { const [x, y] = spotOf(r, placeOf(base + r, b)); r === a || r % DEEP === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
     g.stroke(); g.globalAlpha = 1;
   };
-  const figure = (g, bell, r, p, alpha) => { const [x, y] = spotOf(r, p); g.globalAlpha = alpha; g.fillStyle = bell === 1 ? P.c.red : bell === followed ? P.c.blue : P.c.ink; g.fillText(E.name(bell), x, y); g.globalAlpha = 1; };
-  const showSheet = t => {
+  const figure = (g, b, r, p, alpha) => { const [x, y] = spotOf(r, p); g.globalAlpha = alpha; g.fillStyle = b === 1 ? P.c.red : b === followed ? P.c.blue : P.c.ink; g.fillText(name(b), x, y); g.globalAlpha = 1; };
+  const showSheet = e => {
     if (!P) return;
-    const ph = phase(t); let { i, blow } = E.at(t); if (ph === 'before') { i = 0; blow = -1; } if (i >= E.TOTAL) { i = E.TOTAL - 1; blow = 12; }
-    const page = Math.floor(i / E.PAGE), base = page * E.PAGE, upto = (i - base) * 12 + Math.min(11, Math.floor(blow)), g = P.g;
+    let { i, blow } = band.at(e); if (i < 0 || phase(e) === 'before') { i = 0; blow = -1; } if (i > peal.total) { i = peal.total; blow = N; }
+    const page = Math.floor(i / pageSize()), base = page * pageSize(), upto = (i - base) * N + Math.min(N - 1, Math.floor(blow)), g = P.g, count = Math.min(pageSize(), peal.total + 1 - base);
     g.font = P.font; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (page !== P.page || upto < inked || upto - inked > 60) {
       P.page = page; g.setTransform(P.dpr, 0, 0, P.dpr, 0, 0); g.clearRect(0, 0, P.W, P.H);
-      const full = Math.floor((upto + 1) / 12);
-      for (const [b, c] of [[1, P.c.red], [followed, P.c.blue]]) { stroke(g, b, base, 0, 263, c, .26, 1.4); if (full > 1) stroke(g, b, base, 0, full - 1, c, .95, 1.9); }
-      for (let r = 0; r < 264; r++) { const R = row(base + r); for (let p = 0; p < 12; p++) figure(g, R[p], r, p, r * 12 + p <= upto ? 1 : P.c.ghost); }
-      inked = upto; $('pageno').textContent = say(page + 1); $('prev').disabled = page === 0; $('next').disabled = page >= E.TOTAL / E.PAGE - 1;
+      const full = Math.floor((upto + 1) / N);
+      for (const [b, c] of [[1, P.c.red], [followed, P.c.blue]]) { stroke(g, b, base, 0, count - 1, c, .26, 1.4); if (full > 1) stroke(g, b, base, 0, full - 1, c, .95, 1.9); }
+      for (let r = 0; r < count; r++) {
+        const R = peal.rowAt(base + r); for (let p = 0; p < N; p++) figure(g, R[p], r, p, r * N + p <= upto ? 1 : P.c.ghost);
+        const call = peal.called.get(base + r + 1); if (call) { const [x, y] = spotOf(r, N + .1); g.fillStyle = P.c.red; g.fillText({ b: '–', s: 's', x: 'x' }[call], x, y); }
+      }
+      g.strokeStyle = P.c.ink; g.globalAlpha = .3; g.lineWidth = 1; g.beginPath();                  // a line under the end of each lead
+      if (!peal.six) for (let r = 0; r < count - 1; r++) if ((base + r + 1) % peal.lead === 0 && (r + 1) % DEEP) { const [x, y] = spotOf(r, 0); g.moveTo(x - P.pitch / 2, y + P.line / 2 + .5); g.lineTo(x + P.pitch * (N - .5), y + P.line / 2 + .5); }
+      g.stroke(); g.globalAlpha = 1;
+      inked = upto; $('pageno').textContent = say(page + 1); $('prev').disabled = page === 0; $('next').disabled = page >= pages() - 1;
     }
     for (let k = inked + 1; k <= upto; k++) {
-      const r = Math.floor(k / 12), p = k % 12, b = row(base + r)[p];
-      if ((b === 1 || b === followed) && r % 24) { g.globalCompositeOperation = 'destination-over'; stroke(g, b, base, r - 1, r, b === 1 ? P.c.red : P.c.blue, .95, 1.9); g.globalCompositeOperation = 'source-over'; }
+      const r = Math.floor(k / N), p = k % N, b = peal.rowAt(base + r)[p];
+      if ((b === 1 || b === followed) && r % DEEP) { g.globalCompositeOperation = 'destination-over'; stroke(g, b, base, r - 1, r, b === 1 ? P.c.red : P.c.blue, .95, 1.9); g.globalCompositeOperation = 'source-over'; }
       figure(g, b, r, p, 1);
     }
     inked = upto;
-    const r = i - base, c = Math.floor(r / 24); cursor.style.transform = `translate(${c * P.col + 3}px, ${(r % 24) * P.line + 10}px)`; cursor.style.opacity = ph === 'ringing' ? 1 : 0;
+    const r = i - base, c = Math.floor(r / DEEP); cursor.style.transform = `translate(${c * P.col + 3}px, ${(r % DEEP) * P.line + 10}px)`; cursor.style.opacity = phase(e) === 'changes' ? 1 : 0;
     if (c !== column) { column = c; if (P.W > scroller.clientWidth + 2 && Date.now() - touchedAt > 15000) scroller.scrollTo({ left: Math.max(0, (c + .5) * P.col - scroller.clientWidth / 2), behavior: still.matches ? 'auto' : 'smooth' }); }
   };
   for (const ev of ['pointerdown', 'wheel', 'touchmove']) scroller.addEventListener(ev, () => { touchedAt = Date.now(); }, { passive: true });
-  sheet.addEventListener('click', e => { const b = sheet.getBoundingClientRect(), r = Math.floor((e.clientX - b.left) / P.col) * 24 + Math.min(23, Math.max(0, Math.floor((e.clientY - b.top - 10) / P.line))); visit(E.strike(P.page * E.PAGE + r, 0) - 60); });
+  const goRow = i => visit(band.place(Math.min(Math.max(i, band.FIRST), peal.total), 0) - 90);
+  sheet.addEventListener('click', ev => { const b = sheet.getBoundingClientRect(), r = Math.floor((ev.clientX - b.left) / P.col) * DEEP + Math.min(DEEP - 1, Math.max(0, Math.floor((ev.clientY - b.top - 10) / P.line))); goRow(P.page * pageSize() + r); });
 
-  /* --- the clock with ten hands --- */
-  const LINES = ['I am home every minute.', 'I am home every eleven.', 'I am gone as long as a film.', 'I go out after supper and come home for lunch.', 'I go on Monday and I am back by Saturday.', 'I go at Christmas and come home in February.', 'I go at Christmas and come home for harvest.', 'I leave a baby and come home to a chatterbox.', 'I leave a toddler and come home to a teenager.', 'I go out once, and I come home once.'];
-  const SPANS = ['1 minute', '11 minutes', '1 hour 50 minutes', '16½ hours', '5½ days', '38½ days', '231 days', '3 years 2 months', '12 years 8 months', '38 years'];
-  const staves = $('staves');
-  staves.innerHTML = LINES.map((line, k) => `<li><span class="bellno">${E.name(k + 1)}</span><div class="says"><p class="cast">${line}</p><p class="span">${SPANS[k]}</p></div><div class="stave"><svg aria-hidden="true"><path class="trips"/><path class="tripsdone"/><path class="to"/><path class="done"/><circle r="7"/></svg><input type="range" id="hand${k + 1}" min="0" max="1" step="any" aria-label="Bell ${k + 1}, a trip of ${SPANS[k]}"></div><p class="home"><span>Home</span> <b id="home${k + 1}"></b></p></li>`).join('');
-  const hands = LINES.map((_, k) => { const li = staves.children[k], n = 12 - k; return { li, n, svg: li.querySelector('svg'), to: li.querySelector('.to'), done: li.querySelector('.done'), trips: li.querySelector('.trips'), past: li.querySelector('.tripsdone'), dot: li.querySelector('circle'), input: li.querySelector('input'), home: $('home' + (k + 1)), rows: E.HOME[k + 1], step: k ? 2 : 1, pts: [] }; });
-  const ruleStaves = () => { for (const h of hands) { const W = h.svg.clientWidth, H = h.svg.clientHeight, m = 9; h.W = W; h.pts = []; for (let j = 0; j <= 2 * h.n; j++) { const q = j % (2 * h.n), p = q < h.n ? q : 2 * h.n - 1 - q; h.pts.push([m + j / (2 * h.n) * (W - 2 * m), H - m - 3 - p / (h.n - 1) * (H - 2 * m - 3)]); } h.to.setAttribute('d', 'M' + h.pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L'));
-    // underneath, each trip made by the bell before
-    const k = hands.indexOf(h), n = k ? h.n : 24, w = (W - 2 * m) / n, up = k ? H * .4 : 7; h.hump = Array.from({ length: n }, (_, j) => { const a = m + j * w, f = v => v.toFixed(1); return k ? `M${f(a + 1)} ${H - 2}L${f(a + w * .46)} ${f(H - 2 - up)}H${f(a + w * .54)}L${f(a + w - 1)} ${H - 2}Z` : `M${f(a + 1.5)} ${H - 2}V${H - 2 - up}H${f(a + w - 1.5)}V${H - 2}Z`; }); h.trips.setAttribute('d', h.hump.join('')); h.count = -1;
-  } };
-  let dragging = null;
-  const showHands = t => {
-    const ph = phase(t), rows = ph === 'before' ? 0 : Math.min(E.TOTAL, (t - E.START) / E.ROW);
-    hands.forEach((h, k) => {
-      const base = Math.min(Math.floor(rows / h.rows), E.TOTAL / h.rows - 1) * h.rows, f = Math.min(1, (rows - base) / h.rows), v = f * 2 * h.n, j = Math.min(2 * h.n - 1, Math.floor(v)), [a, b] = [h.pts[j], h.pts[j + 1]], x = a[0] + (b[0] - a[0]) * (v - j), y = a[1] + (b[1] - a[1]) * (v - j);
-      h.dot.setAttribute('cx', x.toFixed(1)); h.dot.setAttribute('cy', y.toFixed(1)); h.done.setAttribute('d', 'M' + h.pts.slice(0, j + 1).concat([[x, y]]).map(p => p.map(q => q.toFixed(1)).join(' ')).join('L'));
-      const c = Math.floor(f * h.hump.length + 1e-6); if (c !== h.count) { h.count = c; h.past.setAttribute('d', h.hump.slice(0, c).join('')); }
-      if (dragging !== k) h.input.value = f;
-      const at = E.START + (base + h.rows) * E.ROW, left = at - t; h.home.textContent = left < 36e5 * 20 ? (left < 36e5 ? clockOf(at) : fHM.format(at)) : fShort.format(at);
-    });
+  /* --- choosing what to ring: how many bells change, how many cover, which bells, which method, how much of it --- */
+  const CALL = { b: 'Bob', s: 'Single', x: 'Big bob' }, INKS = { p: '#7d6540', b: '#f5c04a', s: '#ff9079', x: '#9fe0c8' }, MARK = { p: '', b: '–', s: 's', x: 'x' };
+  const curl = t => t.replace(/'/g, '’'), esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), bellName = b => b === 13 ? '6♭' : String(b), COVERS = ['None', 'One', 'Two', 'Three'];
+  const radio = (group, value, html, on, cls = '') => `<label class="${cls}"><input type="radio" name="${group}" value="${esc(String(value))}"${on ? ' checked' : ''}><span>${html}</span></label>`;
+  const pick = { stage: 12, covers: 0, ring: 'all12', title: '', what: '' }; let shown = 40;
+  const published = title => Peal.COMPOSITIONS.filter(c => Peal.METHODS[c.method].name === title);
+  const pieces = (() => { const kept = new Map(); return (title, covers) => {                        // everything there is to ring in a method
+    if (!kept.has(title)) {
+      const lib = Library.get(title), m = Peal.method(title, lib.pn), all = times(m.stage), course = Peal.course(m), out = published(title).map(c => ({ ...c, what: c.id, label: `${say(c.length)}${c.by ? ` by ${c.by}` : ', published'}` }));
+      const found = (what, least, most, effort) => { const r = Find.search(m, least, most, effort); if (r && r.length > course.length && !out.some(q => q.length === r.length)) out.push({ method: m, calls: r.calls, length: r.length, what, found: true, label: `${r.length === all ? `All ${say(all)}` : r.length >= 5000 ? `Peal of ${say(r.length)}` : r.length >= 1250 ? `Quarter peal of ${say(r.length)}` : `Touch of ${say(r.length)}`}, worked out here` }); };
+      if (m.stage < 7) found('all', all, all); else { found('quarter', 1250, 1440); if (m.stage > 7) found('peal', 5000, 5400, 900000); }
+      const whole = Peal.build(course), rows = new Set(); for (let k = 1; k <= whole.total; k++) rows.add(whole.rowAt(k).join()); const twice = rows.size < whole.total;       // a few on small numbers of bells can't help repeating themselves
+      out.push({ ...course, twice, what: 'course', label: `${course.length === all ? `All ${say(all)}, a plain course` : `Plain course of ${say(course.length)}`}${twice ? ', with repeats' : ''}` }); if (kept.size > 60) kept.clear(); kept.set(title, out);
+    }
+    return kept.get(title).map(c => ({ ...c, covers }));
+  }; })();
+  const showMethods = () => {
+    const found = Library.search(pick.stage, $('find').value), all = Library.of(pick.stage).length, list = found.slice(0, shown); if (!$('find').value && !list.some(m => m.title === pick.title)) list.unshift(Library.get(pick.title));
+    $('methods-list').innerHTML = list.map(m => radio('method', m.title, `${esc(curl(m.title.replace(/ \S+$/, '')))}${published(m.title).length ? '<small>published peal</small>' : ''}`, m.title === pick.title)).join('') || '<p>No method on this many bells has that name.</p>';
+    $('found').textContent = $('find').value ? `${say(found.length)} of ${say(all)} ${Peal.STAGES[pick.stage]} methods` : `${say(all)} ${Peal.STAGES[pick.stage]} methods, the best known first`; $('more').hidden = found.length <= shown;
   };
-  hands.forEach((h, k) => {
-    const from = () => { const t = Math.max(E.START, Math.min(FINISH, time())); return Math.min(Math.floor((t - E.START) / E.ROW / h.rows + 1e-9), E.TOTAL / h.rows - 1) * h.rows; };
-    let base = 0;
-    h.input.addEventListener('pointerdown', () => { dragging = k; Sound.hold(true); base = from(); const t = time(); holdHour = k >= 4 ? ((t % 864e5) + 864e5) % 864e5 : null; });
-    h.input.addEventListener('input', () => { if (dragging !== k) base = from(); visit(E.START + (base + Math.min(.9999999, +h.input.value) * h.rows) * E.ROW, dragging === k); });
-    for (const ev of ['pointerup', 'pointercancel', 'change']) h.input.addEventListener(ev, () => { if (dragging === k) { dragging = null; holdHour = null; Sound.hold(false); changed(); } });
-    h.input.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); visit(time() + d * h.rows / (2 * h.n) * h.step * E.ROW); } });
-  });
+  const showChoice = () => {
+    const S = pick.stage, n = S + pick.covers;
+    $('stages').innerHTML = '<legend>How many bells change places</legend>' + Object.entries(Peal.STAGES).map(([k, t]) => radio('stage', k, `<b>${k}</b> ${t}`, +k === S)).join('');
+    $('covers').innerHTML = '<legend>Covering bells, which ring last in every row</legend>' + COVERS.map((t, k) => S + k > 12 ? '' : radio('covers', k, t, k === pick.covers)).join('');
+    $('sets').innerHTML = `<legend>Which ${['', '', '', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n]} bells</legend>` + Peal.ringsFor(n).map(r => radio('ring', r.id, `<b>${r.title}</b><small>${r.bells.map(bellName).join(' ')}</small><small>${r.key}</small>`, r.id === pick.ring)).join('');
+    $('what').innerHTML = `<legend>How much ${esc(curl(pick.title))}</legend>` + pieces(pick.title, pick.covers).map(c => radio('what', c.what, `${esc(c.label)}<small data-rows="${c.length}"></small>`, c.what === pick.what)).join('');
+  };
+  // change part of the choice; whatever no longer fits is put right
+  const alter = (change, e) => {
+    const was = { ...pick }; Object.assign(pick, change); if (!Peal.STAGES[pick.stage]) pick.stage = 12;
+    if (change.stage && change.covers === undefined) pick.covers = pick.stage % 2; pick.covers = Math.min(3, 12 - pick.stage, Math.max(0, pick.covers | 0));
+    pick.ring = Peal.ringOf(pick.ring, pick.stage + pick.covers).id;
+    if (!Library.get(pick.title) || Library.get(pick.title).stage !== pick.stage) pick.title = (Library.of(pick.stage).find(m => published(m.title).length) || Library.of(pick.stage)[0]).title;
+    const P = pieces(pick.title, pick.covers); if (pick.title !== was.title && !change.what || !P.some(c => c.what === pick.what)) pick.what = (P.find(c => c.id && c.source) || P.find(c => c.what === was.what && c.what !== 'course') || P[0]).what;
+    keep.set('pick', JSON.stringify(pick)); choose(P.find(c => c.what === pick.what), pick.ring, e); showChoice(); describe(); if (pick.stage !== was.stage || !$('methods-list').children.length) { shown = 40; $('find').value = ''; showMethods(); } else for (const r of $('methods-list').querySelectorAll('input')) r.checked = r.value === pick.title;
+  };
+  const choose = (c, ring, e) => {
+    run.on = false; Sound.stop(); const old = peal && peal.stage;
+    peal = Peal.build(c, ring); if (old !== peal.stage) wants.row *= Band.rowFor(peal.stage) / Band.rowFor(old || 12); band = Band.make(peal, wants); DEEP = peal.lead > 72 ? 48 : peal.lead * Math.max(1, Math.round(48 / peal.lead));
+    N = peal.stage; if (old !== N) followed = N === 12 ? +keep.get('follow', 12) : peal.changing; else if (followed > N) followed = N;
+    setCells(); setBells(); setRoll(); signs = Scene.HANG.map((_, k) => { const b = peal.ring.findIndex((_, j) => spot(j + 1) === k + 1); return b < 0 ? '' : name(b + 1); }); run.from = e ?? opening();
+    const unit = peal.six ? 'six' : 'lead', n = peal.marks.length, tally = k => peal.marks.filter(m => m.call === k).length, on = onBells(), cell = (l, tag = 'td') => `<tr>${l.map(x => `<${tag}>${x === '.' ? '' : esc(String(x))}</${tag}>`).join('')}</tr>`;
+    $('scoretitle').textContent = curl(peal.methodName); $('scorelength').textContent = `${say(peal.total)} changes`;
+    const table = (head, lines) => `<table><thead>${cell(head, 'th')}</thead><tbody>${lines.map(l => cell(l)).join('')}</tbody></table>`, order = i => Array.from(peal.rowAt(i), name).slice(0, peal.changing).join('');
+    if (c.table) $('courses').innerHTML = table([peal.six ? '2314567890E' : Array.from({ length: Math.min(peal.changing > 7 ? 5 : 6, peal.changing - 1) }, (_, k) => k + 2).join(''), ...c.heads.split(' ')], c.table.split('|').map(l => l.split(' ')));
+    else if (n) $('courses').innerHTML = table(['Change', 'Call', 'Row'], peal.marks.map(m => [say(m.row), MARK[m.call], order(m.row)]));
+    else { const k = Math.min(peal.plain.leads, 60); $('courses').innerHTML = table(['Change', 'Row'], Array.from({ length: k }, (_, j) => [say((j + 1) * peal.lead), order(Math.min(peal.total, (j + 1) * peal.lead))])); }
+    const parts = [['b', 'bob'], ['s', 'single'], ['x', 'big bob']].map(([k, w]) => [tally(k), w]).filter(q => q[0]).map(([k, w]) => `${say(k)} ${w}${k > 1 ? 's' : ''}`), COVER = ['', ' One more bell covers, ringing last in every row.', ' Two more bells cover, ringing last in every row.', ' Three more bells cover, ringing last in every row.'][peal.covers];
+    $('scoresay').textContent = `${c.by ? `Composed by ${c.by}. ` : ''}Rung on ${on}: ${peal.ring.map(bellName).join(', ')}. That’s in ${peal.set.key}.${COVER} ${n ? `The conductor makes ${n > 1 ? `${n} calls: ` : 'one call, '}${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0]}.` : 'Nobody calls anything: the method is left to come home by itself.'}`;
+    $('scorenote').textContent = c.note || (c.found ? `This isn’t a published composition. The page found it by trying callings of bobs and singles until one came round with no row rung twice.${peal.total === times(peal.changing) ? ` It has all ${say(peal.total)} orders of ${peal.changing} bells, once each.` : ''}` : c.twice ? 'Some rows come more than once in this one. That isn’t true ringing, but the method can’t get home without it.' : ''); $('scorelink').hidden = !peal.source; $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
+    $('pages').textContent = say(pages()); $('boardmethod').textContent = curl(peal.methodName); $('boardlength').textContent = `${say(peal.total)} changes on ${on}`; $('boardby').textContent = c.by ? `Composed by ${c.by}` : c.found ? 'Worked out by this page' : c.source ? 'From the Composition Library' : 'A plain course, with no calls';
+    describe(); if (size) { layout(); ruleSheet(); weave(); drawLeads(); showPicks(); } changed();
+  };
+  $('choice').addEventListener('change', ev => { const { name: group, value } = ev.target; if (group === 'stage') alter({ stage: +value }); else if (group === 'covers') alter({ covers: +value }); else if (group === 'ring') alter({ ring: value }); else if (group === 'method') alter({ title: value }); else if (group === 'what') alter({ what: value }); else return; const f = document.querySelector(`[name=${group}]:checked`); if (group !== 'method') f?.focus({ preventScroll: true }); });
+  $('find').addEventListener('input', () => { shown = 40; showMethods(); }); $('more').onclick = () => { shown += 120; showMethods(); };
+  const leadCount = () => Math.ceil((peal.total - peal.offset) / (peal.six ? 6 : peal.lead)), leadSize = () => peal.six ? 6 : peal.lead, leadStart = k => k * leadSize() + (peal.six ? 2 : 0);
+  let grid = null; const drawLeads = () => {
+    const c = $('leads'), W = c.clientWidth, n = leadCount(), per = n > 400 ? 44 : 22, cell = W / per, H = Math.ceil(n / per) * Math.min(cell, 34), dpr = Math.min(2, devicePixelRatio || 1), h = Math.min(cell, 34), g = c.getContext('2d');
+    c.style.height = H + 'px'; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); grid = { per, cell, h, n }; const now = leadNow = Math.max(0, Math.floor((Math.max(0, rowNow(elapsed())) - leadStart(0)) / leadSize()));
+    g.font = `${Math.min(20, h * .62)}px Cabin, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const calls = peal.calls.padEnd(n, 'p');
+    for (let k = 0; k < n; k++) { const x = (k % per) * cell, y = Math.floor(k / per) * h, q = calls[k], done = k < now; g.globalAlpha = done || k === now ? 1 : q === 'p' ? .6 : .72; g.fillStyle = INKS[q]; if (q === 'p' && done) g.fillStyle = '#c9a868'; g.fillRect(x + 1, y + 1, cell - 2, h - 2); if (q !== 'p' && h > 13) { g.fillStyle = '#17183b'; g.fillText({ b: '–', s: 's', x: 'x' }[q], x + cell / 2, y + h / 2); } if (k === now && phase(elapsed()) === 'changes') { g.globalAlpha = 1; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.strokeRect(x + 1.5, y + 1.5, cell - 3, h - 3); } }
+    g.globalAlpha = 1;
+  };
+  let leadNow = -1; $('leads').addEventListener('click', ev => { const b = $('leads').getBoundingClientRect(), k = Math.floor((ev.clientY - b.top) / grid.h) * grid.per + Math.floor((ev.clientX - b.left) / grid.cell); if (k < grid.n) goRow(leadStart(k) + 1); });
 
-  /* --- an order of your own --- */
-  const picks = [], NAMED = { rounds: '1234567890ET', queens: '13579E24680T', kings: 'E9753124680T', tittums: '172839405E6T', back: 'TE0987654321' }, read = s => [...s].map(c => '1234567890ET'.indexOf(c) + 1);
-  $('taps').innerHTML = Array.from({ length: 12 }, (_, k) => `<button type="button" data-bell="${k + 1}" aria-label="Bell ${k + 1}"><svg viewBox="0 0 60 64" aria-hidden="true"><circle class="tongue" cx="30" cy="57" r="5"/><path d="M25 3h10v4c7 1 9 6 10 14 1 13 4 20 12 28v6H3v-6c8-8 11-15 12-28 1-8 3-13 10-14z"/><path class="rim" d="M7.500 49.500h45"/></svg><b>${E.name(k + 1)}</b></button>`).join('');
-  $('slots').innerHTML = Array.from({ length: 12 }, () => '<li></li>').join('');
-  const taps = [...$('taps').children], slots = [...$('slots').children];
-  const when = i => { const t = E.strike(i, 0); return { t, day: dayOf(t), at: clockOf(t) }; };
-  let mine = null;
+  /* --- the band --- */
+  const DIALS = [['spread', v => `${v} thousandths of a second`], ['habit', v => v ? `up to ${v} thousandths of a second` : 'not at all'], ['sway', v => v ? `up to ${v}%` : 'not at all'], ['pace', () => `${span(band.ends)}`]], KEY = { pace: 'row' };
+  const describe = () => {
+    $('pace').min = (Band.rowFor(N) * .8).toFixed(2); $('pace').max = (Band.rowFor(N) * 1.23).toFixed(2);
+    for (const [id, f] of DIALS) { const v = wants[KEY[id] || id]; $(id).value = v; $(id + 'say').textContent = f(v); $(id).setAttribute('aria-valuetext', f(v)); }
+    $('pacenote').textContent = `How long all of it takes, at ${(wants.row).toFixed(2)} seconds a row. ${N > 9 ? `In my recording from Great St Mary’s, on ten bells, it was ${Band.USUAL.row}.` : N === 8 ? 'Great St Mary’s own band took 2.11 on eight in January 2026.' : `I start ${N} bells at ${Band.rowFor(N)}, a guess from how fast this band rang eight and ten.`}`;
+    for (const s of document.querySelectorAll('[data-rows]')) s.textContent = span(s.dataset.rows * wants.row * 1000);
+    $('pagesay').textContent = `Every row is worked out already, so you can see the ones still waiting, in pale figures. Each is inked in as it’s rung. A ${pages() > 1 ? 'page takes' : 'touch this short takes'} about ${Math.round(Math.min(pageSize(), peal.total) * wants.row / 60)} minutes. Tap any row to go to it.`;
+  };
+  const saveBand = () => keep.set('band4', JSON.stringify({ ...wants, row: wants.row * Band.rowFor(12) / Band.rowFor(N) }));       // kept as if for twelve
+  const reband = () => {                                                                          // same place in the peal, new band
+    const { i, blow } = band.at(elapsed()), k = Math.min(Math.max(i, band.FIRST), band.LAST), early = elapsed() < band.begins; band = Band.make(peal, wants);
+    saveBand(); describe(); visit(early ? opening() : band.place(k, Math.min(blow, N + .5)));
+  };
+  for (const [id] of DIALS) $(id).addEventListener('input', () => { wants[KEY[id] || id] = +$(id).value; reband(); });
+  $('newband').onclick = () => { wants.band = 1 + Math.floor(Math.random() * 9999); reband(); }; $('usual').onclick = () => { wants = { ...Band.USUAL, row: Band.rowFor(N) }; reband(); };
+  const weigh = v => { $('weight').value = v; $('weightsay').textContent = v > 0 ? `${v} decibels heavier` : v < 0 ? `${-v} decibels lighter` : 'as they are'; Sound.weigh(v); };
+  $('weight').addEventListener('input', () => { weigh(+$('weight').value); keep.set('weight3', $('weight').value); }); weigh(+keep.get('weight3', 0));
+  let struck = null; const showStriking = e => {
+    const i = Math.min(rowNow(e), band.LAST), key = [i, wants.spread, wants.habit, wants.band, wants.sway, wants.row, peal.total, peal.methodName, peal.set.id].join(); if (key === struck) return; struck = key;
+    const c = $('striking'), W = c.clientWidth, H = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = H * dpr; } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const top = 14, foot = H - 34, mid = (top + foot) / 2, left = 46, most = Math.max(40, Math.ceil(wants.spread * 3 / 20) * 20), Y = v => mid + v / most * (foot - top) / 2, wide = (W - left - 6) / N, X = b => left + (b - .5) * wide;
+    g.font = '16px Cabin, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'right'; g.strokeStyle = '#f0d79c'; g.fillStyle = '#f0d79c'; g.lineWidth = 1;
+    for (const v of [-most, -most / 2, 0, most / 2, most]) { g.globalAlpha = v ? .22 : .8; g.beginPath(); g.moveTo(left, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.globalAlpha = .86; g.fillText(v ? Math.abs(v) : 'right', left - 8, Y(v)); }
+    const lately = band.mark(i - 40, i - 1), whole = band.mark(1, peal.total); $('marks').textContent = `${i > band.FIRST + 1 ? `Last ${lately.rows} rows: ${Math.round(lately.score)} out of 100. ` : ''}Whole peal: ${Math.round(whole.score)}. Each blow is ${Math.round(whole.place)} ms from its place, and each gap ${Math.round(whole.gap)} ms from even.`;
+    g.textAlign = 'center';
+    for (let b = 1; b <= N; b++) {
+      g.fillStyle = b === 1 ? '#ff9079' : b === followed ? '#8fc6ff' : '#f0d79c';
+      for (let k = Math.max(band.FIRST, i - 40); k < i; k++) { g.globalAlpha = .25 + .65 * (1 - (i - k) / 41); g.beginPath(); g.arc(X(b) + ((k * 7) % 11 - 5) / 11 * wide * .6, Y(band.error(k, b)), 2.4, 0, 7); g.fill(); }
+      g.globalAlpha = 1; g.fillRect(X(b) - wide * .38, Y(band.habit[b]) - 1.5, wide * .76, 3); g.font = '18px Cabin, system-ui, sans-serif'; g.fillText(name(b), X(b), H - 13);
+    }
+  };
+
+  /* --- a row of your own --- */
+  const picks = [], NAMED = n => { const o = Peal.rounds(n), odd = o.filter(b => b % 2), down = [...odd].reverse(), even = o.filter(b => b % 2 === 0), h = Math.ceil(n / 2); return { queens: [...odd, ...even], kings: [...down, ...even], tittums: o.slice(0, h).flatMap(b => b + h <= n ? [b, b + h] : [b]), back: Peal.rounds(n).reverse() }; };
+  let taps = [], slots = [], mine = -1; const setBells = () => {
+  $('taps').innerHTML = Array.from({ length: N }, (_, k) => `<button type="button" data-bell="${k + 1}" aria-label="Bell ${k + 1}"><svg viewBox="0 0 60 64" aria-hidden="true"><circle class="tongue" cx="30" cy="57" r="5"/><path d="M25 3h10v4c7 1 9 6 10 14 1 13 4 20 12 28v6H3v-6c8-8 11-15 12-28 1-8 3-13 10-14z"/><path class="rim" d="M7.500 49.500h45"/></svg><b>${name(k + 1)}</b></button>`).join('');
+  $('slots').innerHTML = Array.from({ length: N }, () => '<li></li>').join('');
+  for (const id of ['taps', 'slots']) { $(id).style.setProperty('--n', N); $(id).style.setProperty('--few', Math.min(6, N)); } taps = [...$('taps').children]; slots = [...$('slots').children]; picks.length = 0;
+  $('tapsay').textContent = `Tap all ${N} bells, once each, to find a row in this ${noun()}.${N > 9 ? ` ${['', '', 'Bell ten is written 0', 'Bells ten and eleven are written 0 and E', 'Bells ten, eleven and twelve are written 0, E and T'][N - 8]}.` : ''}${peal.covers ? ` ${peal.covers > 1 ? `The last ${peal.covers} bells cover, so they come` : `Bell ${name(N)} covers, so it comes`} last.` : ''}`;
+  $('bells').querySelectorAll('label').forEach(l => l.remove()); $('bells').insertAdjacentHTML('beforeend', Array.from({ length: N - 1 }, (_, k) => `<label><input type="radio" name="follow" id="follow${k + 2}" value="${k + 2}"${k + 2 === followed ? ' checked' : ''}><span>${name(k + 2)}</span></label>`).join(''));
+  };
   const showPicks = () => {
-    taps.forEach(b => { b.disabled = picks.includes(+b.dataset.bell); }); slots.forEach((s, k) => { s.textContent = picks[k] ? E.name(picks[k]) : ''; });
-    $('undo').disabled = !picks.length; const done = picks.length === 12; $('answer').hidden = !done; $('ask').hidden = done;
-    if (!done) { $('ask').textContent = picks.length ? `${12 - picks.length} to go.` : 'Tap the first bell.'; mine = null; return; }
-    mine = E.indexOf(picks); const { t, day, at } = when(mine), past = real() > t, rounds = mine === 0;
-    $('verb').textContent = rounds ? 'That’s rounds. It rings first, and once more to finish, on' : past ? 'Rung once, on' : 'Rings once, on'; $('day').textContent = rounds ? dayOf(E.END) : day; $('hour').textContent = rounds ? clockOf(E.END) : at;
-    $('where').textContent = rounds ? '' : `Page ${say(Math.floor(mine / E.PAGE) + 1)}, change ${say(mine)}.`; keep.set('mine', picks.map(E.name).join(''));
+    taps.forEach(b => { b.disabled = picks.includes(+b.dataset.bell); }); slots.forEach((s, k) => { s.textContent = picks[k] ? name(picks[k]) : ''; });
+    $('undo').disabled = !picks.length; const done = picks.length === N; $('answer').hidden = !done; $('ask').hidden = done;
+    if (!done) { $('ask').textContent = picks.length ? `${N - picks.length} to go.` : 'Tap the first bell.'; mine = -1; return; }
+    const rounds = picks.every((b, k) => b === k + 1); mine = rounds ? peal.total : peal.indexOf(picks); $('goto').hidden = mine < 0;
+    $('verb').textContent = rounds ? 'That’s rounds. It comes up once, to finish.' : mine < 0 ? `That row isn’t in this ${noun()}.` : 'Yes. It comes up once, at'; $('day').textContent = mine < 0 ? '' : `Change ${say(mine)}`;
+    $('hour').textContent = ''; $('where').textContent = mine < 0 ? peal.covers && picks.some((b, k) => k >= peal.changing && b !== k + 1) ? 'A covering bell never leaves its place at the back.' : `Only about one row in ${say(+(times(peal.changing) / peal.total).toPrecision(2))} is. Another composition might have it.` : `${span(band.place(mine, 0))} in, on page ${say(Math.floor(mine / pageSize()) + 1)}.`;
   };
-  const setPicks = r => { picks.splice(0, 12, ...r); showPicks(); };
-  $('taps').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; picks.push(+b.dataset.bell); Sound.ring(+b.dataset.bell); showPicks(); if (picks.length === 12) $('goto').focus({ preventScroll: true }); });
+  const setPicks = r => { picks.splice(0, N, ...r); showPicks(); };
+  $('taps').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; picks.push(+b.dataset.bell); Sound.ring(peal.ring[+b.dataset.bell - 1]); showPicks(); if (picks.length === N && mine >= 0) $('goto').focus({ preventScroll: true }); });
   $('undo').onclick = () => { picks.pop(); showPicks(); }; $('clear').onclick = () => setPicks([]);
-  $('named').addEventListener('click', e => { const n = e.target.dataset.row; if (!n) return; let r = NAMED[n] && read(NAMED[n]); if (!r) { r = E.rowAt(0); for (let k = 11; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [r[k], r[j]] = [r[j], r[k]]; } } setPicks(r); });
-  // the calendar and link buttons: inside Claude the page has to ask before it can hand over a file; anywhere else a browser just saves it
-  const alone = self === top, ics = () => {
-    const at = E.strike(mine || E.TOTAL, 0), z = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Long Peal//EN', 'BEGIN:VEVENT', `UID:long-peal-${mine}`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(at)}`, `DTEND:${z(at + 6e4)}`, `SUMMARY:The bells ring ${spell(picks)}`, 'DESCRIPTION:Your order in The Long Peal\\, rung once in thirty-eight years.', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Your order rings in ten minutes', 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
-  };
-  const offer = save => { $('diary').hidden = false; $('diary').onclick = () => save('my-order.ics', ics()); };
-  if (alone && !window.claude) offer((name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
-  else window.claude?.use?.('downloads').then(d => { if (d) offer(async (filename, data) => { try { await d.save({ filename, data }); } catch { /* they said no */ } }); }).catch(() => {});
-  if (alone && !window.claude) { const b = $('link'); b.hidden = false; b.onclick = async () => { const url = location.href.split('#')[0] + '#' + picks.map(E.name).join(''); try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; } catch { b.textContent = url; } setTimeout(() => { b.textContent = 'Copy a link to it'; }, 2500); }; }
-  const fromLink = () => { const s = location.hash.slice(1).toUpperCase(); if (!/^[0-9ET]{12}$/.test(s) || new Set(s).size !== 12) return; setPicks(read(s)); $('yours').scrollIntoView(); };      // the-page#13579E24680T opens on that order
-  addEventListener('hashchange', fromLink);
+  $('named').addEventListener('click', ev => { const n = ev.target.dataset.row; if (n) setPicks(NAMED(peal.changing)[n] ? [...NAMED(peal.changing)[n], ...Peal.rounds(N).slice(peal.changing)] : Array.from(peal.rowAt(1 + Math.floor(Math.random() * (peal.total - 1))))); });
   const toTop = () => hero.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
-  $('goto').onclick = () => { if (mine === null) return; visit(E.strike(mine || E.TOTAL, 0) - 2 * E.ROW - 300); listen(true); toTop(); };
+  $('ringit').onclick = () => { listen(true); toTop(); };
+  $('goto').onclick = () => { if (mine < 0) return; goRow(mine - 2); listen(true); toTop(); };
 
-  /* --- or a moment --- */
-  const pick = $('moment'), pad = n => String(n).padStart(2, '0'), local = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
-  pick.min = local(E.START); pick.max = local(E.END);
-  const showMoment = () => { const t = new Date(pick.value).getTime(), ok = t >= E.START && t <= E.END; $('momentrow').textContent = ok ? spell(E.rowAt(E.at(t).i)) : ''; $('momentsay').textContent = ok ? 'is being rung at that moment.' : 'Pick a time between Christmas Day 2026 and Christmas Day 2064.'; $('momentgo').hidden = !ok; };
-  pick.addEventListener('input', showMoment); $('momentgo').onclick = () => { visit(new Date(pick.value).getTime()); listen(true); toTop(); };
+  /* --- a link to this ringing: which peal, when its changes began, and which band --- */
+  const link = () => `${location.href.split('#')[0]}#${new URLSearchParams({ ring: pick.ring, covers: pick.covers, method: pick.title, what: pick.what, ...(peal.found && { calls: peal.calls, rows: peal.total }), at: Math.round((run.on ? real() - elapsed() : real() + PAUSE + 6e4) / 100), band: [wants.row.toFixed(3), wants.spread, wants.habit, wants.sway, wants.band].join('_') })}`;
+  $('share').onclick = async () => { const url = link(); $('sharesay').textContent = run.on ? 'Copied. It works until this comes round.' : 'Copied. The ringing in the link starts in a minute.'; try { await navigator.clipboard.writeText(url); } catch { $('sharesay').textContent = url; } };
+  const fromLink = () => {
+    const old = location.hash.match(/^#([a-z]+\d+)(?:@|$)/), was = old && Peal.COMPOSITIONS.find(c => c.id === old[1]); if (was) { const title = Peal.METHODS[was.method].name; alter({ stage: Library.get(title).stage, title, what: was.id }); return true; }   // links from before there was a choice of bells
+    const q = new URLSearchParams(location.hash.slice(1)), title = q.get('method'), lib = title && Library.get(title); if (!lib) return false;
+    const v = (q.get('band') || '').split('_').map(Number), fit = (x, [a, z], d) => Number.isFinite(x) && x !== 0 ? Math.min(z, Math.max(a, x)) : x === 0 ? Math.max(a, 0) : d, U = Band.USUAL, L = Band.LIMITS, covers = Math.min(3, Math.max(0, +q.get('covers') | 0));
+    alter({ stage: lib.stage, covers, ring: q.get('ring') || '', title, what: q.get('what') || '' });
+    if (v.length === 5) { wants = { row: fit(v[0], L.row, Band.rowFor(N)), spread: fit(v[1], L.spread, U.spread), habit: fit(v[2], L.habit, U.habit), sway: fit(v[3], L.sway, U.sway), band: Math.min(9999, Math.max(1, Math.floor(v[4]) || 1)) }; }
+    const calls = q.get('calls'), rows = +q.get('rows'); if (calls && /^[pbs]{1,1400}$/.test(calls) && rows > 0 && rows <= 6000) { const m = Peal.method(title, lib.pn); if ([...calls].every(c => c === 'p' || m.calls[c])) choose({ method: m, calls, length: rows, covers, found: true, what: pick.what }, pick.ring); }
+    else choose(pieces(pick.title, covers).find(c => c.what === pick.what), pick.ring);
+    if (!q.get('at')) return true; const e = real() - +q.get('at') * 100; if (e >= band.stands) { run.from = opening(); changed(); return true; }
+    run.on = true; run.from = Math.max(e, -36e5); run.since = real(); changed(); return true;
+  };
+  addEventListener('hashchange', () => { fromLink(); });
 
-  /* --- small extents, drawn whole --- */
-  const small = (N, i) => { let v = i; const d = []; for (let n = N; n >= 3; n--) { d[n] = v % (2 * n); v = 2 * Math.floor(v / (2 * n)); } let a = [N - 1, N]; for (let n = 3; n <= N; n++) { const b = new Array(n); b[E.hunt(n, d[n], 0)] = N + 1 - n; for (let p = 1; p < n; p++) b[E.hunt(n, d[n], p)] = a[p - 1]; a = b; } return a; };
+  /* --- the method, drawn --- */
+  const explain = () => {
+    const m = peal.plain, S = m.stage, T = peal.methodName, row = m.lead.length, whole = say(m.six ? 12 * S : row * m.leads), home = m.leads === 1 ? `After ${row} rows everyone is back where they started.` : `After ${say(m.leads)} of those leads, or ${whole} rows, everyone is back where they started.`, cover = peal.covers ? ` The ${peal.covers > 1 ? `heaviest ${peal.covers} bells ring` : 'heaviest bell rings'} last in every row and never ${peal.covers > 1 ? 'move' : 'moves'}.` : '';
+    if (m.six) return `Stedman is different: no bell has a path to itself. The front three ring all six of their orders, then one goes out to the back and another comes in${S > 3 ? ', while the rest dodge in pairs' : ''}.${cover} After ${2 * S} sixes, or ${whole} rows, they’re all home.`;
+    if (/^Plain Bob/.test(T)) return `Plain Bob is the oldest and simplest of these. The lightest bell walks straight out to the back and home again in ${row} rows. So do all the others, except for a sidestep each time the lightest bell leads.${cover} After ${m.leads} leads, or ${whole} rows, they’re all home.`;
+    if (/^Grandsire/.test(T)) return `In Grandsire two bells, the lightest and one other, walk straight out to the back and home again in ${row} rows, one just behind the other. The rest do the same but for a sidestep as those two lead.${cover} ${home}`;
+    const kind = (T.match(/(Treble Bob|Treble Place|Surprise|Delight|Alliance)/) || [])[1];
+    if (/Little/.test(T)) return `In a Little method the lightest bell only goes part of the way to the back before it turns for home, ${row} rows in all, and the others work around it.${cover} ${home}`;
+    if (kind === 'Alliance') return `In an Alliance method the lightest bell zigzags for some of its way to the back and home, and walks straight through the rest. This one takes ${row} rows to a lead.${cover} ${home}`;
+    if (kind === 'Treble Place') return `In a Treble Place method the lightest bell goes out to the back and home by a path of its own, stopping on the way, ${row} rows in all, and the others work around it.${cover} ${home}`;
+    if (kind) return `In a ${kind} method the lightest bell zigzags its way to the back of the row and home again, ${row} rows in all, and the others work around it.${cover} ${home}`;
+    if (m.hunts) return `The lightest bell keeps to one simple path, ${row} rows out and home, and the others work around it.${cover} ${home}`;
+    return `This is a principle: no bell has a special path, and they all do the same work in turn. It repeats every ${row} rows.${cover} ${home}`;
+  };
   const weave = () => {
-    for (const c of document.querySelectorAll('canvas[data-bells]')) {
-      const N = +c.dataset.bells, W = c.clientWidth, H = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      let total = 1; for (let k = 2; k <= N; k++) total *= k; const m = 6, X = r => m + r / total * (W - 2 * m), Y = p => m + p / (N - 1) * (H - 2 * m), path = Array.from({ length: N + 1 }, () => []);
-      for (let r = 0; r <= total; r++) small(N, r % total).forEach((b, p) => path[b].push([X(r), Y(p)]));
-      const wide = Math.max(.9, Math.min(5, (W - 2 * m) / total * .3)), tone = ['', '#ff6a5c', '#ffd166', '#9fd3c7', '#c9b6ff', '#ffffff', '#ffffff'];
-      for (let b = N; b >= 1; b--) { g.strokeStyle = tone[b]; g.globalAlpha = b === 1 ? 1 : b < 5 ? .85 : .5; g.lineWidth = b === 1 ? wide * 1.25 : wide; g.lineJoin = 'round'; g.beginPath(); path[b].forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
-      if (N === 6) $('miles').textContent = say(Math.round((W - 2 * m) / total * .2645833e-6 * E.TOTAL / 1.609344));
+    const six = peal.six, m = peal.plain, full = six ? 12 * m.stage : m.lead.length * m.leads, whole = Math.min(full, 700);
+    $('methodhead').textContent = `How ${curl(peal.methodName.replace(/ \S+$/, ''))} goes`; $('methodsay').textContent = explain(); $('leadname').textContent = six ? 'Two sixes' : 'One lead'; $('leadsize').textContent = `${peal.lead} rows`; $('coursesize').textContent = `${whole < full ? `${say(whole)} of its ${say(full)}` : say(full)} rows`;
+    const plain = Peal.build({ method: m, covers: peal.covers, calls: 'p'.repeat(six ? 2 * m.stage + 1 : m.leads), length: full + (six ? 3 : 0) }), from = six ? 3 : 0;
+    for (const c of document.querySelectorAll('canvas[data-weave]')) {
+      const W = c.clientWidth, H = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'), rows = c.dataset.weave === 'lead' ? peal.lead : whole, one = c.dataset.weave === 'lead'; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const m = 7, X = r => m + r / rows * (W - 2 * m), Y = p => m + p / (N - 1) * (H - 2 * m), order = Array.from({ length: N }, (_, k) => N - k).filter(b => b !== 1 && b !== followed).concat(followed, 1);
+      for (const b of one ? order : [followed, 1]) { g.strokeStyle = b === 1 ? '#ff9079' : b === followed ? '#8fc6ff' : '#f0d79c'; g.globalAlpha = b === 1 || b === followed ? 1 : .34; g.lineWidth = one ? (b === 1 || b === followed ? 3 : 1.6) : 1.7; g.lineJoin = 'round'; g.beginPath(); for (let r = 0; r <= rows; r++) { const x = X(r), y = Y(plain.rowAt(r + from).indexOf(b)); r ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+      g.globalAlpha = 1;
     }
   };
 
   /* --- the words --- */
-  const part = (n, w) => `${say(n)} ${w}${n === 1 ? '' : 's'}`;
-  const countdown = ms => { let s = Math.max(0, Math.ceil(ms / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60; return [d && part(d, 'day'), (d || h) && part(h, 'hour'), (d || h || m) && part(m, 'minute'), part(s, 'second')].filter(Boolean).join(', '); };
-  const abroad = new Date(E.START).getHours() ? ' in England' : '';
   let lastPhase = '';
-  const tell = t => {
-    const ph = phase(t), now = phase(real()), key = ph + now + play.live; let { i } = E.at(t); i = Math.max(0, Math.min(E.TOTAL, i));
+  const near = i => { for (const d of [2, 1, 0, -1]) if (peal.called.has(i + d)) return CALL[peal.called.get(i + d)]; return ''; };   // called just before it happens
+  const tell = e => {
+    const ph = phase(e), key = [ph, run.on, Sound.on, Sound.ready, Sound.failed, peal.total, peal.methodName, peal.set.id].join(), i = rowNow(e);
+    if (ph === 'stood' && run.on) { run.on = false; run.from = band.stands; Sound.stop(); lastPhase = ''; }
     if (key !== lastPhase) {
-      lastPhase = key;
-      $('lede').textContent = { before: `Twelve bells will ring every order they can be rung in, once each, without stopping. They start at midnight${abroad} on Christmas Day, and finish at midnight on Christmas Day 2064.`, ringing: `Twelve bells are ringing every order they can be rung in, once each, without stopping. They started at midnight on Christmas Day 2026, and finish at midnight on Christmas Day 2064.`, after: 'Twelve bells rang every order they can be rung in, once each, without stopping. It took thirty-eight years.' }[now];
-      $('back').hidden = play.live; $('listen').textContent = Sound.on ? 'Stop listening' : play.live && now === 'before' ? 'Hear how it will start' : now === 'after' && play.live ? 'Hear how it ended' : 'Listen';
-      $('done').textContent = now === 'after' ? 'Came round, as arranged' : 'Not yet'; $('going').textContent = now === 'before' ? 'will be' : 'were';
+      lastPhase = key; const fresh = e <= band.begins;
+      $('lede').textContent = `${say(peal.total)} changes of ${peal.methodName}${peal.by ? `, composed by ${peal.by}` : ''}, on ${onBells()} of the bells of Great St Mary’s, Cambridge.`;
+      $('listen').textContent = run.on && Sound.on ? 'Stand' : run.on ? 'Listen' : ph === 'stood' ? 'Ring it again' : fresh ? `Ring this ${noun()}` : 'Carry on ringing'; $('back').hidden = fresh || ph === 'stood';
+      const began = new Date(real() - (run.on || !fresh ? e : -PAUSE)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
+      $('boardwhen').innerHTML = `Great St Mary’s, Cambridge<br>${began}`;
     }
-    $('wait').textContent = !play.live ? `You’ve gone to ${dayOf(t)}, ${clockOf(t)}.` : now === 'before' ? `They start in ${countdown(E.START - t)}.` : now === 'ringing' ? `${countdown(E.END - t).split(', ').slice(0, 2).filter(x => !/^0 /.test(x)).join(' and ')} still to ring.` : 'That’s all. Stand.';
-    $('when').textContent = fStrip.format(t).replace(',', ''); $('hms').textContent = clockOf(t);
-    $('change').textContent = ph === 'before' ? 'Look to' : ph === 'after' ? 'That’s all' : i === 0 ? 'Rounds' : `Change ${say(i)}`; $('of').textContent = ph === 'before' ? 'is the call before they start' : ph === 'after' ? 'is the call when it comes round' : `of ${say(E.TOTAL)}`;
+    $('wait').textContent = Sound.failed ? 'Your browser couldn’t unpack the bells, so this will be silent.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
+    $('when').textContent = stamp(e); $('hms').textContent = ph === 'changes' ? (v => v ? `Pace ${v > 0 ? '+' : '−'}${Math.abs(v)}%` : 'Average pace')(-Math.round(100 * band.pace(i))) : `into the ${noun()}`;
+    const call = ph === 'changes' && run.on ? near(i) : ''; $('change').className = call ? 'call' : '';
+    $('change').textContent = call ? call + '!' : ph === 'before' ? 'Look to' : ph === 'rounds' ? 'Rounds' : ph === 'changes' ? `Change ${say(Math.max(1, i))}` : 'That’s all'; $('of').textContent = ph === 'before' ? 'is the call before they start' : ph === 'rounds' ? 'until the call of “Go”' : ph === 'changes' ? `of ${say(peal.total)}` : 'is the call when it comes round';
   };
 
   /* --- controls --- */
-  const heard = () => { lastPhase = ''; tell(time()); };
+  const heard = () => { lastPhase = ''; tell(elapsed()); };
+  const go = () => { if (phase(run.from) === 'stood') run.from = opening(); if (!run.on) { run.on = true; run.since = real(); } changed(); };
   const listen = want => {
-    if (want && !Sound.on) { $('listen').textContent = Sound.ready ? 'Stop listening' : 'Tuning the bells…'; Sound.start(heard); } else if (!want && Sound.on) { Sound.stop(); heard(); }
+    if (want) { if (!run.on && Sound.ready) go(); if (!Sound.on) { if (!Sound.ready) $('listen').textContent = 'Unpacking the bells…'; Sound.start(() => { if (!run.on) go(); heard(); }); } }
+    else { run.from = elapsed(); run.on = false; Sound.stop(); keep.set('at', run.from); changed(); }
   };
-  $('listen').onclick = () => { if (Sound.on) return listen(false); if (play.live && phase(real()) === 'before') visit(E.START - 2600); if (play.live && phase(real()) === 'after') visit(E.END - 32 * E.ROW); listen(true); };
-  $('back').onclick = goLive;
-  $('jumps').addEventListener('click', e => { const j = e.target.dataset.jump; if (!j) return; if (j === 'now') goLive(); else visit({ start: E.START - 2600, half: E.START + (E.END - E.START) / 2 - 2 * E.ROW, end: E.END - 24 * E.ROW }[j]); toTop(); });
-  $('prev').onclick = () => visit(E.strike(Math.max(0, P.page - 1) * E.PAGE, 0) - 60); $('next').onclick = () => visit(E.strike((P.page + 1) * E.PAGE, 0) - 60);
-  const follow = b => { followed = b; keep.set('follow', b); for (const r of $('bells').querySelectorAll('input')) r.checked = +r.value === b; shownRow = null; if (P) P.page = -1; };
-  $('bells').insertAdjacentHTML('beforeend', Array.from({ length: 11 }, (_, k) => `<label><input type="radio" name="follow" id="follow${k + 2}" value="${k + 2}"><span>${E.name(k + 2)}</span></label>`).join(''));
-  $('bells').addEventListener('change', e => follow(+e.target.value)); follow(followed);
-  for (const r of document.querySelectorAll('[name=stand]')) { r.checked = r.value === keep.get('stand', 'yard'); r.addEventListener('change', () => { keep.set('stand', r.value); Sound.stand(r.value); }); } Sound.stand(keep.get('stand', 'yard'));
-  works.addEventListener('click', e => { const b = works.getBoundingClientRect(), x = (e.clientX - b.left + size.x - size.cx) / size.s, y = (e.clientY - b.top + size.y - size.gy) / size.s; let best = null, near = 1e9; Scene.BELLS.forEach((q, k) => { const d = Math.min(Math.hypot(q.x - x, q.y - y) - q.r, y > -200 && y < 0 ? Math.abs(q.x - x) - 4 : 1e9); if (d < near) { near = d; best = k + 1; } }); if (near < 8) { if (best > 1) follow(best); Sound.ring(best); } });
+  $('listen').onclick = () => listen(!(run.on && Sound.on)); $('back').onclick = () => visit(opening());
+  $('other').onclick = () => $('peals').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
+  $('jumps').addEventListener('click', ev => { const j = ev.target.dataset.jump; if (!j) return; const i = rowNow(elapsed()); if (j === 'start') visit(opening()); else goRow(j === 'half' ? Math.floor(peal.total / 2) : j === 'end' ? peal.total - Math.round(60 / wants.row) : ((peal.marks.find(m => m.row > i + 5) || peal.marks[0] || { row: 5 }).row - 5)); });
+  $('prev').onclick = () => goRow(Math.max(0, P.page - 1) * pageSize() + 1); $('next').onclick = () => goRow((P.page + 1) * pageSize());
+  const follow = b => { followed = b; if (N === 12) keep.set('follow', b); for (const r of $('bells').querySelectorAll('input')) r.checked = +r.value === b; shownRow = null; told = -1; struck = null; if (P) { P.page = -1; weave(); } };
+  $('bells').addEventListener('change', ev => follow(+ev.target.value));
+  for (const r of document.querySelectorAll('[name=stand]')) { r.checked = r.value === keep.get('place', 'belfry'); r.addEventListener('change', () => { keep.set('place', r.value); Sound.stand(r.value); }); } Sound.stand(keep.get('place', 'belfry'));
+  works.addEventListener('click', ev => {
+    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s; let best = 0, near = 7;                    // a bell, or its rope
+    Scene.BELLS.forEach((q, k) => { const d = Math.min(Math.hypot(q.x - x, q.y - y) - q.r, y > -200 && y < 0 ? Math.abs(q.x - x) - 4 : 1e9); if (d < near) { near = d; best = k + 1; } });
+    if (!best) return; const b = peal.ring.findIndex((_, j) => spot(j + 1) === best) + 1; if (b > 1) follow(b); Sound.ring(Scene.HANG[best - 1]);
+  });
+  for (const r of document.querySelectorAll('[name=light]')) { r.checked = r.value === daylight; r.addEventListener('change', () => { daylight = r.value; keep.set('light', daylight); relight(); }); }
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select it below to copy'; } };
 
   /* --- keep it all moving --- */
-  const seen = {}; const watch = new IntersectionObserver(es => es.forEach(e => { seen[e.target.id] = e.isIntersecting; }), { rootMargin: '80px' }); for (const id of ['hero', 'rows', 'clock']) watch.observe($(id));
+  const seen = {}; const watch = new IntersectionObserver(es => es.forEach(e => { seen[e.target.id] = e.isIntersecting; }), { rootMargin: '80px' }); for (const id of ['hero', 'rows', 'peals', 'people']) watch.observe($(id));
   let slow = 0, fresh = true, drawn = 0;
-  const changed = quiet => { inked = quiet ? inked : -1; shownRow = null; lastPhase = ''; slow = 0; if (!quiet) Sound.jumped(); };
+  function changed(quiet) { inked = quiet ? inked : -1; shownRow = null; told = -1; lastPhase = ''; slow = 0; struck = null; leadNow = -1; fresh = true; if (!quiet) Sound.jumped(); }
   const frame = () => {
-    requestAnimationFrame(frame); const beat = performance.now(); if (beat - drawn < 11) return; drawn = beat; const t = time();   // sixty times a second is plenty
-    if (seen.hero) Scene.works(works.getContext('2d'), pose(t));
-    if (seen.rows || seen.hero) showRow(t); if (seen.rows || fresh) showSheet(t); if (seen.clock || fresh) showHands(t); fresh = false;
-    if (beat - slow > (dragging !== null ? 90 : 240)) { slow = beat; tell(t); if (seen.hero || dragging !== null) relight(t); }
+    requestAnimationFrame(frame); const beat = performance.now(); if (beat - drawn < 11) return; drawn = beat; const e = elapsed();   // sixty times a second is plenty
+    if (seen.hero) { relight(); Scene.works(works.getContext('2d'), pose(e)); }
+    if (seen.rows || seen.hero || fresh) { showRow(e); showRoll(e); } if (seen.rows || fresh) showSheet(e); if (seen.people || fresh) showStriking(e);
+    if ((seen.peals || fresh) && Math.max(0, Math.floor((Math.max(0, rowNow(e)) - leadStart(0)) / leadSize())) !== leadNow) drawLeads(); fresh = false;
+    if (beat - slow > 200) { slow = beat; tell(e); }
   };
-  const fit = () => { layout(); ruleSheet(); ruleStaves(); weave(); shownRow = null; slow = 0; fresh = true; };
-  let lastW = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - lastW) > 1 || size && size.wide) { lastW = innerWidth; fit(); } }).observe(document.body);
+  const fit = () => { layout(); ruleSheet(); weave(); drawLeads(); shownRow = null; struck = null; slow = 0; fresh = true; };
+  setInterval(() => { resync(); if (run.on) { keep.set('at', elapsed()); if (document.hidden) tell(elapsed()); } }, 5000);
+  document.addEventListener('visibilitychange', () => { resync(); inked = -1; if (Sound.on && !document.hidden) Sound.context.resume(); });
+  Sound.clock(() => run.on ? elapsed() : null, () => band);
+  Library.open().then(() => {
+  $('count').textContent = say(Library.size);
+  if (!fromLink()) { const at = parseFloat(keep.get('at', 'NaN')); let was = {}; try { was = JSON.parse(keep.get('pick', '{}')); } catch { /* start afresh */ } alter(was.title ? was : { stage: 12, covers: 0, title: 'Yorkshire Surprise Maximus', what: 'yorkshire5042' }); if (at > 0 && at < band.ends) run.from = at; }
+  let lastW = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - lastW) > 1) { lastW = innerWidth; fit(); } }).observe(document.body);
+  let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; } }).observe(words);
   new MutationObserver(() => { ruleSheet(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => ruleSheet());
-  document.addEventListener('visibilitychange', () => { resync(); lightKey = ''; inked = -1; if (Sound.on && !document.hidden) Sound.context.resume(); }); setInterval(resync, 5000);
-  Sound.clock(time); const saved = keep.get('mine', ''); if (/^[0-9ET]{12}$/.test(saved) && new Set(saved).size === 12) setPicks(read(saved)); else showPicks();
-  pick.value = local(new Date(2027, 0, 1).getTime()); showMoment();
-  const hot = window.claude?.hot, start = was => {                                         // pick up where you were if the page is replaced by a newer version
-    if (Array.isArray(was?.picks)) setPicks(was.picks); if (was?.moment) { pick.value = was.moment; showMoment(); } if (was?.at) visit(was.at);
-  };
-  hot?.snapshot?.(() => ({ picks: [...picks], moment: pick.value, at: play.live ? null : time() }));
-  tell(time()); fit(); requestAnimationFrame(frame); document.fonts?.ready.then(fit); hot?.ready ? hot.ready(start) : start(hot?.data ?? {}); fromLink();
-  window.LongPeal = { visit, goLive, time, Extent: E };                                   // for the curious
+  showPicks(); tell(elapsed()); fit(); requestAnimationFrame(frame); document.fonts?.ready.then(fit);
+  window.LongPeal = { visit, goRow, choose, alter, pick, elapsed, Library, Find, Peal, Band, get peal() { return peal; }, get band() { return band; } };     // for the curious
+  });
 }
