@@ -55,6 +55,41 @@ const Find = (() => {
     }
     return best && best.length >= Math.min(least, 60) ? best : null;
   };
-  return { search };
+
+  /* On six bells or fewer there aren't 5,000 different rows, so a peal is a number of extents, each with every row once, and every
+     row comes equally often. Ringers like a calling that repeats itself and has bobs only, so those are looked for first. */
+  const factorial = n => { let f = 1; for (let k = 2; k <= n; k++) f *= k; return f; }, one = new Map();
+  const extent = m => {
+    if (one.has(m)) return one.get(m);
+    const S = m.stage, all = factorial(S), size = m.lead.length, L = all / size, kinds = Object.keys(m.calls); let found = null;
+    const rings = (calls, most) => { let r = Peal.rounds(S), n = 0; const seen = new Set(); for (const c of calls) { const q = c === 'p' ? [] : m.calls[c]; for (const pn of [...m.lead.slice(0, size - q.length), ...q]) { r = Peal.move(r, pn, S); const k = key(r); if (seen.has(k)) return 0; seen.add(k); n++; } } return n === most ? r : 0; };
+    if (!m.six && S > 2 && L % 1 === 0) {
+      const home = key(Peal.rounds(S)); if (m.leads === L && rings('p'.repeat(L), all)) found = 'p'.repeat(L);
+      for (const use of [['b'], ['b', 's']]) if (!found && use.every(c => kinds.includes(c))) for (const parts of [6, 5, 4, 3, 2]) {
+        const k = L / parts, base = use.length + 1; if (found || k % 1 || k > (base === 2 ? 11 : 10)) continue;
+        for (let x = 1; x < base ** k && !found; x++) { let c = ''; for (let v = x, i = 0; i < k; i++, v = Math.floor(v / base)) c += ['p', ...use][v % base]; if (!rings(c, k * size)) continue; const r = rings(c.repeat(parts), all); if (r && key(r) === home) found = c.repeat(parts); }
+      }
+    }
+    if (!found && S > 2) { const r = search(m, all, all); if (r?.length === all) found = r.calls; } one.set(m, found); return found;
+  };
+  // so many extents, one after another. Starting the same calling a lead later calls it from another bell, so they take turns
+  const extents = (m, times) => {
+    const all = factorial(m.stage);
+    if (m.stage === 2) {                                   // two bells: ring plain leads, as long as both rows come equally often
+      const plain = m.lead.length * m.leads, length = all * times, p = Peal.build({ method: m, calls: 'p'.repeat(m.leads), length: plain }); let back = 0; for (let i = 1; i <= plain; i++) back += p.rowAt(i)[0] === 1;
+      return back * 2 === plain && length % plain === 0 ? { calls: 'p'.repeat(length / m.lead.length), length, extents: times, each: [] } : null;
+    }
+    const calls = extent(m); if (!calls) return null;
+    const turns = m.six ? [calls] : [...new Set(Array.from(calls, (_, k) => calls.slice(k) + calls.slice(0, k)))];
+    return { calls: Array.from({ length: times }, (_, k) => turns[k % turns.length]).join(''), length: all * times, extents: times, each: turns.slice(0, times) };
+  };
+  // the bell to call one calling from, and where it is at each call: a bell that's always in the same place is best, and then one at the back
+  const callFrom = (m, calls) => {
+    if (!Peal.positioned(m) || !/[bs]/.test(calls)) return null; let best = null;
+    const p = Peal.build({ method: m, calls, length: calls.length * m.lead.length });
+    for (let b = m.stage; b > 1; b--) { const at = p.marks.map(q => { const [k, long] = Peal.positionOf(m.stage, p.rowAt(q.row).indexOf(b) + 1, q.call); return { short: (q.call === 's' ? 's' : '') + k, long }; }), n = new Set(at.map(q => q.short)).size - .01 * at.filter(q => q.long === 'Home').length; if (!best || n < best.n - 1e-9) best = { n, bell: b, at }; }
+    return best;
+  };
+  return { search, extents, callFrom };
 })();
 if (typeof module !== 'undefined') module.exports = Find;

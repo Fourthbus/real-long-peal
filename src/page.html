@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <title>The Real Long Peal</title>
-<meta name="description" content="The tower of Great St Mary’s, Cambridge, painted in the style of its own 1788 peal board, with bells that really ring. Choose the bells and any of 23,655 methods, and hear them rung.">
+<meta name="description" content="The tower of Great St Mary’s, Cambridge, painted in the style of its own 1788 peal board, with bells that really ring. Choose the bells and any of 23,665 methods, and hear them rung.">
 <link rel="canonical" href="https://fourthbus.github.io/real-long-peal/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23bd2838'/%3E%3Ccircle cx='32' cy='51' r='5' fill='%23fbe8c3'/%3E%3Cpath d='M28 9h8v4c7 1 10 6 10 14 1 10 3 14 9 19v4H9v-4c6-5 8-9 9-19 0-8 3-13 10-14z' fill='%23f5c04a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='4' fill='%23e2a63a'/%3E%3Crect x='8' y='8' width='48' height='48' fill='%2312191a'/%3E%3Cpath d='M28 13h8v3c6 1 8 5 8 12 0 6 2 9 6 12v4H14v-4c4-3 6-6 6-12 0-7 2-11 8-12z' fill='%23f7d98c'/%3E%3Ccircle cx='32' cy='48' r='4' fill='%23f7d98c'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="touch.png">
 <meta name="theme-color" content="#1d3b45">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Real Long Peal">
-<meta property="og:description" content="The tower of Great St Mary’s, Cambridge, painted in the style of its own 1788 peal board, with bells that really ring. Choose the bells and any of 23,655 methods, and hear them rung.">
+<meta property="og:description" content="The tower of Great St Mary’s, Cambridge, painted in the style of its own 1788 peal board, with bells that really ring. Choose the bells and any of 23,665 methods, and hear them rung.">
 <meta property="og:url" content="https://fourthbus.github.io/real-long-peal/">
 <meta property="og:image" content="https://fourthbus.github.io/real-long-peal/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A gilt-framed view of Great St Mary’s, Cambridge, its tower cut open to show black and gold bells, with King’s College Chapel and the Senate House beside it.">
+<meta property="og:image:alt" content="Cambridge Surprise Maximus at Great St Mary’s: a gilt-framed view of the church, its tower cut open to show black and gold bells, with King’s College Chapel and the Senate House beside it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -78,9 +78,11 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 #row{font-weight:500;font-variant-numeric:tabular-nums;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(12,1fr);font-size:clamp(30px,3.6vw,52px);line-height:1.1;text-align:center}
 #row li{width:1.02em;opacity:.2}#row .treble{color:var(--red)}#row .mine{color:var(--line)}
 #change.call{color:var(--red);font-size:30px;line-height:1}#row .rung{opacity:1;animation:struck .55s}@keyframes struck{0%{color:#fff;transform:translateY(-3px)}}
-#meter{grid-column:1/-1;margin-top:2px;padding-top:10px;border-top:1px solid #c8903880;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 28px;align-items:center}#strip #meter p{text-align:left;font-size:var(--note);line-height:1.3}#strip #meter span{color:#cfae68}
+#meter{grid-column:1/-1;margin-top:2px;padding-top:10px;border-top:1px solid #c8903880;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 28px;align-items:center}#strip #meter p{text-align:left;font-size:var(--note);line-height:1.3}#strip #meter span{color:#cfae68}#meter b span{font-weight:400;font-size:var(--note)}
 #roll{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,12),1fr);gap:4px 6px;font-size:var(--note);line-height:1.3;text-align:center;font-variant-numeric:tabular-nums}
-#roll li{display:grid}#roll b{font-weight:400}#roll i{font-style:normal;color:#cfae68}#roll .treble b{color:var(--red)}#roll .mine b{color:var(--line)}#roll .rung i{color:#fff3cf}
+#roll li{display:grid}#roll b{font-weight:400}#roll i{font-style:normal;color:#cfae68}#roll .treble b{color:var(--red)}#roll .mine b{color:var(--line)}#roll i.rung{color:#fff3cf}
+#own{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 24px;align-items:center;padding-top:10px;border-top:1px solid #c8903880}#pull{min-width:120px;min-height:56px;font-size:var(--lead);touch-action:manipulation;user-select:none}#strip #own p{text-align:left;font-size:var(--note)}#strip #own #last{text-align:right;min-width:7.5em}
+@media(max-width:760px){#own{grid-template-columns:minmax(0,1fr) auto}#own>p:not(#last){grid-column:1/-1;grid-row:1}#own #pull{grid-row:2;min-height:72px}#own #last{grid-row:2}#own #giveback{grid-column:1/-1;justify-self:start}}
 @media(max-width:900px){#meter{grid-template-columns:minmax(0,1fr)}#strip #meter p{display:flex;gap:12px;align-items:baseline}#roll{grid-template-columns:repeat(var(--half,6),1fr)}}
 #rows .in{display:grid;gap:22px}.head{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:end;justify-content:space-between}.head div:first-child{display:grid;gap:10px;flex:1 1 440px}
 .turn{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.turn p{font-variant-numeric:tabular-nums;margin-right:8px}
@@ -90,7 +92,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 #bells{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}#bells legend{float:left;margin-right:10px;padding:0;line-height:40px}
 #bells label{position:relative}#bells input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}#bells span{display:grid;place-items:center;width:36px;height:40px;font-size:var(--lead);border-radius:6px}
 #bells input:checked+span{background:var(--line);color:var(--paper)}#bells input:focus-visible+span{outline:3px solid var(--gold)}#bells label:hover span{box-shadow:inset 0 -3px var(--line)}
-#jumps{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}.link{border:0;background:none;padding:8px 0;min-height:40px;text-decoration:underline;text-decoration-color:var(--leaf);text-decoration-thickness:1.5px;text-underline-offset:.2em}.link:hover{text-decoration-color:currentColor}
+#lines{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}#jumps{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}.link{border:0;background:none;padding:8px 0;min-height:40px;text-decoration:underline;text-decoration-color:var(--leaf);text-decoration-thickness:1.5px;text-underline-offset:.2em}.link:hover{text-decoration-color:currentColor}
 @media(max-width:760px){#strip{grid-template-columns:1fr 1fr;padding-top:12px}#row{grid-column:1/-1;grid-row:1;font-size:min(8vw,46px)}#strip p{font-size:var(--note)}#row li{width:auto}#bells legend{width:100%;line-height:1.4}#bells span{width:32px}}
 </style>
 <section id="rows">
@@ -98,7 +100,8 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
     <p><b id="when"></b><span id="hms"></span></p>
     <ol id="row" aria-label="The row being rung now"></ol>
     <p><b id="change"></b><span id="of"></span></p>
-    <div id="meter"><p><b>Strikeometer</b><span>+ late, − early</span></p><ol id="roll" aria-label="How each bell struck last, in milliseconds: plus is late, minus is early, 0 is exactly right"></ol></div>
+    <div id="meter"><p><b>Strikeometer <span>+ late, − early</span></b><span>Handstroke</span><span>Backstroke</span></p><ol id="roll" aria-label="How each bell struck last at handstroke and at backstroke, in milliseconds: plus is late, minus is early"></ol></div>
+    <div id="own" hidden><button class="btn main" id="pull" type="button">Pull</button><p><b id="nextblow"></b><span id="mysay"></span></p><p id="last"><b id="lastblow"></b><span>your last blow</span></p><button class="link" id="giveback" type="button">Hand it back</button></div>
   </div>
   <div class="band"><div class="in">
     <div class="head">
@@ -106,10 +109,10 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
       <p id="pagesay"></p></div>
       <div class="turn"><p>Page <span id="pageno">1</span> of <span id="pages"></span></p><button class="btn" id="prev" aria-label="Previous page" type="button">Previous</button><button class="btn" id="next" aria-label="Next page" type="button">Next</button></div>
     </div>
-    <div id="scroller" tabindex="0" role="region" aria-label="This page of rows"><div><canvas id="sheet" role="img" aria-label="A page of rows in columns, with one bell’s path traced in blue and the lightest bell’s in red. Bobs and singles are marked where they are called."></canvas><i id="cursor"></i></div></div>
+    <div id="scroller" tabindex="0" role="region" aria-label="This page of rows"><div><canvas id="sheet" role="img" aria-label="A page of rows in columns, with a blue line for one bell and a red line for the treble. Bobs and singles are marked where they are called."></canvas><i id="cursor"></i></div></div>
     <div class="tools">
-      <fieldset id="bells"><legend>Red traces the lightest bell. Blue traces</legend></fieldset>
-      <div id="jumps"><span>Go to</span><button class="link" type="button" data-jump="start">the start</button><button class="link" type="button" data-jump="call">the next call</button><button class="link" type="button" data-jump="half">halfway</button><button class="link" type="button" data-jump="end">the last minute</button></div>
+      <div id="lines"><fieldset id="bells"><legend>Blue line</legend></fieldset><button class="btn" id="take" type="button"></button></div>
+      <div id="jumps"><span>Go to</span><button class="link" type="button" data-jump="start">rounds</button><button class="link" type="button" data-jump="call">the next call</button><button class="link" type="button" data-jump="half">halfway</button><button class="link" type="button" data-jump="end">the last lead</button></div>
     </div>
   </div></div>
 </section>
@@ -128,12 +131,12 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 @media(max-width:1000px){#score{grid-template-columns:minmax(0,1fr)}#courses{max-height:380px}}@media(max-width:620px){#choice label span{padding:9px 12px}#sets label{flex:1 1 100%}}
 </style>
 <section id="peals" class="band"><div class="in">
-  <div class="head"><div><h2>Choose what to ring</h2><p>Pick how many bells, which of them, and any of the <span id="count">23,655</span> methods in the Central Council of Church Bell Ringers’ library. For some there’s a peal by a known composer. For most of the others the page works out a peal, a quarter peal or a shorter touch while you wait, with no row rung twice.</p></div></div>
+  <div class="head"><div><h2>Choose what to ring</h2><p>Pick a stage, the bells, and any of the <span id="count">23,665</span> methods in the Central Council of Church Bell Ringers’ library. For some there’s a peal by a known composer. For most of the others the page works out a peal, a quarter peal or a shorter touch while you wait. They’re all true. On six bells or fewer a peal is made of whole extents.</p></div></div>
   <div id="choice">
     <fieldset id="stages"></fieldset>
     <fieldset id="covers"></fieldset>
     <fieldset id="sets"></fieldset>
-    <div id="finder"><h3 id="methodtitle">Which method</h3><input type="search" id="find" placeholder="Search by name, such as bristol" aria-label="Search the methods by name" autocomplete="off" spellcheck="false"><p id="found" aria-live="polite"></p><div id="methods-list" role="radiogroup" aria-labelledby="methodtitle"></div><div><button class="btn" id="more" type="button">Show more</button></div></div>
+    <div id="finder"><h3 id="methodtitle">Method</h3><input type="search" id="find" placeholder="Search by name, such as bristol" aria-label="Search the methods by name" autocomplete="off" spellcheck="false"><p id="found" aria-live="polite"></p><div id="methods-list" role="radiogroup" aria-labelledby="methodtitle"></div><div><button class="btn" id="more" type="button">Show more</button></div></div>
     <fieldset id="what"></fieldset>
     <div><button class="btn main" id="ringit" type="button">Ring it</button></div>
   </div>
@@ -148,22 +151,25 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 <style>
 #people .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:34px clamp(32px,6vw,96px);align-items:first baseline}#people .in>div{display:grid;gap:18px}:is(#people,#yours) h3+p{margin-top:-6px}
 .dial{display:grid;grid-template-columns:1fr auto;gap:0 16px;align-items:baseline}.dial output{font-variant-numeric:tabular-nums;font-size:var(--text);font-weight:600;color:var(--gold)}.dial input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--gold);cursor:pointer}.dial small{grid-column:1/-1;font-size:var(--note);color:var(--dim);line-height:1.35}
-#striking{width:100%;height:360px;display:block}#marks{font-size:var(--lead);line-height:1.4;color:#fbe9bd;font-variant-numeric:tabular-nums}.note{font-size:var(--note);line-height:1.45;color:var(--dim)}#stand{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}#stand legend{padding:0}#stand label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}#stand input{accent-color:var(--gold);width:18px;height:18px;margin:0}
+#striking{width:100%;height:600px;display:block}#marks span{display:block}#marks .note{margin-top:4px}#marks{font-size:var(--lead);line-height:1.4;color:#fbe9bd;font-variant-numeric:tabular-nums}.note{font-size:var(--note);line-height:1.45;color:var(--dim)}#stand,#muffles{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}:is(#stand,#muffles) legend{padding:0}:is(#stand,#muffles) label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}:is(#stand,#muffles) input{accent-color:var(--gold);width:18px;height:18px;margin:0}
 @media(max-width:900px){#people .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:620px){.dial{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="people" class="band"><div class="in">
   <div>
     <h2>Rung by people, more or less</h2>
-    <p>No band rings like a machine. I measured the ringers in a recording at Great St Mary’s: their blows landed about 33 thousandths of a second either side of the right place, but they were listening: hardly a gap in a hundred was under two thirds of what it should be. This band listens in the same way. It starts out rather better than that, and you can make it better still or worse.</p>
-    <div class="dial"><label for="spread">How far blows stray</label><output id="spreadsay" for="spread"></output><input type="range" id="spread" min="0" max="60" step="1"><small>The usual distance from the right place. Two blows in three land closer than this.</small></div>
-    <div class="dial"><label for="habit">How early or late each ringer tends to be</label><output id="habitsay" for="habit"></output><input type="range" id="habit" min="0" max="10" step="1"><small>The most that any one bell is out on average, over the whole ringing.</small></div>
-    <div class="dial"><label for="sway">How much the pace may change</label><output id="swaysay" for="sway"></output><input type="range" id="sway" min="0" max="10" step="1"><small>It only ever changes gradually, and no row is faster or slower than the average by more than this.</small></div>
-    <div class="dial"><label for="pace">Average pace</label><output id="pacesay" for="pace"></output><input type="range" id="pace" min="1.9" max="2.9" step="0.01"><small id="pacenote"></small></div>
-    <div class="dial"><label for="weight">Weight of the bells</label><output id="weightsay" for="weight"></output><input type="range" id="weight" min="-3" max="12" step="1"><small>Lifts the deep hum under every note and softens the top.</small></div>
-    <fieldset id="stand"><legend>Hear them</legend><label><input type="radio" name="stand" value="belfry" checked>belfry</label><label><input type="radio" name="stand" value="stairs">staircase</label><label><input type="radio" name="stand" value="outside">outside</label><label><input type="radio" name="stand" value="valley">across the fields</label></fieldset>
-    <div class="small"><button class="btn" id="newband" type="button">Get another band</button><button class="btn" id="usual" type="button">Back to the usual</button></div>
+    <p>No band rings like a machine. I measured the striking in a recording at Great St Mary’s: blows were about 33 ms out, but the ringers were listening, and hardly a gap in a hundred was under two thirds of what it should be. This band listens in the same way. It strikes rather better than that to start with, and you can make it better still or worse. It rings with open handstroke leads.</p>
+    <div class="dial"><label for="spread">Striking error</label><output id="spreadsay" for="spread"></output><input type="range" id="spread" min="0" max="60" step="1"><small id="spreadnote"></small></div>
+    <div class="dial"><label for="habit">Quick or slow at each stroke</label><output id="habitsay" for="habit"></output><input type="range" id="habit" min="0" max="40" step="1"><small>Each ringer has one average error at handstroke and another at backstroke. This is the most that any of them is out.</small></div>
+    <div class="dial"><label for="lift">Handstroke leads</label><output id="liftsay" for="lift"></output><input type="range" id="lift" min="0" max="80" step="5"><small>How much the open handstroke lead varies. The rest of the row follows a wide or a tight one.</small></div>
+    <div class="dial"><label for="clash">Clashes</label><output id="clashsay" for="clash"></output><input type="range" id="clash" min="0" max="60" step="2"><small>A bell is a whole blow out, and two or three strike together.</small></div>
+    <div class="dial"><label for="sway">Peal speed variation</label><output id="swaysay" for="sway"></output><input type="range" id="sway" min="0" max="10" step="1"><small>The band speeds up and slows down gradually, by no more than this.</small></div>
+    <div class="dial"><label for="pace">Peal speed</label><output id="pacesay" for="pace"></output><input type="range" id="pace" min="160" max="244" step="1"><small id="pacenote"></small></div>
+    <fieldset id="stand"><legend>Listen from</legend><label><input type="radio" name="stand" value="belfry" checked>the belfry</label><label><input type="radio" name="stand" value="stairs">the staircase</label><label><input type="radio" name="stand" value="outside">outside</label><label><input type="radio" name="stand" value="valley">across the fields</label></fieldset>
+    <fieldset id="muffles"><legend>Muffles</legend><label><input type="radio" name="muffles" value="open" checked>open</label><label><input type="radio" name="muffles" value="half">half-muffled</label></fieldset>
+    <p class="note" id="mufflenote">Half-muffled, each backstroke is a dull echo of the handstroke. It’s for funerals, Remembrance Sunday and the last of the old year, so on New Year’s Eve the muffles go on by themselves and come off at midnight.</p>
+    <div class="small"><button class="btn" id="newband" type="button">Try another band</button><button class="btn" id="usual" type="button">Back to the usual</button></div>
   </div>
-  <div><h3>How they’re striking</h3><p id="marks"></p><p>Each dot is a blow from the last forty rows. Above the line is early, below is late, and the bar is where that ringer averages over the whole peal.</p><canvas id="striking" role="img" aria-label="A chart of how early or late each bell has struck lately"></canvas><p class="note">The mark is mine, worked out as one twelve-bell judge says he does it: up to two faults a row, taken off a hundred. I count a fault when a gap is a quarter of a beat out, and two when it’s nearly half. Hawkear’s own sums aren’t published where I could find them.</p></div>
+  <div><h3>How they’re striking</h3><p id="marks"></p><p>The dots are the last twenty whole pulls, + late and − early. An arrow is off the scale, which usually means a clash. The averages and standard deviations are for the whole touch, clashes and all.</p><canvas id="striking" role="img" aria-label="How early or late each bell has struck lately, in milliseconds, with handstrokes above and backstrokes below"></canvas><p class="note">The percentage is marked as one twelve-bell judge says he does it: up to two faults a row, taken off a hundred. I count a fault when a gap is a quarter of a blow out, and two when it’s nearly half.</p></div>
 </div></section>
 
 <style>
@@ -177,7 +183,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 </style>
 <section id="yours" class="band"><div class="in">
   <div>
-    <h2>Does your favourite row come up?</h2>
+    <h2>Is your favourite row in it?</h2>
     <p id="tapsay"></p>
     <div id="taps"></div>
     <ol id="slots" aria-label="Your order so far"></ol>
@@ -202,25 +208,26 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 <section id="how" class="band"><div class="in">
   <div class="two">
     <h2 id="methodhead"></h2>
-    <p>A church bell swings in a full circle, and all its ringer can do is hurry it or hold it back a little. So from one row to the next each bell either stays put or swaps with its neighbour. A method is a pattern of those swaps that everyone knows by heart.</p>
+    <p>A bell rung full circle turns from mouth up to mouth up, first at handstroke and then at backstroke. Its ringer can hold up or cut in only a little, so at each change a bell either makes a place or crosses with the one next to it. A method is a pattern of changes that ringers learn by heart, usually as a blue line.</p>
     <p id="methodsay"></p>
   </div>
   <div id="weaves">
     <div><p><b id="leadname">One lead</b><span id="leadsize"></span></p><canvas data-weave="lead" style="height:190px" role="img" aria-label="Every bell’s line weaving through one lead of the method"></canvas></div>
     <div><p><b>A plain course</b><span id="coursesize"></span></p><canvas data-weave="course" style="height:150px" role="img" aria-label="Two bells’ paths through a plain course of the method"></canvas></div>
-    <p>Red is the lightest bell and blue is the one traced in blue above. Left alone, a method comes home after a plain course. To get any further the conductor calls bobs and singles: at a call the bells make different places, which sends some of them onto each other’s paths.</p>
+    <p>The treble is in red, and the blue line is for the bell you chose above. Without calls a method comes round at the end of the plain course. To go further the conductor calls bobs and singles, which change the places made at the lead end and so the coursing order.</p>
   </div>
   <div class="two">
-    <div><h3>I checked</h3><p>A peal has to be true, which means that no row is ever repeated. Every published one here was rung through by the program at the foot of this page. It also checks the course ends and the counts of musical rows against what the composer published. The ones the page works out for itself are built so that they can’t repeat a row. A few plain courses on very few bells can’t avoid it, and they say so.</p></div>
-    <div><h3>The bells</h3><p>Great St Mary’s has twelve bells for ringing, and a thirteenth, the 6 flat. Swap that in for the 6 and the middle bells make a scale too, so you’ll see it in some of the sets you can choose. Its sally is striped maroon and black. This ring was cast in 2009. What you hear is rebuilt from recordings made in and around the tower, note by note. No recording has the 1, so for now that one is worked out from the bells beside it.</p></div>
+    <div><h3>Truth</h3><p>A peal has to be true. Up to the extent no row may be repeated, and in anything longer every row must come equally often, give or take one. Every published composition here was proved by the program at the foot of this page, which also checks the course ends and the runs, 56s and 65s against what was published. The ones the page composes for itself are proved as they’re made. A few plain courses on very few bells are false, and they say so.</p></div>
+    <div><h3>The bells</h3><p>Great St Mary’s has a ring of twelve and an extra semitone, the 6 flat. With that in place of the 6 there’s a lighter eight in the middle, so you’ll see it in some of the sets you can choose. Its sally is striped maroon and black. This ring was cast in 2009. What you hear is rebuilt from recordings made in and around the tower, note by note. No recording has the 1, so for now that one is worked out from the bells beside it.</p></div>
   </div>
   <dl id="years">
-    <dt>1677</dt><dd>Fabian Stedman sets out the rules of the art in <a href="https://www.gutenberg.org/ebooks/73423" target="_blank" rel="noopener"><i>Campanalogia</i></a>. He works out that ringing all 479,001,600 rows on twelve bells would take more than seventy-five years, so a peal has to be a choice from them.</dd>
+    <dt>1677</dt><dd>Fabian Stedman sets out the rules of the art in <a href="https://www.gutenberg.org/ebooks/73423" target="_blank" rel="noopener"><i>Campanalogia</i></a>. He works out that the extent on twelve bells, 479,001,600 changes, would take more than seventy-five years to ring.</dd>
     <dt>1788</dt><dd>The Cambridge Youths ring <a href="https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf" target="_blank" rel="noopener">6,600 changes of Bob Maximus</a> at Great St Mary’s in 5 hours and 5 minutes. The board that records it, very likely painted by Chas Freeman, inspired the look of this page.</dd>
     <dt>1908</dt><dd>The <a href="https://complib.org/method/22683" target="_blank" rel="noopener">first peal of Cambridge Surprise Maximus</a> is rung at St Mary-le-Tower, Ipswich.</dd>
-    <dt>1963</dt><dd><a href="https://cccbr.org.uk/peal-performance/?id=14" target="_blank" rel="noopener">Eight ringers at the Loughborough bell foundry</a> ring all 40,320 orders of eight bells without a break, in 17 hours and 58 minutes.</dd>
-    <dt>2009</dt><dd><a href="https://dove.cccbr.org.uk/detail.php?tbid=922" target="_blank" rel="noopener">Great St Mary’s, Cambridge</a> gets a new ring of twelve for the University’s 800th birthday. The heaviest weighs 1,232 kilograms and sounds a D.</dd>
-    <dt>2017</dt><dd><a href="https://cccbr.org.uk/peal-performance/?id=517" target="_blank" rel="noopener">Twelve ringers on Alderney</a>, in the Channel Islands, ring 25,056 changes of Bristol Surprise Maximus in 16 hours and 7 minutes, the longest peal yet on twelve bells. You can choose it above.</dd>
+    <dt>1963</dt><dd><a href="https://cccbr.org.uk/peal-performance/?id=14" target="_blank" rel="noopener">Eight ringers at the Loughborough bell foundry</a> ring the extent of Major, 40,320 changes of Plain Bob, in 17 hours and 58 minutes without a break.</dd>
+    <dt>2009</dt><dd><a href="https://dove.cccbr.org.uk/detail.php?tbid=922" target="_blank" rel="noopener">Great St Mary’s, Cambridge</a> gets a new ring of twelve for the University’s 800th birthday. The tenor is 1,232 kg, or 24–1–0, in D.</dd>
+    <dt>2017</dt><dd><a href="https://cccbr.org.uk/peal-performance/?id=517" target="_blank" rel="noopener">Twelve ringers on Alderney</a>, in the Channel Islands, ring 25,056 changes of Bristol Surprise Maximus in 16 hours and 7 minutes, the longest peal yet on twelve. You can choose it above.</dd>
+    <dt>2025</dt><dd>Six of the Cambridge University Guild ring <a href="https://bb.ringingworld.co.uk/view.php?id=1920774" target="_blank" rel="noopener">1,260 changes of Cross Two</a> on handbells at Saffron Walden. Two bells cross at every change while ten cover, which they think may be the record for most covers to a quarter peal. You can choose that too.</dd>
   </dl>
 </div></section>
 
@@ -230,7 +237,7 @@ details{grid-column:1/-1}summary{cursor:pointer;min-height:44px;display:flex;ali
 @media(max-width:760px){#dado .in{grid-template-columns:minmax(0,1fr)}}
 </style>
 <footer id="dado" class="band"><div class="in">
-    <p>This grew out of <a href="https://github.com/willh258-stack/the-long-peal">The Long Peal</a>, which Claude, Anthropic’s AI, made over Christmas 2026. That one rings every order there is and takes thirty-eight years. This one rings what ringers ring. <a href="https://github.com/Fourthbus/real-long-peal">The code is on GitHub.</a></p>
+    <p>This grew out of <a href="https://github.com/willh258-stack/the-long-peal">The Long Peal</a>, which Claude, Anthropic’s AI, made over Christmas 2026. That one rings the extent of Maximus and takes thirty-eight years. This one rings what ringers ring. <a href="https://github.com/Fourthbus/real-long-peal">The code is on GitHub.</a></p>
     <p>The colours, the gilt frame and the bells are drawn after the peal board in the ringing room at Great St Mary’s, as shown in <a href="https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf" target="_blank" rel="noopener">Frank King’s notes on its construction and conservation</a> (2011). The tower and the buildings round it are much simplified. The methods are the Central Council’s own list. The sources are listed with the code. The sun, moon and brighter stars are where they are over Cambridge now. Nothing is running anywhere else: it all happens in your browser.</p>
     <details><summary>The program that checked every peal</summary><button class="btn" id="copy" type="button">Copy the program</button><pre id="code"><!--CODE--></pre></details>
 </div></footer>

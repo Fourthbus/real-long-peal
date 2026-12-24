@@ -213,13 +213,22 @@ const Scene = (() => {
   let signs = []; const label = names => { signs = names; };          // what each rope is called; empty for a bell that isn't being rung
   const tower = (g, t) => {
     const stone = L.tint('#dccda6'), dim = L.tint('#94845f'), top = -(ROOM + FLOOR + LOFT);
-    // Great St Mary's has an eight-sided turret at each corner, all the way up
-    const pale = L.tint('#f1e6c4'), T = OUT + 25, TW = 54;
+    // Great St Mary's steps in at each string course on its way up, and ends in an eight-sided turret at each corner
+    const pale = L.tint('#f1e6c4'), T = OUT + 21, TW = 46, IN2 = T - TW / 2, slit = css(mix(dim, L.tint('#2a2a24'), .45)), STEP = 10;
+    const levels = [13, -14, -ROOM + 4, -(ROOM + FLOOR) - 6, top + LOFT * .36], cap = top - 74;       // the ground, the plinth, the chamber ceiling, the bell-chamber floor, and halfway up the bells
     for (const d of [-1, 1]) {
-      const x = d * T; turret(g, x, TW, top - 104, 4, css(d < 0 ? pale : stone), css(d < 0 ? stone : mix(stone, dim, .35)), css(dim));
-      for (const y of [-8, -ROOM + 4, top + LOFT * .46, top - 26]) { box(g, x - TW / 2 - 4, y, TW + 8, 7, css(d < 0 ? pale : stone)); box(g, x - TW / 2 - 4, y + 7, TW + 8, 2.5, css(dim)); }
-      for (const y of [-150, -ROOM - 110, top + 60]) { g.fillStyle = css(mix(dim, L.tint('#2a2a24'), .45)); g.beginPath(); g.roundRect(x - 3, y, 6, 30, [3, 3, 0, 0]); g.fill(); }        // slits that light the stair
-      box(g, x - TW / 2 - 5, top - 108, TW + 10, 7, css(pale)); battlement(g, x - TW / 2 - 4, x + TW / 2 + 4, top - 107, 12, 15, css(d < 0 ? stone : mix(stone, dim, .2)));
+      const light = css(d < 0 ? pale : stone), mid = css(d < 0 ? stone : mix(stone, dim, .35)), dark = css(d < 0 ? mix(stone, dim, .55) : dim), ledge = css(d < 0 ? pale : mix(pale, stone, .5)), far = n => TW / 2 + STEP * n;
+      for (let n = 0; n < levels.length; n++) {
+        const more = levels.length - 1 - n, y = levels[n], up = n + 1 < levels.length ? levels[n + 1] : cap, w = TW + STEP * more, x = d * (IN2 + w / 2); turret(g, x, w, up, y, light, mid, dark);
+        if (!more) continue;
+        const a = d * T + d * far(more), z = d * T + d * far(more - 1), i = d * IN2;                   // a sloping ledge throws the rain off, over a moulding
+        poly(g, [[i, up], [a, up], [z, up - 13], [i, up - 5]], ledge); box(g, Math.min(i, a + d * 3), up, w + 3, 5, ledge); box(g, Math.min(i, a), up + 5, w, 3, css(dim));
+      }
+      for (const y of [-140, -ROOM - 86, top + 158, top + 42]) { g.fillStyle = slit; g.beginPath(); g.roundRect(d * T - 3, y, 6, 28, [3, 3, 0, 0]); g.fill(); }        // slits that light the stair
+      // the turret's head stands out a little, with a panel in each side
+      const W2 = TW + 10, x = d * T; poly(g, [[x - TW / 2, cap + 8], [x + TW / 2, cap + 8], [x + W2 / 2, cap], [x - W2 / 2, cap]], css(dim)); turret(g, x, W2, top - 108, cap, light, mid, dark); box(g, x - W2 / 2 - 1, cap - 4, W2 + 2, 4, ledge);
+      g.fillStyle = slit; for (const [q, w] of [[-W2 * .355, 6], [0, 11], [W2 * .355, 6]]) { g.beginPath(); g.roundRect(x + q - w / 2, top - 101, w, 20, [w / 2, w / 2, 0, 0]); g.fill(); }
+      box(g, x - W2 / 2 - 1, top - 110, W2 + 2, 4, ledge); battlement(g, x - W2 / 2, x + W2 / 2, top - 109, 11, 14, mid);
     }
     // inside
     const loft = mix(hex('#8ca487'), L.tint('#8ca487'), .3), deep = mix(loft, hex('#33493a'), .38), wall = mix(hex('#f3e6c2'), L.tint('#f3e2b4'), .2);
@@ -339,7 +348,7 @@ const Scene = (() => {
     const body = new Path2D('M-21 -1.200C-13 -7 -4 -14.500 8 -15C16 -15.300 20.500 -12 20.500 -7C20.500 -2 17 0 11 0L-17 0Q-20.500 0 -21 -1.200Z');
     g.fillStyle = skin; g.fill(body); g.save(); g.clip(body); g.fillStyle = shade; g.fill(new Path2D('M-22 0Q0 -6 13 -3.500Q18 -3 21 -7L21 2L-22 2Z')); g.fillRect(-9, -9.500, 1.1, 4.500); g.fillRect(-3.500, -13, 1.1, 4.500); g.restore();
     g.strokeStyle = shade; g.lineWidth = 2.4; g.stroke(new Path2D('M5 -4.500Q3.500 -.5 4 4.800M5 -13.200Q2.500 -11.500 -.5 -11'));               // the arms, just below the smile: one hangs over the edge
-    g.strokeStyle = ink; g.lineWidth = .95; g.stroke(new Path2D('M14.200 -12.300Q12.700 -10.900 14.200 -9.500M14.200 -6.900Q12.700 -5.500 14.200 -4.100M10.300 -11Q8 -8.200 10.300 -5.400'));       // fast asleep, and smiling
+    g.strokeStyle = ink; g.lineWidth = .95; g.stroke(new Path2D('M10.300 -11Q8 -8.200 10.300 -5.400')); g.fillStyle = ink; for (const y of [-10.9, -5.5]) { g.beginPath(); g.arc(13.6, y, 1.15, 0, TAU); g.fill(); }       // two dots for eyes, and a smile
     g.restore();
   };
   const furniture = g => {

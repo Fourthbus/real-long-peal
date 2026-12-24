@@ -1,5 +1,6 @@
 /* prove.js - rings every composition through and checks it.   node check/prove.js
-   For each: the length is as published, no row comes twice, no bell moves more than one place,
+   For each: the length is as published, no row comes twice (or, in a set of
+   extents, every row comes equally often), no bell moves more than one place,
    it starts and ends in rounds, and the course ends and music match what the composer's page says. */
 const Peal = require('../src/peal.js');
 const text = r => Array.from(r, Peal.name).join('');
@@ -14,12 +15,13 @@ for (const c of Peal.COMPOSITIONS) {
     n.fives += N > 7 && s.endsWith('56' + SIGN.slice(6)); n.sixes += N > 7 && s.endsWith('65' + SIGN.slice(6)); n.front += runs.has(s.slice(0, 4)); n.back += runs.has(s.slice(-4));
   }
   if (p.total !== c.length) wrong.push('length ' + p.total);
-  if (seen.size !== p.total) wrong.push(p.total - seen.size + ' rows repeated');
+  const many = c.extents || 1, times = {}; for (let i = 1; i <= p.total; i++) { const s = text(p.rowAt(i)); times[s] = (times[s] || 0) + 1; }
+  if (Object.values(times).some(t => t !== many)) wrong.push(many > 1 ? 'some rows come more often than others' : p.total - seen.size + ' rows repeated');
   if (text(p.rowAt(p.total)) !== SIGN) wrong.push('does not come round');
-  if ([...Array(p.total - 1).keys()].some(i => text(p.rowAt(i + 1)) === SIGN)) wrong.push('comes round early');
+  if (many < 2 && [...Array(p.total - 1).keys()].some(i => text(p.rowAt(i + 1)) === SIGN)) wrong.push('comes round early');
   for (const k in c.claims) if (n[k] !== c.claims[k]) wrong.push(`${k}: ${n[k]}, published ${c.claims[k]}`);
   // the printed course ends turn up in order
-  let at = 0; if (c.source) for (const line of c.table.split('|')) {
+  let at = 0; if (c.table) for (const line of c.table.split('|')) {
     const head = (p.six ? '' : '1') + line.split(' ')[0].replace(/[()]/g, '');
     let i = at + 1; while (i <= p.total && !text(p.rowAt(i)).startsWith(head)) i++;
     if (i > p.total && !line.startsWith('(')) wrong.push('no course end ' + head); else if (i <= p.total) at = i;

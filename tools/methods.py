@@ -1,13 +1,13 @@
 """Fetches the Central Council's library of methods and packs it for the page:   python3 tools/methods.py
 The copy it reads is kept up to date by Ben White-Horne at github.com/kneasle/cc-method-lib. Every method on
-three to twelve bells is written to src/methods.txt, a heading for each stage and class and then one method a line."""
+two to twelve bells is written to src/methods.txt, a heading for each stage and class and then one method a line."""
 import json, pathlib, urllib.request
 
 FROM = 'https://raw.githubusercontent.com/kneasle/cc-method-lib/master/cccbr-methods.json'
 CLASS = ['', 'Place', 'Bob', 'Treble Bob', 'Delight', 'Surprise', 'Treble Place', 'Alliance', '']   # principles and hybrids go without
 out, n = [], 0
 for g in sorted(json.load(urllib.request.urlopen(FROM))['groups'], key=lambda g: (g['s'], g['c'], bool(g.get('l')), bool(g.get('d')))):
-    if not 3 <= g['s'] <= 12 or g.get('j'): continue
+    if not 2 <= g['s'] <= 12 or g.get('j'): continue
     name = CLASS[g['c']]
     if g.get('l') and name: name = 'Little ' + name
     if g.get('d'): name = ('Differential ' + name).strip()

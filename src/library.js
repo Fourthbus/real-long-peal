@@ -1,9 +1,10 @@
 /* ---------- The library of methods ----------
-   Every method on three to twelve bells in the Central Council's library, packed into the page by
+   Every method on two to twelve bells in the Central Council's library, packed into the page by
    tools/methods.py and build.py. It's unpacked when the page opens. */
 const Library = (() => {
   // the ones ringers learn first or meet most, at the head of each list
   const KNOWN = {
+    2: 'Cross|Original',
     3: 'Original|Oxford Treble Place|Stedman|Erin',
     4: 'Plain Bob|Reverse Canterbury Place|Double Bob|Double Canterbury Place|St Nicholas Bob|Single Court Place|Kent Treble Bob|Original',
     5: "Plain Bob|Grandsire|Stedman|St Simon's Bob|St Martin's Bob|Reverse Canterbury Pleasure Place|All Saints Place|St Nicholas Bob|Winchendon Place|April Day Place",

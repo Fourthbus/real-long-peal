@@ -4,8 +4,7 @@
    blow in the next second or two is booked with the audio clock, so the striking stays exactly as the band rang it
    even if the page is busy. */
 const Sound = (() => {
-  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, asked = 0, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null;
-  let tone = null, weight = 0;                             // weight: how many decibels the deep notes of every bell are lifted
+  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, asked = 0, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null, mine = 0, muffled = () => false;
   const LOUD = 1.25;                                       // the samples are kept near full scale; this is their place in the mix
   const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley'], SET = { stairs: 'stairs' };
   const echoCode = document.getElementById('echo').textContent, setOf = kind => SET[kind] || 'belfry';
@@ -73,28 +72,29 @@ const Sound = (() => {
   };
 
   let rung = 0;                                            // if bells are tapped while they're still loading, only the last one sounds
-  const weigh = w => { weight = w; if (!tone) return; tone[0].gain.value = Math.pow(10, -.2 * w / 20); tone[1].gain.value = w; tone[2].gain.value = -.5 * w; };
 
   const open = () => {
     if (ctx) return;
     if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' });
     out = node('Gain', { gain: .95 }); chain(out, node('DynamicsCompressor', { threshold: -7, knee: 8, ratio: 3, attack: .012, release: .3 }), ctx.destination);
-    bus = node('Gain'); tone = [node('Gain'), node('BiquadFilter', { type: 'lowshelf', frequency: 420 }), node('BiquadFilter', { type: 'highshelf', frequency: 2400 })]; chain(...tone, bus); weigh(weight);
+    bus = node('Gain');
   };
   const fit = () => { if (!halls[where]) stand(where); };
 
   // everything booked since the last jump goes through one gain, so a jump can hush it
   const fresh = () => {
     if (epoch) { const old = epoch; old.g.gain.setTargetAtTime(0, ctx.currentTime, .07); setTimeout(() => { old.src.forEach(s => { try { s.stop(); } catch { /* finished */ } }); old.g.disconnect(); }, 600); }
-    const g = node('Gain'); g.connect(tone[0]); epoch = { g, src: new Set(), pan: Array.from({ length: 14 }, (_, b) => { const p = node('StereoPanner', { pan: b ? (((b === 13 ? 5.5 : b) - 1) / 11 - .5) * 1.1 : 0 }); p.connect(g); return p; }) };
+    const g = node('Gain'); g.connect(bus); epoch = { g, src: new Set(), pan: Array.from({ length: 14 }, (_, b) => { const p = node('StereoPanner', { pan: b ? (((b === 13 ? 5.5 : b) - 1) / 11 - .5) * 1.1 : 0 }); p.connect(g); return p; }) };
     booked = -Infinity;
   };
   const pick = (takes, u) => takes[Math.floor(u * takes.length)];
   const blow = (b, back, at, level = 1, take = 0) => {
     const s = node('BufferSource', { buffer: pick(sets[setOf(where)][b][back], take) }), g = node('Gain', { gain: level * LOUD }), e = epoch;
+    // half-muffled: a leather pad on one side of the clapper, so the backstroke comes as a dull echo of the handstroke
+    let last = g; if (back && muffled()) { last = node('BiquadFilter', { type: 'lowpass', frequency: 620, Q: .4 }); g.connect(last); level *= .5; g.gain.value = level * LOUD; }
     if (where === 'outside') { g.gain.setValueAtTime(level * LOUD, at + .04); g.gain.setTargetAtTime(level * LOUD * .35, at + .04, .7); }   // at a distance the hum is soon lost: set so the blows stand out as they do in the recording from outside
-    chain(s, g, e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); g.disconnect(); };
+    s.connect(g); last.connect(e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); last.disconnect(); };
   };
   // no two blows are quite as hard as each other; these always vary the same way
   const wobble = (i, b, k) => { const s = Math.sin(i * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
@@ -110,7 +110,7 @@ const Sound = (() => {
     const perf = align(), now = getTime(), R = getBand(); if (now === null || !R) return;
     const until = now + (document.hidden ? 4200 : 1400), from = Math.max(booked, now - 20);
     const a = Math.max(R.FIRST, R.at(from).i - 1), z = Math.min(R.LAST, R.at(until).i + 1);           // a row either side, for blows that stray
-    for (let i = a; i <= z; i++) { const row = R.rowAt(i); for (let p = 0; p < row.length; p++) { const at = R.strike(i, p); if (at < from || at >= until) continue; const b = R.ring[row[p] - 1]; blow(b, R.hand(i) ? 0 : 1, Math.max(ctx.currentTime, (perf + at - now - gap) / 1000), .84 + wobble(i, b, 4) * .32, wobble(i, b, 9)); } }
+    for (let i = a; i <= z; i++) { const row = R.rowAt(i); for (let p = 0; p < row.length; p++) { const at = R.strike(i, p); if (row[p] === mine || at < from || at >= until) continue; const b = R.ring[row[p] - 1]; blow(b, R.hand(i) ? 0 : 1, Math.max(ctx.currentTime, (perf + at - now - gap) / 1000), .84 + wobble(i, b, 4) * .32, wobble(i, b, 9)); } }
     booked = until;
   };
 
@@ -121,7 +121,10 @@ const Sound = (() => {
     stop: () => { asked++; on = false; clearInterval(timer); if (epoch) fresh(); },
     jumped: () => { if (on && ctx) { fresh(); book(); } },
     warm: () => { load(setOf(wish)).catch(() => {}); },
+    mine: b => { mine = b; },                               // the bell you're ringing yourself is left out
+    muffles: f => { muffled = f; },
+    pull: (b, back) => { if (on && epoch) blow(b, back, ctx.currentTime, 1, Math.random()); },
     ring: b => { open(); ctx.resume(); const turn = ++rung; whenReady(no => { if (no || turn !== rung) return; fit(); if (!epoch) fresh(); blow(b, 0, ctx.currentTime + .01, 1); }); },
-    stand, weigh, get context() { return ctx; }
+    stand, get context() { return ctx; }
   };
 })();

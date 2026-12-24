@@ -2,13 +2,14 @@
    A method is written as place notation: which places stay put in each change, while every other
    pair of neighbours swaps ("-" means they all swap, T is twelve). A composition is a list of calls,
    one letter for each lead: p for plain, b for a bob, s for a single, x for a big bob. From those
-   two things every row of the peal is worked out here, and nothing else is stored. Up to three covering
-   bells ring last in every row. */
+   two things every row of the peal is worked out here, and nothing else is stored. Covering bells ring
+   last in every row. */
 const Peal = (() => {
   const SIGN = '1234567890ET', name = b => SIGN[b - 1];             // how ringers write ten, eleven and twelve
 
   // written as the Central Council's library writes them: each part before or after the comma is read forwards, then back again
   const METHODS = {
+    crosstwo:     { name: 'Cross Two',                     pn: '-' },
     bristol:      { name: 'Bristol Surprise Maximus',      pn: '-5T-14.5T-5T.36.14-7T.58.16-9T.70.18-18.9T-18-1T,1T' },
     cambridge:    { name: 'Cambridge Surprise Maximus',    pn: '-3T-14-125T-36-147T-58-169T-70-18-9T-10-ET,12' },
     yorkshire:    { name: 'Yorkshire Surprise Maximus',    pn: '-3T-14-5T-16-127T-38-149T-50-16-7T-18-ET,12' },
@@ -70,7 +71,7 @@ const Peal = (() => {
     { id: 'stedman5007', method: 'stedman', covers: 1, length: 5007, by: 'John Hyden', claims: {fives: 17, sixes: 18, front: 10},
       source: 'https://complib.org/composition/22789',
       heads: '2 6 13 15 19', table: '21436578E90 . . a . .|412365 . – . . s|213465 . – . . 2|314265 . – . . 2|413265 . – . . s|312465 . – . . 2|315264 . . . . –|3142568709E . . b . .|213456 . . A . .|21345678E90 – . s s .|2143658709E . . B . .',
-      note: 'a = 1.5.7.8.10.11.s13.15.16 (20). b = 2.s5.6.s13.14.15. A is the five courses from 412365 to 312465; B is those and the three after them. 17 56s and 18 65s. The tenor rings last in every row.',
+      note: 'a = 1.5.7.8.10.11.s13.15.16 (20). b = 2.s5.6.s13.14.15. A is the five courses from 412365 to 312465; B is those and the three after them. 17 56s and 18 65s. The tenor covers.',
       calls: 'bpppbpbbpbbpspbbpppppppppbppppppppppppsppppppppbppppppppppppbpppppppppppppppppppppbppppppppbppppppppppppbppppp' +
       'ppppppppppppppppbppppppppbppppppppppppsppppppppbppppppppppppbpppppppppppppppppppppbpppppppppppppppppppppbppppb' +
       'ppsbppppppsbbppppppppppppbppppppppppppsppppppppbppppppppppppbpppppppppppppppppppppbppppppppbppppppppppppbppppp' +
@@ -82,7 +83,7 @@ const Peal = (() => {
     { id: 'bristol25056', method: 'bristol', length: 25056, by: 'David G Hull', use: { b: '10', s: '10ET' }, claims: {fives: 22, sixes: 10},
       source: 'https://cccbr.org.uk/peal-performance/?id=517',
       heads: '2 3 4 5 7 9 11', table: '34256 . . . 3 . – .|65432 – . . – . . .|45362 – . . . . 2 .|453627T0E89 . . – . s . s|453627T8E90 . . . . – . .|453627T90E8 . . . . – . s|56342ET9078 – s . . . . .|563427890ET . s s 3 . . .|64352 – . . . . . .|24536 . . . (a) . . .|46325 – . . – . 2 .|63425 3 . . . . – .|53624 . . . – . . .|54326ET9078 . s s – . 2 .|64523 . . . – . . .|645237890ET . s s . . . 3|25463 – . . . . – .|53462 . . . 2 . – .|246583079 2 . . 2 – . .|354267890 . . . (b) . . .|43526 . . . . . 2 .|45236 2 . . . . – .|23456 2 . . . . 2 .',
-      note: 'Tenths place calls. a = 1.8.15.22.29.36.39 (41). b = 2.6.7.14.21.28.35.42.47.49.56 (56). 22 56s, 10 65s and 44 7890ETs at the front. The longest peal yet rung on twelve bells: Alderney, 25 October 2017, in 16 hours 7 minutes.',
+      note: 'Tenths place calls. a = 1.8.15.22.29.36.39 (41). b = 2.6.7.14.21.28.35.42.47.49.56 (56). 22 56s, 10 65s and 44 7890ETs at the front. The longest peal yet on twelve: Alderney, 25 October 2017, in 16 hours 7 minutes.',
       calls: 'ppppbppppppppppbppppppppppbpppbpppbppbpppppppbppppppbppppppppppbpppppbppspppsppppppbppppppppppbpppspbspppppppp' +
       'ppssbppppppppppbppppppppppbpppppppbpppppppppbppppppbppppppbppppppbppppppbppppppbppbpppbppbpppbppppppppppbpppbp' +
       'pppppppppbppppppppppbppppppbppppppbppppppppssbpppbppppppppppbppppppbppppppppssppppppbppppppppppbppppppppppbpbp' +
@@ -116,7 +117,7 @@ const Peal = (() => {
     { id: 'grandsiretriples5040', method: 'grandsiretriples', covers: 1, length: 5040, by: 'Edward Taylor', claims: {},
       source: 'https://complib.org/composition/10820',
       heads: '1 3', table: '347265 – –|472365 s –|725463 – –|253764 – –|354267 – s|457362 – s|572463 – –|723564 – –|234765 – –|435267 – s|543267 . B|524763 . A|423567 – [s]',
-      note: 'Every one of the 5,040 orders of seven bells, once each. A is the first four lines and B is the five after 354267. In six parts, with a bob for the bracketed single in the third and the last.',
+      note: 'The extent of Triples. A is the first four lines and B is the five after 354267. In six parts, with a bob for the bracketed single in the third and the last.',
       calls: 'bpbspbbpbbpbbpsbpsbpbbpbbpbbpsbpsbpbbpbbpbbpsbpbspbbpbbpbbpsbpbspbbpbbpbbpsbpsbpbbpbbpbbpsbpsbpbbpbbpbbpsbpb' +
       'spbbpbbpbbpsbpbspbbpbbpbbpsbpsbpbbpbbpbbpsbpsbpbbpbbpbbpsbpbspbbpbbpbbpbbpbspbbpbbpbbpsbpsbpbbpbbpbbpsbpsbpb' +
       'bpbbpbbpsbpbspbbpbbpbbpsbpbspbbpbbpbbpsbpsbpbbpbbpbbpsbpsbpbbpbbpbbpsbpbspbbpbbpbbpsbpbspbbpbbpbbpsbpsbpbbpb' +
@@ -124,7 +125,7 @@ const Peal = (() => {
     { id: 'plainbobtriples5040', method: 'plaintriples', covers: 1, length: 5040, by: 'David R Finch', claims: {},
       source: 'https://complib.org/composition/12958',
       heads: 'W M H', table: '526347 – –s 3|534267 s– –s 3|423567 s . [–]',
-      note: 'Every one of the 5,040 orders of seven bells, once each. In six parts, with a single for the bracketed bob in the third and the last.',
+      note: 'The extent of Triples. In six parts, with a single for the bracketed bob in the third and the last.',
       calls: 'bpppbpppppsbpppppbpppppbspppppbpppbpppppsbpppppbpppppbsppppbbpppbpppppsbpppppbpppppbspppppbpppbpppppsbpppppb' +
       'pppppbsppppbbpppbpppppsbpppppbpppppbspppppbpppbpppppsbpppppbpppppbsppppsbpppbpppppsbpppppbpppppbspppppbpppbp' +
       'ppppsbpppppbpppppbsppppbbpppbpppppsbpppppbpppppbspppppbpppbpppppsbpppppbpppppbsppppbbpppbpppppsbpppppbpppppb' +
@@ -132,8 +133,13 @@ const Peal = (() => {
     { id: 'plainbobminor720', method: 'plainbobminor', length: 720, by: '', claims: {},
       source: 'https://complib.org/composition/11575',
       heads: 'W H', table: '42356 –s–s –',
-      note: 'Every one of the 720 orders of six bells, once each. In three parts. The Composition Library doesn’t name a composer.',
-      calls: 'bppppsppppbppppspppbbppppsppppbppppspppbbppppsppppbppppspppb' }
+      note: 'The extent of Minor, in three parts. The Composition Library doesn’t name a composer.',
+      calls: 'bppppsppppbppppspppbbppppsppppbppppspppbbppppsppppbppppspppb' },
+    { id: 'crosstwo1260', method: 'crosstwo', covers: 10, extents: 630, length: 1260, by: '', claims: {},
+      source: 'https://bb.ringingworld.co.uk/view.php?id=1920774',
+      label: 'Quarter peal of 1,260: 630 extents, as rung in 2025', tag: 'quarter peal', credit: 'Rung by the Cambridge University Guild',
+      note: 'The extent on two bells is 2, so this is 630 extents. Six of the Cambridge University Guild rang it on twelve handbells at Saffron Walden on 31 December 2025, with ten covers.',
+      calls: 'p'.repeat(1260) }
   ];
 
   /* The sets of bells that make music, for each number of bells: the real notes of Great St Mary's run
@@ -148,10 +154,11 @@ const Peal = (() => {
     ['back6', 'Back six', '7 8 9 10 11 12', 'D major'], ['mid6', 'Middle six', '4 5 13 7 8 9', 'G major'], ['light6', 'Light six', '3 4 5 6 7 8', 'A major'], ['mid10back6', 'Back six of the middle ten', '13 7 8 9 10 11', 'E minor'], ['front6', 'Front six', '1 2 3 4 5 13', 'C, with a sharp fourth'],
     ['back5', 'Back five', '8 9 10 11 12', 'D major'], ['mid5', 'Middle five', '5 13 7 8 9', 'G major'], ['light5', 'Light five', '4 5 6 7 8', 'A major'], ['front5', 'Front five', '1 2 3 4 5', 'D major'],
     ['back4', 'Back four', '9 10 11 12', 'D major'], ['mid4', 'Middle four', '13 7 8 9', 'G major'], ['light4', 'Light four', '5 6 7 8', 'A major'], ['front4', 'Front four', '2 3 4 5', 'D major'],
-    ['back3', 'Back three', '10 11 12', 'D major'], ['mid3', 'Middle three', '7 8 9', 'G major'], ['light3', 'Light three', '6 7 8', 'A major'], ['front3', 'Front three', '3 4 5', 'D major']
+    ['back3', 'Back three', '10 11 12', 'D major'], ['mid3', 'Middle three', '7 8 9', 'G major'], ['light3', 'Light three', '6 7 8', 'A major'], ['front3', 'Front three', '3 4 5', 'D major'],
+    ['back2', 'Back two', '11 12', 'D major'], ['mid2', 'Middle two', '8 9', 'G major'], ['light2', 'Light two', '7 8', 'A major']
   ].map(([id, title, bells, key]) => ({ id, title, key, bells: bells.split(' ').map(Number) }));
   const ringsFor = n => RINGS.filter(r => r.bells.length === n), ringOf = (id, n) => ringsFor(n).find(r => r.id === id) || ringsFor(n)[0];
-  const STAGES = { 3: 'Singles', 4: 'Minimus', 5: 'Doubles', 6: 'Minor', 7: 'Triples', 8: 'Major', 9: 'Caters', 10: 'Royal', 11: 'Cinques', 12: 'Maximus' };
+  const STAGES = { 2: 'Two', 3: 'Singles', 4: 'Minimus', 5: 'Doubles', 6: 'Minor', 7: 'Triples', 8: 'Major', 9: 'Caters', 10: 'Royal', 11: 'Cinques', 12: 'Maximus' };
   const stageOf = name => +Object.keys(STAGES).find(n => name.endsWith(STAGES[n]));
 
   const parse = s => s.match(/-|[0-9ET]+/g);
@@ -210,7 +217,18 @@ const Peal = (() => {
     return { ...c, by: c.by || '', source: c.source || '', total: n, changing: S, covers, stage: N, set, ring: set.bells, six: m.six, plain: m, methodName: m.name, rows, rowAt, marks, called, lead, offset, pn: out,
       indexOf: r => { if (!found) { found = new Map(); for (let i = n; i >= 0; i--) found.set(key(rowAt(i)), i); } return found.get(key(r)) ?? -1; } };
   };
+  /* Where the call finds one bell, which is how conductors learn a calling: the name of a position is the place that bell is in
+     when the call has been made. Home is the back, whatever the number of bells; Wrong is one place in from it on an even number and two on an
+     odd one, and Middle the other way about. On five bells or fewer the four places are In, Out, Make (fourths) and Home. */
+  const positionOf = (S, place, call) => {
+    if (place === S) return ['H', 'Home']; if (S > 5) { if (place === (S % 2 ? S - 2 : S - 1)) return ['W', 'Wrong']; if (S > 6 && place === (S % 2 ? S - 1 : S - 2)) return ['M', 'Middle']; }
+    if (place === 2) return S > 5 && call === 's' ? ['B', 'Before'] : ['I', 'In']; if (place === 3) return S > 6 && call !== 's' ? ['B', 'Before'] : call === 's' ? ['T', 'Thirds'] : ['O', 'Out'];
+    return place === 4 ? S === 5 ? ['F', 'Make'] : ['F', 'Fourths'] : [name(place), `${name(place)}ths`];
+  };
+  // only where the treble hunts alone and the calls are made at the lead end does that way of naming them hold
+  const positioned = m => !m.six && m.hunts === 1 && (m.calls.b || m.calls.s || [''])[0].startsWith('1');
+
   const course = (m, covers = 0) => ({ id: 'course', method: m, covers, calls: 'p'.repeat(m.six ? 2 * m.stage - 1 : m.leads), length: m.six ? 12 * m.stage : m.lead.length * m.leads });
-  return { SIGN, STAGES, RINGS, ringsFor, ringOf, name, method, methodOf, move, rounds, METHODS, COMPOSITIONS, build, course };
+  return { SIGN, STAGES, RINGS, ringsFor, ringOf, name, method, methodOf, move, rounds, METHODS, COMPOSITIONS, build, course, positionOf, positioned };
 })();
 if (typeof module !== 'undefined') module.exports = Peal;
