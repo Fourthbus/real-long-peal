@@ -12,7 +12,7 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 - Has seventeen published compositions, from 720 Plain Bob Minor to 25,056 Bristol Surprise Maximus. For most other methods it works out a true peal, quarter peal or touch.
 - Rings peals on six bells or fewer as whole extents, so that every row comes equally often: 5,040 Plain Bob Doubles is 42 extents.
 - Names each call by where the conductor's bell is, such as Home or Wrong.
-- Rings like a band of people. One control sets how good the band is, from learners to a striking competition band: how accurate each blow is, how quick or slow each ringer is at handstroke and backstroke, how even the handstroke leads and the speed are, and how often bells clash. The other sets the peal speed. Peal speed is the time 5,040 changes would take. The Strikeometer shows how late (+) or early (−) each bell struck, in milliseconds, at handstroke and at backstroke.
+- Rings like a band of people. Every bell has its own ringer, from learners to the best, and the stars, on the scale HawkEar uses, come from how they all ring together. One control asks for a band of a given standard, from learners, who get no stars, to six stars; “Try another band” deals one at random, and tapping a ringer swaps them for somebody else. A ringer's standard sets how accurate each blow is, how quick or slow each ringer is at handstroke and backstroke, how even the handstroke leads and the speed are, and how often bells clash. The other sets the peal speed. Peal speed is the time 5,040 changes would take. The Strikeometer shows how late (+) or early (−) each bell struck, in milliseconds, at handstroke and at backstroke.
 - Lets you ring one of the bells yourself. Press the space bar, or the button, for each blow. The page tells you your place and which bell to follow, and measures your striking.
 - Rings open, or half-muffled if you choose.
 - Plays the bells as heard from the belfry, the staircase, outside or across the fields.
@@ -30,7 +30,7 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 | [`src/peal.js`](src/peal.js) | Turns place notation and calls into rows; names calling positions; holds the published compositions and the sets of bells |
 | [`src/library.js`](src/library.js) | Reads and searches the methods in [`src/methods.txt`](src/methods.txt) |
 | [`src/find.js`](src/find.js) | Finds a true calling for a method with no published composition here, and builds peals out of extents |
-| [`src/human.js`](src/human.js) | Turns rows into times: peal speed, habits at each stroke, and ringers listening to the bell in front |
+| [`src/human.js`](src/human.js) | Turns rows into times: peal speed, habits at each stroke, ringers listening to the bell in front, and the error HawkEar would hear |
 | [`src/sound.js`](src/sound.js), [`src/echo.js`](src/echo.js) | Load the bells, schedule each blow, and make the echo of each listening place |
 | [`src/sky.js`](src/sky.js) | Works out where the sun, moon and stars are |
 | [`src/scene.js`](src/scene.js), [`src/board.js`](src/board.js), [`src/flags.js`](src/flags.js) | Draw the tower, the bells, Cambridge, the gilt frames and the flag |
@@ -133,7 +133,7 @@ The compositions belong to their composers.
 - John Harrison, [12 bell striking](https://jaharrison.me.uk/New/Articles/Striking12.pdf): the accuracy to aim for on twelve bells.
 - Abel, [Controlling Abel's striking](https://www.abelsim.co.uk/doc/strkctrl.htm): modelling error as a share of the gap, and ringers who follow the bell in front.
 - Central Council, [How fast should we go?](https://cccbr.org.uk/wp-content/uploads/2016/02/200409.pdf), The Ringing World, 3 September 2004: how far ringing speed varies.
-- [South West 12 Bell Competition](https://sdgr.org.uk/south-west-12-bell-competition/), Salisbury Diocesan Guild of Ringers: how a judge marks striking.
+- HawkEar's touch lists for [Market Weighton](https://weightonringing.uk/hawkear/) and the [Society of Royal Cumberland Youths](https://hawkear.srcy.org.uk/index.html): the timings of real touches, which set how each number of stars rings. HawkEar doesn't say where one star ends and the next begins, so the boundaries in `src/human.js` are estimates, read off the touches either side.
 - Bill Hibbert, [Building a bell sound](https://www.hibberts.co.uk/building-a-bell-sound/) and [The musical sound quality of church bells](https://www.hibberts.co.uk/the-musical-sound-quality-of-church-bells/).
 - Karol J. Piczak, [ESC-50](https://github.com/karolpiczak/ESC-50): church bell clips measured for balance. None of its sounds are used.
 - Richard Roy and Thomas Kailath, [ESPRIT](https://dblp.org/rec/journals/tsp/RoyK89), 1989: the method that finds the notes in a bell's sound.

@@ -10,8 +10,8 @@
   let skew = Date.now() - performance.now();
   const resync = () => { const d = Date.now() - performance.now(); if (Math.abs(d - skew) > 40) skew = d; };
   const real = () => performance.now() + skew;
-  let wants = { ...Band.USUAL }; try { Object.assign(wants, JSON.parse(keep.get('band7', '{}'))); } catch { /* start afresh */ }
-  if (!Band.LEVELS[wants.level]) wants.level = Band.USUAL.level;
+  let wants = { ...Band.USUAL }; try { Object.assign(wants, JSON.parse(keep.get('band', '{}'))); } catch { /* start afresh */ }
+  if (!/^[0-8]{12}$/.test(wants.ringers)) wants = { ...Band.USUAL };
   let peal = null, band = null, N = 12; const usualRow = () => Band.rowFor(N, peal.ring[N - 1]);
   const spot = b => Scene.HANG.indexOf(peal.ring[b - 1]) + 1;                                     // where a bell hangs in the picture, the 6 flat between the 6 and the 7
   const onBells = () => N === 12 ? 'all twelve' : `the ${peal.set.title.toLowerCase()}`;
@@ -76,7 +76,7 @@
     return { turn, hot, tongue, idle, follow: spot(followed), red: spot(1) };
   };
 
-  /* --- ringing one bell yourself: it's left out of the band, and each pull is measured against where the blow should be --- */
+  /* --- ringing one bell yourself: it's left out of the band, and each pull is measured as HawkEar would hear it, like everyone else's --- */
   let own = 0; const pulls = new Map(), errorOf = (i, b) => b === own ? pulls.get(i) ?? NaN : band.error(i, b);
   const PLACES = ['the lead', '2nds', '3rds', '4ths', '5ths', '6ths', '7ths', '8ths', '9ths', '10ths', '11ths', '12ths'];
   const average = (b, s) => { if (b !== own) return band.mean[s][b]; let t = 0, n = 0; for (const [i, v] of pulls) if (band.hand(i) !== !!s) { t += v; n++; } return n ? t / n : NaN; };
@@ -92,10 +92,10 @@
     for (let i = Math.max(band.FIRST, at - 1); i <= Math.min(band.LAST, at + 1); i++) { const d = e - band.place(i, band.rowAt(i).indexOf(own)); if (Math.abs(d) < Math.abs(far)) { far = d; best = i; } }
     if (!run.on || best === null) { Sound.ring(peal.ring[own - 1]); return; }
     Sound.pull(peal.ring[own - 1], band.hand(best) ? 0 : 1); if (pulls.has(best)) return;
-    pulls.set(best, far); $('lastblow').textContent = `${ms(far)} ms`; told = -1; struck = null; ropesight(elapsed());
+    const v = band.yours(best, own, far); pulls.set(best, v); $('lastblow').textContent = `${ms(v)} ms`; told = -1; struck = null; ropesight(elapsed());
   };
   const take = b => {                                                                            // take a rope, or with 0 hand it back
-    own = b; pulls.clear(); Sound.mine(b); Sound.jumped(); $('own').hidden = !b; $('take').textContent = b ? `Hand the ${name(b)} back to the band` : `Ring the ${name(followed)} yourself`; $('lastblow').textContent = '–'; told = -1; struck = null; if (size) layout(); ropesight(elapsed());
+    own = b; pulls.clear(); Sound.mine(b); Sound.jumped(); $('own').hidden = !b; $('take').textContent = b ? `Hand the ${name(b)} back to the band` : `Ring the ${name(followed)} yourself`; $('lastblow').textContent = '–'; told = -1; struck = null; showRingers(); if (size) layout(); ropesight(elapsed());
   };
   $('take').onclick = () => { if (own) { take(0); return; } take(followed); $('take').blur(); if (!run.on || !Sound.on) listen(true); setTimeout(() => $('strip').scrollIntoView({ block: 'end', behavior: still.matches ? 'auto' : 'smooth' }), 120); };
   $('giveback').onclick = () => take(0);
@@ -244,34 +244,51 @@
 
   /* --- the band --- */
   const MINUTES = 5040 / 60, FIVE = v => Math.round(v * MINUTES / 5) * 5;       // peal speed is how long 5,040 changes would take, whatever is being rung, to the nearest five minutes
+  // A standard is said the same way for a ringer and for a band: by name below a star, and in stars from one up. HawkEar's figures say what was rung, marked out of six
+  const count = n => COUNT[n] ?? String(n), starry = n => n ? `${count(n)} star${n > 1 ? 's' : ''}` : 'No stars', outOfSix = n => `<span role="img" aria-label="${starry(n)}">${'★'.repeat(n)}${'☆'.repeat(6 - n)}</span>`;
+  const mark = l => l.stars ? '★'.repeat(l.stars) : l.name, standard = l => l.stars ? starry(l.stars) : l.name, about = v => v < 20 ? Math.round(v) : Math.round(v / 10) * 10;
+  const ringers = () => [...wants.ringers].slice(0, N).map(l => Band.LEVELS[l]);
+  const makeup = () => {                                                                          // who's in the band, in a sentence
+    const all = ringers(), stars = Band.LEVELS[band.level].stars, strong = all.filter(l => l.stars).length, weak = N - strong, low = Math.min(...all.map(l => l.stars)), high = Math.max(...all.map(l => l.stars));
+    if (all.every(l => l === all[0])) return all[0].stars ? `Everyone here is a ${count(all[0].stars).toLowerCase()}-star ringer.` : `Everyone here is ${['a learner', 'an improver', 'nearly up to a star'][Band.LEVELS.indexOf(all[0])]}.`;
+    if (!strong) return 'Nobody here is up to a star yet.'; if (!weak) return `The ringers go from ${starry(low).toLowerCase()} to ${count(high).toLowerCase()}.`;
+    return stars ? `${count(weak)} of the ${N} ringers ${weak > 1 ? 'aren’t' : 'isn’t'} up to a star, and the band still gets ${starry(stars).toLowerCase()}.` : `${count(strong)} of the ${N} ringers ${strong > 1 ? 'are' : 'is'} good enough for stars, but the band isn’t there yet.`;
+  };
+  const showRingers = () => {
+    $('ringers').innerHTML = ringers().map((l, k) => k + 1 === own ? `<button type="button" disabled><b>${name(k + 1)}</b><span>You</span></button>` : `<button type="button" data-rope="${k}" aria-label="Bell ${k + 1}, ${standard(l).toLowerCase()}. Swap the ringer"><b>${name(k + 1)}</b><span>${mark(l)}</span></button>`).join('');
+  };
   let whole = null; const describe = () => {
-    const L = Band.LEVELS[wants.level], often = band.beat ** 2 * 1.28 / (L.clash * N * band.spread ** 2), near = often < 20 ? Math.round(often) : Math.round(often / 10) * 10;
-    $('level').value = wants.level; $('levelsay').textContent = L.name; $('level').setAttribute('aria-valuetext', L.name);
-    $('levelnote').textContent = `Standard deviation ${Math.round(band.spread)}\u00a0ms, ${Math.round(L.error * 100)}% of the gap between bells. Nobody averages more than about ${L.habit}\u00a0ms out at either stroke, there’s a clash every ${say(near)} changes or so, and the speed stays within ${L.sway}%.`;
+    whole = band.report(1, peal.total); const l = Band.LEVELS[band.level], most = Math.round(Math.max(...band.mean.flatMap(m => [...m].map(Math.abs)))), every = about(peal.total / whole.clashes), called = l.stars ? starry(l.stars) : ['Learners', 'Improvers', 'Not quite a star'][band.level];
+    $('level').value = band.level; $('level').setAttribute('aria-valuetext', called); $('levelsay').textContent = l.stars ? mark(l) : called; $('levelsay').setAttribute('aria-label', called); showRingers();
+    $('levelnote').textContent = `${makeup()} Blows are about ${Math.round(whole.ms)}\u00a0ms out, ${Math.round(whole.ms / band.beat * 100)}% of the gap between bells. ${!whole.clashes ? 'Nobody clashes' : every < 2 ? 'There’s a clash in most changes' : `There’s a clash every ${say(every)} changes or so`}, nobody averages more than ${most}\u00a0ms out at either stroke, and the speed stays within ${(band.drift * 100).toFixed(1)}%.`;
     $('pace').min = FIVE(usualRow() * .9); $('pace').max = FIVE(usualRow() * 1.15); $('pace').value = wants.row * MINUTES; $('pacesay').textContent = span(5040e3 * wants.row); $('pace').setAttribute('aria-valuetext', span(5040e3 * wants.row));
     $('pacenote').textContent = `The time 5,040 changes would take, whatever you’re ringing. At this speed these ${say(peal.total)} changes take ${span(band.ends)}.`;
-    whole = band.mark(1, peal.total);
     for (const s of document.querySelectorAll('[data-rows]')) s.textContent = span(s.dataset.rows * wants.row * 1000);
     $('pagesay').textContent = `The rows still to come are in pale figures, and each is inked in as it’s rung. A ${pages() > 1 ? 'page takes' : 'touch this short takes'} about ${Math.round(Math.min(pageSize(), peal.total) * wants.row / 60)} minutes. Tap any row to go to it.`;
   };
-  const saveBand = () => keep.set('band7', JSON.stringify({ level: wants.level, band: wants.band, speed: wants.row / usualRow() }));       // speed is kept against what's usual for the bells
+  const saveBand = () => keep.set('band', JSON.stringify({ ringers: wants.ringers, band: wants.band, speed: wants.row / usualRow() }));       // speed is kept against what's usual for the bells
   const reband = () => {                                                                          // same place in the peal, new band
     const { i, blow } = band.at(elapsed()), k = Math.min(Math.max(i, band.FIRST), band.LAST), early = elapsed() < band.begins; band = Band.make(peal, wants);
     saveBand(); describe(); visit(early ? opening() : band.place(k, Math.min(blow, N + .5)));
   };
-  $('level').addEventListener('input', () => { wants.level = +$('level').value; reband(); }); $('pace').addEventListener('input', () => { wants.row = $('pace').value / MINUTES; reband(); });
-  $('newband').onclick = () => { wants.band = 1 + Math.floor(Math.random() * 9999); reband(); }; $('usual').onclick = () => { wants = { ...Band.USUAL, row: usualRow() }; $('open').checked = true; reband(); };
+  // The slider and "Try another band" both deal a band, one at the level you point to and the other at any level but this. Swapping a ringer leaves everyone else where they are
+  const any = n => Math.floor(Math.random() * n), other = l => (l + 1 + any(Band.LEVELS.length - 1)) % Band.LEVELS.length;
+  $('level').addEventListener('input', () => { wants.ringers = Band.deal(wants.band, N, +$('level').value); reband(); }); $('pace').addEventListener('input', () => { wants.row = $('pace').value / MINUTES; reband(); });
+  $('newband').onclick = () => { wants.band = 1 + any(9999); wants.ringers = Band.deal(wants.band, N, other(band.level)); reband(); }; $('usual').onclick = () => { wants = { ...Band.USUAL, row: usualRow() }; $('open').checked = true; reband(); };
+  $('ringers').onclick = ev => { const b = ev.target.closest('[data-rope]'); if (!b) return; const k = +b.dataset.rope, who = [...wants.ringers.slice(0, N)]; who[k] = other(+who[k]); wants.ringers = Band.crew(who); reband(); $('ringers').children[k].focus({ preventScroll: true }); };
   let struck = null; const showStriking = e => {
-    const i = Math.min(rowNow(e), band.LAST), key = [i, pulls.size, own, followed, wants.level, wants.band, wants.row, peal.total, peal.methodName, peal.set.id].join(); if (key === struck) return; struck = key;
+    const i = Math.min(rowNow(e), band.LAST), key = [i, pulls.size, own, followed, wants.ringers, wants.band, wants.row, peal.total, peal.methodName, peal.set.id].join(); if (key === struck) return; struck = key;
     const c = $('striking'), W = c.clientWidth, H = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = H * dpr; } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const lately = band.mark(i - 40, i - 1); $('marks').innerHTML = `${i > band.FIRST + 1 ? `<span>Last ${lately.rows} changes: ${Math.round(lately.score)}%</span>` : ''}<span>Whole ${noun()}: ${Math.round(whole.score)}%</span><span class="note">Standard deviation ${Math.round(whole.place)}\u00a0ms a blow, ${Math.round(whole.gap)}\u00a0ms a gap and ${Math.round(whole.lead)}\u00a0ms a handstroke lead</span>`;
-    const left = 66, wide = (W - left) / N, X = b => left + (b - .5) * wide, most = Math.max(40, Math.ceil(band.spread * 3 / 20) * 20), GOLD = '#f0d79c', ink = b => b === 1 ? '#ff9079' : b === followed ? '#8fc6ff' : GOLD, font = (px, bold) => { g.font = `${bold ? '600 ' : ''}${px}px Cabin, system-ui, sans-serif`; }, small = Math.min(16, wide * .56);
+    const lately = band.report(i - 40, i - 1, own && { bell: own, blows: pulls }), figure = (what, r) => `<dt>${what}</dt><dd>${r.rows ? `${Math.round(r.ms)}\u00a0ms` : '–'}</dd><dd>${r.rows ? outOfSix(r.stars) : ''}</dd>`, faults = Math.round(whole.faults);
+    $('marks').innerHTML = figure(`Whole ${noun()}`, whole) + figure(`Last ${lately.rows || 40} changes${own ? ', with you' : ''}`, lately);
+    $('marksnote').textContent = `${say(faults)} fault${faults === 1 ? '' : 's'} in every hundred changes. Standard deviation ${Math.round(whole.gap)}\u00a0ms for the gaps and ${Math.round(whole.lead)}\u00a0ms for the handstroke leads.`;
+    const left = 66, wide = (W - left) / N, X = b => left + (b - .5) * wide, most = Math.max(40, Math.ceil(band.ms * 3 / 20) * 20), GOLD = '#f0d79c', ink = b => b === 1 ? '#ff9079' : b === followed ? '#8fc6ff' : GOLD, font = (px, bold) => { g.font = `${bold ? '600 ' : ''}${px}px Cabin, system-ui, sans-serif`; }, small = Math.min(16, wide * .56);
     g.textBaseline = 'middle'; g.lineWidth = 1; font(18); g.textAlign = 'center'; for (let b = 1; b <= N; b++) { g.fillStyle = ink(b); g.fillText(name(b), X(b), 12); }          // the bells, once, over both strokes
     for (const s of [0, 1]) {                                                                     // handstrokes above, backstrokes below, late upwards in both
-      const top = 34 + s * (H - 26) / 2, high = (H - 26) / 2 - 106, mid = top + 26 + high / 2, Y = v => mid - Math.max(-1, Math.min(1, v / most)) * high / 2;
+      const top = 34 + s * (H - 26) / 2, high = (H - 26) / 2 - 116, mid = top + 36 + high / 2, Y = v => mid - Math.max(-1, Math.min(1, v / most)) * high / 2;
       g.fillStyle = '#f5d68c'; g.globalAlpha = 1; g.textAlign = 'left'; font(18, true); g.fillText(s ? 'Backstroke' : 'Handstroke', 0, top + 6);
       g.textAlign = 'right'; g.strokeStyle = g.fillStyle = GOLD; font(15); for (const v of [most, most / 2, 0, -most / 2, -most]) { g.globalAlpha = v ? .2 : .75; g.beginPath(); g.moveTo(left, Y(v)); g.lineTo(W, Y(v)); g.stroke(); if (v % most === 0) { g.globalAlpha = .9; g.fillText(`${ms(v)} ms`, left - 8, Y(v)); } }
-      const foot = top + high + 50; g.globalAlpha = .9; g.fillText('average', left - 8, foot); g.fillText('SD', left - 8, foot + 20); g.textAlign = 'center';
+      const foot = top + high + 60; g.globalAlpha = .9; g.fillText('average', left - 8, foot); g.fillText('SD', left - 8, foot + 20); g.textAlign = 'center';
       for (let b = 1; b <= N; b++) {
         g.fillStyle = ink(b); for (let k = Math.max(band.FIRST, i - 40); k < i; k++) { const v = errorOf(k, b); if (band.hand(k) === !!s || Number.isNaN(v)) continue; g.globalAlpha = .25 + .65 * (1 - (i - k) / 41); const x = X(b) + ((k + 99) * 7 % 11 - 5) / 11 * wide * .56, y = Y(v), way = Math.sign(v) * 4; g.beginPath(); if (Math.abs(v) > most) { g.globalAlpha = 1; g.moveTo(x, y - way * 1.6); g.lineTo(x - 4.5, y + way * .5); g.lineTo(x + 4.5, y + way * .5); } else g.arc(x, y, 2.4, 0, 7); g.fill(); }        // a clash is off the scale: an arrow at the edge
         const v = average(b, s); g.globalAlpha = 1; if (!Number.isNaN(v)) g.fillRect(X(b) - wide * .36, Y(v) - 1.5, wide * .72, 3); font(small); g.fillText(ms(v), X(b), foot); const d = deviation(b, s); g.globalAlpha = .75; g.fillText(Number.isNaN(d) ? '–' : Math.round(d), X(b), foot + 20);
@@ -306,15 +323,16 @@
   $('goto').onclick = () => { if (mine < 0) return; goRow(mine - 2); listen(true); toTop(); };
 
   /* --- a link to this ringing: which peal, when its changes began, and which band --- */
-  const link = () => `${location.href.split('#')[0]}#${new URLSearchParams({ ring: pick.ring, covers: pick.covers, method: pick.title, what: pick.what, ...(peal.found && !peal.extents && { calls: peal.calls, rows: peal.total }), at: Math.round((run.on ? real() - elapsed() : real() + PAUSE + 6e4) / 100), band: [wants.row.toFixed(3), wants.level, wants.band].join('_') })}`;
+  const link = () => `${location.href.split('#')[0]}#${new URLSearchParams({ ring: pick.ring, covers: pick.covers, method: pick.title, what: pick.what, ...(peal.found && !peal.extents && { calls: peal.calls, rows: peal.total }), at: Math.round((run.on ? real() - elapsed() : real() + PAUSE + 6e4) / 100), ringers: wants.ringers.slice(0, N), band: [wants.row.toFixed(3), wants.band].join('_') })}`;
   $('share').onclick = async () => { const url = link(); $('sharesay').textContent = run.on ? 'Copied. It works until this comes round.' : 'Copied. The ringing in the link starts in a minute.'; try { await navigator.clipboard.writeText(url); } catch { $('sharesay').textContent = url; } };
   const fromLink = () => {
     const old = location.hash.match(/^#([a-z]+\d+)(?:@|$)/), was = old && Peal.COMPOSITIONS.find(c => c.id === old[1]); if (was) { const title = Peal.METHODS[was.method].name; alter({ stage: Library.get(title).stage, title, what: was.id }); return true; }   // links from before there was a choice of bells
     const q = new URLSearchParams(location.hash.slice(1)), title = q.get('method'), lib = title && Library.get(title); if (!lib) return false;
     const v = (q.get('band') || '').split('_').map(Number), covers = Math.max(0, +q.get('covers') | 0);
     alter({ stage: lib.stage, covers, ring: q.get('ring') || '', title, what: q.get('what') || '' });
-    const older = v.length > 3, nearest = ms => Band.LEVELS.reduce((a, l, k) => Math.abs(l.error * 190 - ms) < Math.abs(Band.LEVELS[a].error * 190 - ms) ? k : a, 0);          // links from before there was one control say how many ms
-    if (v.length >= 3 && v[0] > 0) wants = { row: Math.min(usualRow() * 1.15, Math.max(usualRow() * .9, v[0])), level: older ? nearest(v[1]) : Band.LEVELS[v[1]] ? v[1] : Band.USUAL.level, band: Math.min(9999, Math.max(1, Math.floor(older ? v[4] : v[2]) || 1)) };
+    // band is the row's length and which band, and ringers who's on each rope. Older links have a level in the middle instead, from a scale of five, and the oldest how many ms out the band was: a band all of the nearest standard rings now
+    const five = [.3, .2, .145, .09, .065], ms = v.length > 3 ? v[1] : five[v[1]] * Math.min(300, band.beat), who = q.get('ringers'), near = Band.LEVELS.reduce((a, l, k, all) => Math.abs(l.ms - ms) < Math.abs(all[a].ms - ms) ? k : a, 0);
+    if (v.length > 1 && v[0] > 0) wants = { row: Math.min(usualRow() * 1.15, Math.max(usualRow() * .9, v[0])), ringers: v.length > 2 ? Band.crew([near]) : /^[0-8]{2,12}$/.test(who) ? Band.crew(who) : Band.USUAL.ringers, band: Math.min(9999, Math.max(1, Math.floor(v.length > 3 ? v[4] : v.at(-1)) || 1)) };
     const calls = q.get('calls'), rows = +q.get('rows'); if (calls && /^[pbs]{1,1400}$/.test(calls) && rows > 0 && rows <= 6000) { const m = Peal.method(title, lib.pn); if ([...calls].every(c => c === 'p' || m.calls[c])) choose({ method: m, calls, length: rows, covers: pick.covers, found: true, what: pick.what }, pick.ring); }
     else choose(pieces(pick.title, pick.covers).find(c => c.what === pick.what), pick.ring);
     const at = +q.get('at'); if (!(at > 0)) return true; const e = real() - at * 100; if (e >= band.stands) { run.from = opening(); changed(); return true; }
