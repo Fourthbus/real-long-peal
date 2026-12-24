@@ -1,8 +1,8 @@
 /* ---------- The sky ----------
-   Sun, moon and the brighter stars, worked out for 51 degrees north on the Greenwich meridian,
-   looking south. Good to a fraction of a degree, for any moment in the thirty-eight years. */
+   Sun, moon and the brighter stars, worked out for Cambridge, 52.2 degrees north and close to the Greenwich meridian,
+   looking south. Good to a fraction of a degree, for any moment this century. */
 const Sky = (() => {
-  const D = Math.PI / 180, LAT = 51 * D, J2000 = Date.UTC(2000, 0, 1, 12);
+  const D = Math.PI / 180, LAT = 52.2 * D, J2000 = Date.UTC(2000, 0, 1, 12);
   const sin = d => Math.sin(d * D), cos = d => Math.cos(d * D);
   const days = t => (t - J2000) / 864e5;
   const equ = (lam, bet, d) => {                          // ecliptic to equatorial, in degrees

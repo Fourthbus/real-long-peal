@@ -1,24 +1,40 @@
 /* ---------- Sound ----------
-   The bells are cast in a worker as soon as the page opens. Once you press Listen, every blow in
-   the next second or two is booked with the audio clock, so the striking stays steady even if the
-   page is busy. */
+   The bells come from recordings made at Great St Mary's (see bells/), packed in one file
+   for the belfry and another for the staircase. Neither is fetched until it's wanted. Once you press Listen, every blow in the next second or two is booked with
+   the audio clock, so the striking stays exactly as the band rang it even if the page is busy. */
 const Sound = (() => {
-  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, held = false, where = 'yard', ready = false, want = [], getTime = () => 0;
-  const cast = [], echoes = {}, buffers = [], halls = {}, RATE = 44100;
-  const foundry = document.getElementById('foundry').textContent, KINDS = ['yard', 'room', 'valley'];
-  const take = d => { if (d.kind) echoes[d.kind] = d.echo; else cast[d.bell] = d; if (d.bell === 1) { ready = true; want.splice(0).forEach(f => f()); } };
-  const castHere = () => {                                 // no workers allowed: do it on the page, one bell at a time
-    const el = document.createElement('script'); el.textContent = foundry; document.head.append(el);
-    const jobs = [...KINDS.map(kind => () => take({ kind, echo: placeEcho(kind, RATE) })), ...Array.from({ length: 12 }, (_, k) => () => take({ bell: 12 - k, ...castBell(11 - k, RATE) }))];
-    const next = () => { jobs.shift()?.(); if (jobs.length) setTimeout(next, 12); }; next();
-  };
+  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, held = false, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null;
+  let tone = null, weight = 0;                             // weight: how many decibels the deep notes of every bell are lifted
+  const LOUD = 1.25;                                       // the samples are kept near full scale; this is their place in the mix
+  const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley'], SET = { stairs: 'stairs' };
+  const echoCode = document.getElementById('echo').textContent, setOf = kind => SET[kind] || 'belfry';
+  let echoed; const echoing = new Promise(f => { echoed = f; }), check = () => { if (KINDS.every(k => echoes[k])) echoed(); };
+  const echoHere = () => { const el = document.createElement('script'); el.textContent = echoCode; document.head.append(el); for (const kind of KINDS) echoes[kind] = placeEcho(kind, RATE); check(); };   // no workers allowed
   try {
-    const job = `;for (const kind of ${JSON.stringify(KINDS)}) { const echo = placeEcho(kind, ${RATE}); postMessage({ kind, echo }, echo.map(h => h.buffer)); } for (let k = 11; k >= 0; k--) { const { hand, back } = castBell(k, ${RATE}); postMessage({ bell: k + 1, hand, back }, [hand.buffer, back.buffer]); }`;
-    const worker = new Worker(URL.createObjectURL(new Blob([foundry + job], { type: 'text/javascript' })));
-    worker.onmessage = e => { take(e.data); if (ready) worker.terminate(); };
-    worker.onerror = e => { e.preventDefault(); if (!ready) { worker.terminate(); castHere(); } };
-  } catch { castHere(); }
-  const whenReady = f => ready ? f() : want.push(f);
+    const job = `;for (const kind of ${JSON.stringify(KINDS)}) { const echo = placeEcho(kind, ${RATE}); postMessage({ kind, echo }, echo.map(h => h.buffer)); }`;
+    const worker = new Worker(URL.createObjectURL(new Blob([echoCode + job], { type: 'text/javascript' })));
+    worker.onmessage = e => { echoes[e.data.kind] = e.data.echo; check(); };
+    worker.onerror = e => { e.preventDefault(); worker.terminate(); echoHere(); };
+  } catch { echoHere(); }
+  // A set of bells is a script, because a page opened straight from a folder may load a script but may not fetch a file. It puts its pack in BELLS.
+  const packs = window.BELLS ||= {}, fetchPack = name => packs[name] ? Promise.resolve() : new Promise((yes, no) => { const el = document.createElement('script'); el.src = `sounds/${name}.js`; el.onload = yes; el.onerror = no; document.head.append(el); });
+  // unpack the bells: a click near the start of the file shows exactly where this browser's decoder has put things
+  const unpack = async name => {
+    await fetchPack(name); const pack = packs[name], raw = Uint8Array.from(atob(pack.data), c => c.charCodeAt(0)).buffer;
+    const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, desk = new Off(1, 1, RATE);
+    const all = (await new Promise((yes, no) => { const p = desk.decodeAudioData(raw, yes, no); p?.then?.(yes, no); })).getChannelData(0);
+    let top = 0; for (let i = 0; i < RATE * .4; i++) top = Math.max(top, Math.abs(all[i]));
+    let a = 0; while (Math.abs(all[a]) < top / 2) a++; let z = a; while (Math.abs(all[z]) >= top / 2) z++;
+    const slip = Math.round((a + z) / 2) - (pack.click + 20), set = [];
+    pack.spots.forEach(([bell, back, at, n]) => {
+      const b = desk.createBuffer(1, n, RATE), d = b.getChannelData(0); d.set(all.subarray(at + slip, at + slip + n)); for (let i = 0; i < 300; i++) d[n - 1 - i] *= i / 300;
+      (set[bell] ||= [[], []])[back].push(b);                                              // a few different blows for each stroke of each bell
+    });
+    await echoing; sets[name] = set; delete packs[name];
+  };
+  const loads = {}, load = name => loads[name] ||= unpack(name).then(() => { failed = false; }, e => { delete loads[name]; failed = true; throw e; });      // a set that wouldn't load can be asked for again
+  const isReady = () => !!sets[setOf(wish)];
+  const whenReady = f => { if (isReady()) { where = wish; f(); } else { const kind = wish; load(setOf(kind)).then(() => kind === wish ? (where = kind, f()) : whenReady(f), () => f(true)); } };
 
   const buffer = (channels, rate = RATE) => { const b = ctx.createBuffer(channels.length, channels[0].length, rate); channels.forEach((c, k) => b.copyToChannel(c, k)); return b; };
   // an echo has to be at the device's own rate, which is often 48,000 rather than 44,100
@@ -33,44 +49,53 @@ const Sound = (() => {
   const chain = (...n) => { n.reduce((a, b) => (a.connect(b), b)); return n[0]; };
   const node = (kind, set = {}) => { const n = ctx['create' + kind](); for (const k in set) n[k] instanceof AudioParam ? n[k].value = set[k] : n[k] = set[k]; return n; };
 
-  // three places to stand
+  // places to stand. In the belfry the bells are close and all round you, almost dry, as they are in the recording. The staircase has its
+  // own set of bells, measured with the staircase recordings. Outside they come from one tower, softer in the top, and the street answers.
   const hall = kind => {
-    const [dry, wet, level] = { yard: [.8, .55, .5], room: [.42, .8, .3], valley: [.12, 1, .115] }[kind];
+    const [dry, wet, level] = { belfry: [.95, .05, .64], outside: [.9, .12, 1.15], stairs: [.8, .34, .3], valley: [.12, 1, .09] }[kind];
     const enter = node('Gain'), leave = node('Gain', { gain: 0 }), echo = node('Convolver', { normalize: false, buffer: echoBuffer(kind) }), trim = node('Gain', { gain: level });
     let head = enter;
-    if (kind === 'room') { const a = node('BiquadFilter', { type: 'lowpass', frequency: 1250, Q: .6 }), b = node('BiquadFilter', { type: 'peaking', frequency: 240, Q: .8, gain: 3.5 }); chain(enter, a, b); head = b; }
+    if (kind === 'outside') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -10 }), l = node('BiquadFilter', { type: 'lowshelf', frequency: 420, gain: -3 }), m = node('Gain', { channelCount: 1, channelCountMode: 'explicit' }); chain(enter, m, l, a); head = a; }
+    if (kind === 'stairs') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -3 }), b = node('BiquadFilter', { type: 'peaking', frequency: 420, Q: .6, gain: 3.5 }); chain(enter, a, b); head = b; }
     if (kind === 'valley') { const a = node('BiquadFilter', { type: 'lowpass', frequency: 1900, Q: .5 }), b = node('BiquadFilter', { type: 'highpass', frequency: 170, Q: .5 }); chain(enter, a, b); head = b; }
     chain(head, node('Gain', { gain: dry }), trim); chain(head, echo, node('Gain', { gain: wet }), trim); trim.connect(leave);
     if (kind === 'valley') for (const [f, depth] of [[.13, .2], [.31, .13], [.07, .16]]) { const o = node('Oscillator', { frequency: f }), d = node('Gain', { gain: depth * level }); chain(o, d).start(); d.connect(trim.gain); }   // the wind carries it
     leave.connect(out); return { enter, leave };
   };
   const stand = kind => {
-    where = kind; if (!ctx) return;
+    wish = kind; if (!ctx) { where = kind; return; }
+    if (!isReady()) { load(setOf(kind)).then(() => { if (wish === kind) stand(kind); }, () => {}); return; }      // stay where we are until the other bells arrive
+    where = kind;
     halls[kind] ||= hall(kind);
     const t = ctx.currentTime;
     for (const k in halls) { const h = halls[k], here = k === kind; if (here) bus.connect(h.enter); h.leave.gain.cancelScheduledValues(t); h.leave.gain.setTargetAtTime(here ? 1 : 0, t, .25); if (!here) setTimeout(() => { if (where !== k) try { bus.disconnect(h.enter); } catch { /* already gone */ } }, 1500); }
   };
 
+  let rung = 0;                                            // if bells are tapped while they're still loading, only the last one sounds
+  const weigh = w => { weight = w; if (!tone) return; tone[0].gain.value = Math.pow(10, -.2 * w / 20); tone[1].gain.value = w; tone[2].gain.value = -.5 * w; };
+
   const open = () => {
     if (ctx) return;
     if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' });
-    out = node('Gain', { gain: .95 }); chain(out, node('DynamicsCompressor', { threshold: -11, knee: 10, ratio: 5, attack: .004, release: .22 }), ctx.destination);
-    bus = node('Gain');
+    out = node('Gain', { gain: .95 }); chain(out, node('DynamicsCompressor', { threshold: -7, knee: 8, ratio: 3, attack: .012, release: .3 }), ctx.destination);
+    bus = node('Gain'); tone = [node('Gain'), node('BiquadFilter', { type: 'lowshelf', frequency: 420 }), node('BiquadFilter', { type: 'highshelf', frequency: 2400 })]; chain(...tone, bus); weigh(weight);
   };
-  const fit = () => { if (!buffers.length) for (let b = 1; b <= 12; b++) buffers[b] = [buffer([cast[b].hand]), buffer([cast[b].back])], cast[b] = null; if (!halls[where]) stand(where); };
+  const fit = () => { if (!halls[where]) stand(where); };
 
   // everything booked since the last jump goes through one gain, so a jump can hush it
   const fresh = () => {
     if (epoch) { const old = epoch; old.g.gain.setTargetAtTime(0, ctx.currentTime, .07); setTimeout(() => { old.src.forEach(s => { try { s.stop(); } catch { /* finished */ } }); old.g.disconnect(); }, 600); }
-    const g = node('Gain'); g.connect(bus); epoch = { g, src: new Set(), pan: Array.from({ length: 13 }, (_, b) => { const p = node('StereoPanner', { pan: b ? ((b - 1) / 11 - .5) * 1.1 : 0 }); p.connect(g); return p; }) };
+    const g = node('Gain'); g.connect(tone[0]); epoch = { g, src: new Set(), pan: Array.from({ length: 14 }, (_, b) => { const p = node('StereoPanner', { pan: b ? (((b === 13 ? 5.5 : b) - 1) / 11 - .5) * 1.1 : 0 }); p.connect(g); return p; }) };
     booked = -Infinity;
   };
-  const blow = (b, back, at, level = 1) => {
-    const s = node('BufferSource', { buffer: buffers[b][back] }), g = node('Gain', { gain: level }), e = epoch;
+  const pick = (takes, u) => takes[Math.floor(u * takes.length)];
+  const blow = (b, back, at, level = 1, take = 0) => {
+    const s = node('BufferSource', { buffer: pick(sets[setOf(where)][b][back], take) }), g = node('Gain', { gain: level * LOUD }), e = epoch;
+    if (where === 'outside') { g.gain.setValueAtTime(level * LOUD, at + .04); g.gain.setTargetAtTime(level * LOUD * .35, at + .04, .7); }   // at a distance the hum is soon lost: set so the blows stand out as they do in the recording from outside
     chain(s, g, e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); g.disconnect(); };
   };
-  // no two blows by hand are quite alike; these always vary the same way, so everyone hears the same ringing
+  // no two blows are quite as hard as each other; these always vary the same way
   const wobble = (i, b, k) => { const s = Math.sin(i * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
   // where the audio clock stands against the page's: averaged, because each single reading is a few milliseconds out
   let gap = null;
@@ -81,20 +106,22 @@ const Sound = (() => {
   };
   const book = () => {
     if (!on || held || !ctx || ctx.state !== 'running') return;
-    const perf = align(), now = getTime(), until = now + (document.hidden ? 4200 : 1400), from = Math.max(booked, now - 20), E = Extent;
-    const a = Math.max(0, E.at(from).i), z = Math.min(E.TOTAL, E.at(until).i + 1);
-    for (let i = a; i <= z; i++) { const row = E.rowAt(i); for (let p = 0; p < 12; p++) { const at = E.strike(i, p); if (at < from || at >= until) continue; const b = row[p], late = (wobble(i, b, 1) + wobble(i, b, 2) + wobble(i, b, 3) - 1.5) * 15; blow(b, i & 1, Math.max(ctx.currentTime, (perf + at + late - now - gap) / 1000), .88 + wobble(i, b, 4) * .24); } }
+    const perf = align(), now = getTime(), R = getBand(); if (now === null || !R) return;
+    const until = now + (document.hidden ? 4200 : 1400), from = Math.max(booked, now - 20);
+    const a = Math.max(R.FIRST, R.at(from).i - 1), z = Math.min(R.LAST, R.at(until).i + 1);           // a row either side, for blows that stray
+    for (let i = a; i <= z; i++) { const row = R.rowAt(i); for (let p = 0; p < row.length; p++) { const at = R.strike(i, p); if (at < from || at >= until) continue; const b = R.ring[row[p] - 1]; blow(b, R.hand(i) ? 0 : 1, Math.max(ctx.currentTime, (perf + at - now - gap) / 1000), .84 + wobble(i, b, 4) * .32, wobble(i, b, 9)); } }
     booked = until;
   };
 
   return {
-    clock: f => { getTime = f; },
-    get on() { return on; }, get ready() { return ready; },
-    start: then => { open(); ctx.resume(); whenReady(() => { fit(); fresh(); on = true; clearInterval(timer); timer = setInterval(book, 200); ctx.resume().then(book); then && then(); }); },
+    clock: (f, g) => { getTime = f; getBand = g; },
+    get on() { return on; }, get ready() { return isReady(); }, get failed() { return failed; },
+    start: then => { open(); ctx.resume(); whenReady(no => { if (no) { then && then(); return; } fit(); fresh(); on = true; clearInterval(timer); timer = setInterval(book, 200); ctx.resume().then(book); then && then(); }); },
     stop: () => { on = false; clearInterval(timer); if (epoch) fresh(); },
     hold: h => { held = h; if (h && on && ctx) fresh(); },
     jumped: () => { if (on && ctx) { fresh(); book(); } },
-    ring: b => { open(); ctx.resume(); whenReady(() => { fit(); if (!epoch) fresh(); blow(b, 0, ctx.currentTime + .01, 1); }); },
-    stand, get where() { return where; }, get context() { return ctx; }
+    warm: () => { load(setOf(wish)).catch(() => {}); },
+    ring: b => { open(); ctx.resume(); const turn = ++rung; whenReady(no => { if (no || turn !== rung) return; fit(); if (!epoch) fresh(); blow(b, 0, ctx.currentTime + .01, 1); }); },
+    stand, weigh, get where() { return where; }, get context() { return ctx; }
   };
 })();
