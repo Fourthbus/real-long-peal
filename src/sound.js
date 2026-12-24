@@ -1,14 +1,14 @@
 /* ---------- Sound ----------
-   The bells come from recordings made at Great St Mary's (see bells/), packed in one small
-   file inside the page. Once you press Listen, every blow in the next second or two is booked with
+   The bells come from recordings made at Great St Mary's (see bells/), packed in one file
+   for the belfry and another for the staircase. Neither is fetched until it's wanted. Once you press Listen, every blow in the next second or two is booked with
    the audio clock, so the striking stays exactly as the band rang it even if the page is busy. */
 const Sound = (() => {
-  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, held = false, where = 'belfry', ready = false, unpacked = false, failed = false, want = [], getTime = () => 0, getBand = () => null;
+  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, held = false, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null;
   let tone = null, weight = 0;                             // weight: how many decibels the deep notes of every bell are lifted
   const LOUD = 1.25;                                       // the samples are kept near full scale; this is their place in the mix
   const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley'], SET = { stairs: 'stairs' };
-  const echoCode = document.getElementById('echo').textContent, PACK = JSON.parse(document.getElementById('bellmap').textContent);
-  const check = () => { if (!ready && unpacked && KINDS.every(k => echoes[k])) { ready = true; want.splice(0).forEach(f => f()); } };
+  const echoCode = document.getElementById('echo').textContent, setOf = kind => SET[kind] || 'belfry';
+  let echoed; const echoing = new Promise(f => { echoed = f; }), check = () => { if (KINDS.every(k => echoes[k])) echoed(); };
   const echoHere = () => { const el = document.createElement('script'); el.textContent = echoCode; document.head.append(el); for (const kind of KINDS) echoes[kind] = placeEcho(kind, RATE); check(); };   // no workers allowed
   try {
     const job = `;for (const kind of ${JSON.stringify(KINDS)}) { const echo = placeEcho(kind, ${RATE}); postMessage({ kind, echo }, echo.map(h => h.buffer)); }`;
@@ -16,22 +16,25 @@ const Sound = (() => {
     worker.onmessage = e => { echoes[e.data.kind] = e.data.echo; check(); };
     worker.onerror = e => { e.preventDefault(); worker.terminate(); echoHere(); };
   } catch { echoHere(); }
+  // A set of bells is a script, because a page opened straight from a folder may load a script but may not fetch a file. It puts its pack in BELLS.
+  const packs = window.BELLS ||= {}, fetchPack = name => packs[name] ? Promise.resolve() : new Promise((yes, no) => { const el = document.createElement('script'); el.src = `sounds/${name}.js`; el.onload = yes; el.onerror = no; document.head.append(el); });
   // unpack the bells: a click near the start of the file shows exactly where this browser's decoder has put things
-  const unpack = async () => {
-    const raw = Uint8Array.from(atob(document.getElementById('belldata').textContent.trim()), c => c.charCodeAt(0)).buffer;
+  const unpack = async name => {
+    await fetchPack(name); const pack = packs[name], raw = Uint8Array.from(atob(pack.data), c => c.charCodeAt(0)).buffer;
     const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, desk = new Off(1, 1, RATE);
     const all = (await new Promise((yes, no) => { const p = desk.decodeAudioData(raw, yes, no); p?.then?.(yes, no); })).getChannelData(0);
     let top = 0; for (let i = 0; i < RATE * .4; i++) top = Math.max(top, Math.abs(all[i]));
     let a = 0; while (Math.abs(all[a]) < top / 2) a++; let z = a; while (Math.abs(all[z]) >= top / 2) z++;
-    const slip = Math.round((a + z) / 2) - (PACK.click + 20);
-    PACK.spots.forEach(([set, bell, back, at, n]) => {
+    const slip = Math.round((a + z) / 2) - (pack.click + 20), set = [];
+    pack.spots.forEach(([bell, back, at, n]) => {
       const b = desk.createBuffer(1, n, RATE), d = b.getChannelData(0); d.set(all.subarray(at + slip, at + slip + n)); for (let i = 0; i < 300; i++) d[n - 1 - i] *= i / 300;
-      ((sets[set] ||= [])[bell] ||= [[], []])[back].push(b);                               // a few different blows for each stroke of each bell
+      (set[bell] ||= [[], []])[back].push(b);                                              // a few different blows for each stroke of each bell
     });
-    unpacked = true; check();
+    await echoing; sets[name] = set; delete packs[name];
   };
-  unpack().catch(() => { failed = true; want.splice(0).forEach(f => f(true)); });
-  const whenReady = f => ready ? f() : failed ? f(true) : want.push(f);
+  const loads = {}, load = name => loads[name] ||= unpack(name).then(() => { failed = false; }, e => { delete loads[name]; failed = true; throw e; });      // a set that wouldn't load can be asked for again
+  const isReady = () => !!sets[setOf(wish)];
+  const whenReady = f => { if (isReady()) { where = wish; f(); } else { const kind = wish; load(setOf(kind)).then(() => kind === wish ? (where = kind, f()) : whenReady(f), () => f(true)); } };
 
   const buffer = (channels, rate = RATE) => { const b = ctx.createBuffer(channels.length, channels[0].length, rate); channels.forEach((c, k) => b.copyToChannel(c, k)); return b; };
   // an echo has to be at the device's own rate, which is often 48,000 rather than 44,100
@@ -60,12 +63,15 @@ const Sound = (() => {
     leave.connect(out); return { enter, leave };
   };
   const stand = kind => {
-    where = kind; if (!ctx) return;
+    wish = kind; if (!ctx) { where = kind; return; }
+    if (!isReady()) { load(setOf(kind)).then(() => { if (wish === kind) stand(kind); }, () => {}); return; }      // stay where we are until the other bells arrive
+    where = kind;
     halls[kind] ||= hall(kind);
     const t = ctx.currentTime;
     for (const k in halls) { const h = halls[k], here = k === kind; if (here) bus.connect(h.enter); h.leave.gain.cancelScheduledValues(t); h.leave.gain.setTargetAtTime(here ? 1 : 0, t, .25); if (!here) setTimeout(() => { if (where !== k) try { bus.disconnect(h.enter); } catch { /* already gone */ } }, 1500); }
   };
 
+  let rung = 0;                                            // if bells are tapped while they're still loading, only the last one sounds
   const weigh = w => { weight = w; if (!tone) return; tone[0].gain.value = Math.pow(10, -.2 * w / 20); tone[1].gain.value = w; tone[2].gain.value = -.5 * w; };
 
   const open = () => {
@@ -85,7 +91,7 @@ const Sound = (() => {
   };
   const pick = (takes, u) => takes[Math.floor(u * takes.length)];
   const blow = (b, back, at, level = 1, take = 0) => {
-    const s = node('BufferSource', { buffer: pick(sets[SET[where] || 'belfry'][b][back], take) }), g = node('Gain', { gain: level * LOUD }), e = epoch;
+    const s = node('BufferSource', { buffer: pick(sets[setOf(where)][b][back], take) }), g = node('Gain', { gain: level * LOUD }), e = epoch;
     if (where === 'outside') { g.gain.setValueAtTime(level * LOUD, at + .04); g.gain.setTargetAtTime(level * LOUD * .35, at + .04, .7); }   // at a distance the hum is soon lost: set so the blows stand out as they do in the recording from outside
     chain(s, g, e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); g.disconnect(); };
   };
@@ -109,12 +115,13 @@ const Sound = (() => {
 
   return {
     clock: (f, g) => { getTime = f; getBand = g; },
-    get on() { return on; }, get ready() { return ready; }, get failed() { return failed; },
+    get on() { return on; }, get ready() { return isReady(); }, get failed() { return failed; },
     start: then => { open(); ctx.resume(); whenReady(no => { if (no) { then && then(); return; } fit(); fresh(); on = true; clearInterval(timer); timer = setInterval(book, 200); ctx.resume().then(book); then && then(); }); },
     stop: () => { on = false; clearInterval(timer); if (epoch) fresh(); },
     hold: h => { held = h; if (h && on && ctx) fresh(); },
     jumped: () => { if (on && ctx) { fresh(); book(); } },
-    ring: b => { open(); ctx.resume(); whenReady(no => { if (no) return; fit(); if (!epoch) fresh(); blow(b, 0, ctx.currentTime + .01, 1); }); },
+    warm: () => { load(setOf(wish)).catch(() => {}); },
+    ring: b => { open(); ctx.resume(); const turn = ++rung; whenReady(no => { if (no || turn !== rung) return; fit(); if (!epoch) fresh(); blow(b, 0, ctx.currentTime + .01, 1); }); },
     stand, weigh, get where() { return where; }, get context() { return ctx; }
   };
 })();

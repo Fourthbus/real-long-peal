@@ -59,7 +59,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <header id="hero">
-  <canvas id="land" role="img" aria-label="The tower of Great St Mary’s, Cambridge, under the sky as it is now, painted in the colours of its 1788 peal board and set in a gilt frame. The church and the market are to the left, King’s College Chapel and the Senate House to the right. The tower is cut open: thirteen black and gold bells on gilded wheels hang in three rows above an oak-panelled ringing chamber hung with peal boards, where ropes with maroon sallies rise and fall by themselves and a ginger cat sleeps on a bench."></canvas>
+  <canvas id="land" role="img" aria-label="The tower of Great St Mary’s, Cambridge, under the sky as it is now, painted in the colours of its 1788 peal board and set in a gilt frame. The church and the market are to the left, King’s College Chapel and the Senate House to the right. The tower is cut open: thirteen black and gold bells on gilded wheels hang in three rows above an oak-panelled ringing chamber hung with peal boards, where ropes with maroon sallies rise and fall by themselves and Peal, a small toy carrot, is asleep on one of two old oak stools in the corner. The ropes of bells that aren’t being rung are tied up."></canvas>
   <canvas id="works" aria-hidden="true"></canvas>
   <div id="words">
     <h1 class="sr">The Real Long Peal</h1><p class="sr" id="lede"></p>
@@ -233,7 +233,7 @@ details{grid-column:1/-1}summary{cursor:pointer;min-height:44px;display:flex;ali
 </style>
 <footer id="dado" class="band"><div class="in">
     <p>This grew out of <a href="https://github.com/willh258-stack/the-long-peal">The Long Peal</a>, which Claude, Anthropic’s AI, made over Christmas 2026. That one rings every order there is and takes thirty-eight years. This one rings what ringers ring. <a href="https://github.com/Fourthbus/real-long-peal">The code is on GitHub.</a></p>
-    <p>The colours, the gilt frame and the bells are drawn after the peal board in the ringing room at Great St Mary’s, as shown in <a href="https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf" target="_blank" rel="noopener">Frank King’s notes on its construction and conservation</a> (2011). The ringing chamber is drawn from a photograph, and the tower and the buildings round it from descriptions, much simplified. The methods are the Central Council’s own list. Every source is listed with the code. The sun, moon and brighter stars are where they are over Cambridge now. Nothing is running anywhere else: a saved copy of this page will ring just as well.</p>
+    <p>The colours, the gilt frame and the bells are drawn after the peal board in the ringing room at Great St Mary’s, as shown in <a href="https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf" target="_blank" rel="noopener">Frank King’s notes on its construction and conservation</a> (2011). The ringing chamber is drawn from a photograph, and the tower and the buildings round it from descriptions, much simplified. The methods are the Central Council’s own list. Every source is listed with the code. The sun, moon and brighter stars are where they are over Cambridge now. Nothing is running anywhere else: it all happens in your browser.</p>
     <details><summary>The program that checked every peal</summary><button class="btn" id="copy" type="button">Copy the program</button><pre id="code"><!--CODE--></pre></details>
 </div></footer>
 
@@ -241,9 +241,7 @@ details{grid-column:1/-1}summary{cursor:pointer;min-height:44px;display:flex;ali
 <script type="text/plain" id="echo">
 <!--ECHO-->
 </script>
-<script type="application/json" id="bellmap"><!--BELLMAP--></script>
-<script type="text/plain" id="belldata"><!--BELLS--></script>
-<script>
+<!--BELLS--><script>
 <!--SCRIPTS-->
 </script>
 </body>

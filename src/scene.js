@@ -269,8 +269,8 @@ const Scene = (() => {
     // black boards lettered in gold, and framed papers
     board(g, -128, -204, 66, 92); board(g, 62, -204, 66, 92); board(g, 146, -204, 76, 70); roundBoard(g, -186, -160, 36, 44); paper(g, -48 - 14 - 78, -104, 26, 32); paper(g, 66, -104, 27, 33); paper(g, 103, -104, 22, 27);
     peal1788(g, -50, -207, 100, 134);
-    // a blue carpet, and a bench along the wall
-    box(g, -IN, -9, IN * 2, 9, css(hex('#45597f'))); box(g, -IN, -10, IN * 2, 2, css(hex('#5b709a'))); box(g, -96, -36, 206, 6, css(hex('#6e4429'))); for (const x of [-90, 2, 98]) box(g, x, -30, 6, 21, dark);
+    // a maroon carpet, and a bench along the wall
+    box(g, -IN, -9, IN * 2, 9, css(hex('#561c2a'))); box(g, -IN, -10, IN * 2, 2, css(hex('#74303f'))); box(g, -86, -36, 196, 6, css(hex('#6e4429'))); for (const x of [-80, 9, 98]) box(g, x, -30, 6, 21, dark);
     furniture(g);
   };
   const peal1788 = (g, x, y, w, h) => {
@@ -286,15 +286,34 @@ const Scene = (() => {
   const board = (g, x, y, w, h) => { box(g, x - 3, y - 3, w + 6, h + 6, css(hex('#b98a35'))); box(g, x - 1.5, y - 1.5, w + 3, h + 3, css(hex('#2a1c14'))); box(g, x, y, w, h, css(hex('#14171a'))); g.strokeStyle = css(hex('#d8a83e')); g.lineWidth = 1.2; g.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7); g.beginPath(); for (const [a, b, c] of [[x + 3.5, y + h - 3.5, 1], [x + w - 3.5, y + h - 3.5, -1]]) { g.moveTo(a, b - 15); g.quadraticCurveTo(a + c * 3, b - 3, a + c * 15, b); g.moveTo(a + c * 9, b - 8); g.arc(a + c * 6, b - 8, 3, 0, TAU); } g.stroke(); lines(g, x, y, w, h, Math.floor(h / 9)); };
   const roundBoard = (g, x, y, rx, ry) => { for (const [d, c] of [[3, '#b98a35'], [0, '#14171a']]) { g.fillStyle = css(hex(c)); g.beginPath(); g.ellipse(x, y, rx + d, ry + d, 0, 0, TAU); g.fill(); } g.save(); g.beginPath(); g.ellipse(x, y, rx - 5, ry - 6, 0, 0, TAU); g.clip(); lines(g, x - rx + 4, y - ry + 4, rx * 2 - 8, ry * 2 - 2, 8); g.restore(); };
   const paper = (g, x, y, w, h) => { box(g, x - 2.5, y - 2.5, w + 5, h + 5, css(hex('#8a6038'))); box(g, x, y, w, h, css(hex('#e9e4d0'))); g.fillStyle = css(hex('#9aa39a')); for (let k = 0; k < 7; k++) g.fillRect(x + w * .2, y + 5 + k * (h - 9) / 7, w * .6, .9); };
+  // one of the ringing chamber's old joint stools, a little lighter than the real ones so that they show against the panels: a carved rail, turned legs and a stretcher all round
+  const stool = (g, x) => {
+    const wood = css(hex('#70492f')), deep = css(hex('#291a14')), lit = css(hex('#94683f')), mid = css(hex('#835838'));
+    const leg = (a, foot, c, shine) => { g.fillStyle = c; g.fillRect(a - 2.6, -34, 5.2, 13); g.fillRect(a - 2.6, foot - 9, 5.2, 5.5); g.beginPath(); for (const [y, rx, ry] of [[-20.2, 2.7, 1.1], [-17, 2.1, 2.4], [-13.4, 2.9, 1.9]]) g.ellipse(a, y + foot + 4, rx, ry, 0, 0, TAU); g.ellipse(a, foot - 1.8, 2.6, 2, 0, 0, TAU); g.fill(); if (shine) { g.fillStyle = lit; g.fillRect(a - 1.7, -21, .9, foot + 13); g.fillRect(a - 1.7, foot - 8, .9, 3.6); } };
+    g.save(); g.translate(x, -5); g.scale(.84, .84); g.fillStyle = 'rgba(16,20,40,.35)'; g.beginPath(); g.ellipse(1, -3, 26, 3, 0, 0, TAU); g.fill();
+    for (const a of [-13, 13]) leg(a, -6, deep); box(g, -13, -12.5, 26, 2.4, deep);
+    for (const a of [-18, 18]) leg(a, -2, wood, true); box(g, -18, -9.6, 36, 3.2, wood); box(g, -15.4, -9.6, 30.8, .9, lit);
+    box(g, -20, -36, 40, 11, wood); g.strokeStyle = deep; g.lineWidth = 1.1; g.beginPath(); for (let k = 0; k < 5; k++) { const a = -14 + k * 7; g.moveTo(a - 3, -26.6); g.arc(a, -26.6, 3, Math.PI, TAU); g.moveTo(a, -26.6); g.lineTo(a, -28.4); } g.stroke(); box(g, -20, -25.6, 40, .9, mid);
+    box(g, -23, -39.5, 46, 4.2, mid); box(g, -23, -39.5, 46, 1.3, lit); box(g, -21.5, -35.3, 43, 1, deep); g.restore();
+  };
+  // Peal the carrot, the band's mascot, after a crocheted one: a soft toy asleep on a stool in the corner, behind the ropes
+  const mascot = (g, x) => {
+    const skin = css(hex('#b25f38')), shade = css(hex('#94492f')), ink = css(hex('#321a13')), leaf = css(hex('#66805a')), dim = css(hex('#4f6547'));
+    stool(g, x); g.save(); g.translate(x, -38.2); g.lineCap = 'round';
+    // the greenery: a few thin stems, each with small leaflets along it, flopping over the edge of the stool
+    for (const [c, stems] of [[dim, [[19, -9, 27, -14, 31, -7], [19, -7, 25, -6, 26.5, 7]]], [leaf, [[19, -8.500, 28, -10, 30, 2], [19, -7, 22.500, -4, 21.800, 5]]]]) for (const [ax, ay, bx, by, cx2, cy2] of stems) {
+      g.strokeStyle = g.fillStyle = c; g.lineWidth = 1.1; g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo(bx, by, cx2, cy2); g.stroke(); g.beginPath();
+      for (const u of [.42, .62, .82, 1]) { const v = 1 - u, x = v * v * ax + 2 * v * u * bx + u * u * cx2, y = v * v * ay + 2 * v * u * by + u * u * cy2, a = Math.atan2(v * (by - ay) + u * (cy2 - by), v * (bx - ax) + u * (cx2 - bx)); for (const d of u === 1 ? [0] : [-.95, .95]) { const q = a + d, r = u === 1 ? 1.900 : 1.700; g.moveTo(x, y); g.ellipse(x + Math.cos(q) * r, y + Math.sin(q) * r, r, .85, q, 0, TAU); } } g.fill();
+    }
+    const body = new Path2D('M-21 -1.200C-13 -7 -4 -14.500 8 -15C16 -15.300 20.500 -12 20.500 -7C20.500 -2 17 0 11 0L-17 0Q-20.500 0 -21 -1.200Z');
+    g.fillStyle = skin; g.fill(body); g.save(); g.clip(body); g.fillStyle = shade; g.fill(new Path2D('M-22 0Q0 -6 13 -3.500Q18 -3 21 -7L21 2L-22 2Z')); g.fillRect(-9, -9.500, 1.1, 4.500); g.fillRect(-3.500, -13, 1.1, 4.500); g.restore();
+    g.strokeStyle = shade; g.lineWidth = 2.4; g.stroke(new Path2D('M5 -4.500Q3.500 -.5 4 4.800M5 -13.200Q2.500 -11.500 -.5 -11'));               // the arms, just below the smile: one hangs over the edge
+    g.strokeStyle = ink; g.lineWidth = .95; g.stroke(new Path2D('M14.200 -12.300Q12.700 -10.900 14.200 -9.500M14.200 -6.900Q12.700 -5.500 14.200 -4.100M10.300 -11Q8 -8.200 10.300 -5.400'));       // fast asleep, and smiling
+    g.restore();
+  };
   const furniture = g => {
     const oak = css(hex('#b57a45')), dark = css(hex('#7a4b33'));
-    box(g, -214, -34, 112, 7, oak); box(g, -207, -27, 7, 27, dark); box(g, -116, -27, 7, 27, dark);
-    // a cat, asleep: it has heard worse
-    const fur = css(hex('#e8893a')), pale = css(hex('#ffd9a0')), line = css(hex('#8a3f22'));
-    g.fillStyle = fur; g.beginPath(); g.moveTo(-196, -34); g.bezierCurveTo(-204, -58, -176, -66, -158, -60); g.bezierCurveTo(-136, -56, -134, -40, -140, -34); g.closePath(); g.fill();
-    g.beginPath(); g.ellipse(-187, -44, 13, 10.5, -.15, 0, TAU); g.fill(); poly(g, [[-198, -49], [-198, -61], [-190, -53]], fur); poly(g, [[-186, -54], [-179, -61], [-177, -49]], fur);
-    g.strokeStyle = pale; g.lineWidth = 6.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-141, -40); g.quadraticCurveTo(-150, -34, -172, -37); g.stroke();
-    g.strokeStyle = line; g.lineWidth = 1.5; for (const x of [-193, -184]) { g.beginPath(); g.arc(x, -46, 2.6, .2, Math.PI - .2); g.stroke(); } for (const x of [-166, -158, -150]) { g.beginPath(); g.moveTo(x, -61); g.lineTo(x + 2, -53); g.stroke(); }
+    mascot(g, -187); stool(g, -132);
     // the tenor is rung standing on a box
     box(g, 158, -14, 50, 14, oak); box(g, 158, -14, 50, 3.5, dark);
   };
@@ -327,12 +346,20 @@ const Scene = (() => {
     g.fillStyle = '#4a2c12'; g.beginPath(); g.roundRect(-u * .22, -u * .1, u * .44, u * .2, u * .05); g.fill(); g.fillStyle = '#d9a441'; g.beginPath(); g.arc(0, 0, u * .055, 0, TAU); g.fill();
     g.restore();
   };
+  // A rope that isn't wanted is tied up clear of the floor, the way they do it at Great St Mary's: the slack is gathered into
+  // long loops and pushed through a hitch in the rope, which leaves an eye above the knot. In the books it's the bell ringer's knot.
+  const tied = (g, x, end) => {
+    const y = end + 25, loops = new Path2D(`M${x} ${end - 2}L${x} ${y - 4}M${x - 1} ${y}C${x - 9} ${y - 9} ${x - 5} ${y - 17} ${x + .5} ${y - 17}C${x + 6} ${y - 17} ${x + 9} ${y - 9} ${x + 1} ${y}M${x - 1} ${y}C${x - 9} ${y + 10} ${x - 9} ${y + 31} ${x - 3.5} ${y + 31}C${x + 1} ${y + 31} ${x + 1} ${y + 14} ${x} ${y}M${x + 1} ${y}C${x + 8} ${y + 9} ${x + 7} ${y + 25} ${x + 3.5} ${y + 25}C${x + 1} ${y + 25} ${x + 1.5} ${y + 12} ${x} ${y}`);
+    g.lineWidth = 2; g.stroke(loops); g.lineWidth = 3; g.beginPath(); g.moveTo(x - 3.6, y - 1.8); g.lineTo(x + 3.6, y + .2); g.moveTo(x - 3.2, y + 2); g.lineTo(x + 3.2, y + 3.6); g.stroke(); g.lineWidth = 2.4;
+    g.strokeStyle = '#8f7547'; g.lineWidth = .8; g.beginPath(); g.moveTo(x - 3.6, y + .5); g.lineTo(x + 3.6, y + 2.1); g.stroke();
+  };
   const sally = (g, k, st) => {
     const { x } = BELLS[k], pull = Math.abs(st.turn[k] - GARTER) - GARTER, y = -112 - pull / (TAU - 2 * GARTER) * 78;
     const rope = '#c9ab74'; g.strokeStyle = rope; g.lineWidth = 2.4; g.lineCap = 'butt';
-    g.save(); if (st.idle[k]) g.globalAlpha = HANG[k] === 13 ? .85 : .45; g.beginPath(); g.rect(-IN, -ROOM + 3, IN * 2, ROOM); g.clip();
+    g.save(); g.beginPath(); g.rect(-IN, -ROOM + 3, IN * 2, ROOM); g.clip();
     g.beginPath(); g.moveTo(x, -ROOM); g.lineTo(x, y); g.stroke();
-    const end = y + 52, foot = Math.min(-7, end + 58); g.beginPath(); g.moveTo(x, end - 2); g.lineTo(x, foot - 8); g.bezierCurveTo(x, foot + 4, x + 9, foot + 4, x + 9, foot - 8); g.lineTo(x + 7, Math.max(end + 14, foot - 40)); g.stroke();
+    const end = y + 52;
+    if (st.idle[k]) tied(g, x, end); else { const foot = Math.min(-7, end + 58); g.beginPath(); g.moveTo(x, end - 2); g.lineTo(x, foot - 8); g.bezierCurveTo(x, foot + 4, x + 9, foot + 4, x + 9, foot - 8); g.lineTo(x + 7, Math.max(end + 14, foot - 40)); g.stroke(); }
     const w = 11, h = 56; g.beginPath(); g.moveTo(x - 1.5, y - 4); g.quadraticCurveTo(x - w / 2, y - 2, x - w / 2, y + 7); g.lineTo(x - w / 2, y + h - 9); g.quadraticCurveTo(x - w / 2, y + h - 1, x - 1.5, y + h); g.lineTo(x + 1.5, y + h); g.quadraticCurveTo(x + w / 2, y + h - 1, x + w / 2, y + h - 9); g.lineTo(x + w / 2, y + 7); g.quadraticCurveTo(x + w / 2, y - 2, x + 1.5, y - 4); g.closePath(); g.save(); g.clip();
     // Great St Mary's sallies are maroon; the 6 flat's is striped maroon, maroon, black in equal thirds
     g.fillStyle = '#8f2350'; g.fillRect(x - w, y - 6, w * 2, h + 8); if (HANG[k] === 13) for (let q = -1; q < 4; q++) poly(g, [[x - w, y + 14 + q * 15], [x + w, y + 6 + q * 15], [x + w, y + 11 + q * 15], [x - w, y + 19 + q * 15]], '#120d12');

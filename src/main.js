@@ -318,7 +318,7 @@
       const began = new Date(real() - (run.on || !fresh ? e : -PAUSE)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
       $('boardwhen').innerHTML = `Great St Mary’s, Cambridge<br>${began}`;
     }
-    $('wait').textContent = Sound.failed ? 'Your browser couldn’t unpack the bells, so this will be silent.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
+    $('wait').textContent = Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
     $('when').textContent = stamp(e); $('hms').textContent = ph === 'changes' ? (v => v ? `Pace ${v > 0 ? '+' : '−'}${Math.abs(v)}%` : 'Average pace')(-Math.round(100 * band.pace(i))) : `into the ${noun()}`;
     const call = ph === 'changes' && run.on ? near(i) : ''; $('change').className = call ? 'call' : '';
     $('change').textContent = call ? call + '!' : ph === 'before' ? 'Look to' : ph === 'rounds' ? 'Rounds' : ph === 'changes' ? `Change ${say(Math.max(1, i))}` : 'That’s all'; $('of').textContent = ph === 'before' ? 'is the call before they start' : ph === 'rounds' ? 'until the call of “Go”' : ph === 'changes' ? `of ${say(peal.total)}` : 'is the call when it comes round';
@@ -328,9 +328,10 @@
   const heard = () => { lastPhase = ''; tell(elapsed()); };
   const go = () => { if (phase(run.from) === 'stood') run.from = opening(); if (!run.on) { run.on = true; run.since = real(); } changed(); };
   const listen = want => {
-    if (want) { if (!run.on && Sound.ready) go(); if (!Sound.on) { if (!Sound.ready) $('listen').textContent = 'Unpacking the bells…'; Sound.start(() => { if (!run.on) go(); heard(); }); } }
+    if (want) { if (!run.on && Sound.ready) go(); if (!Sound.on) { if (!Sound.ready) $('listen').textContent = 'Fetching the bells…'; Sound.start(() => { if (!run.on) go(); heard(); }); } }
     else { run.from = elapsed(); run.on = false; Sound.stop(); keep.set('at', run.from); changed(); }
   };
+  for (const id of ['listen', 'ringit']) for (const how of ['pointerenter', 'focus']) $(id).addEventListener(how, Sound.warm, { once: true });      // a head start
   $('listen').onclick = () => listen(!(run.on && Sound.on)); $('back').onclick = () => visit(opening());
   $('other').onclick = () => $('peals').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
   $('jumps').addEventListener('click', ev => { const j = ev.target.dataset.jump; if (!j) return; const i = rowNow(elapsed()); if (j === 'start') visit(opening()); else goRow(j === 'half' ? Math.floor(peal.total / 2) : j === 'end' ? peal.total - Math.round(60 / wants.row) : ((peal.marks.find(m => m.row > i + 5) || peal.marks[0] || { row: 5 }).row - 5)); });

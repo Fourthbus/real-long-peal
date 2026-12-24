@@ -8,7 +8,7 @@ Choose the bells and the method, and hear it rung, blow by blow, by a band that 
 - **23,655 methods,** all those on three to twelve bells in the Central Council's library, with a search.
 - **Sixteen published compositions,** from an extent of Plain Bob Minor to the longest peal ever rung on twelve bells. For most other methods the page works out a peal, a quarter peal or a shorter touch itself.
 - **Human ringing.** Blows land a little early or late, each ringer has habits, everyone listens to the bell in front, and the pace drifts. Every bit of that can be adjusted.
-- **A peal board come to life.** The colours, gilt frame and black-and-gold bells come from the [1788 peal board](https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf) at Great St Mary's. Inside the frame, the tower of Great St Mary's is cut open and its bells swing full circle, pulled by ropes with maroon sallies. The 6 flat's is striped maroon and black, two parts to one.
+- **A peal board come to life.** The colours, gilt frame and black-and-gold bells come from the [1788 peal board](https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf) at Great St Mary's. Inside the frame, the tower of Great St Mary's is cut open and its bells swing full circle, pulled by ropes with maroon sallies. The 6 flat's is striped maroon and black, two parts to one. Peal the carrot, the mascot, is asleep on one of the chamber's old oak stools. The ropes of bells left out of the ringing are tied up.
 - **Cambridge round it.** The church and the market are to the left, King's College Chapel and the Senate House to the right.
 - **The real sky.** The sun, moon, brighter stars and seasons are worked out for Cambridge at this minute. You can also pick morning, afternoon, dusk or night.
 - **Go anywhere** in the peal: tap a row, a lead or a call.
@@ -103,7 +103,7 @@ The echoes are made by the page. What was measured and what was judged:
 
 [`bells/analysis`](bells/analysis) has the method and the figures.
 
-**To use a recording of a bell instead,** replace its files in [`bells/belfry/`](bells/belfry) (the treble's are `01-hand1.flac`, `01-hand2.flac`, `01-back1.flac` and `01-back2.flac`; one of each stroke is enough), with the click at the very start, then run `python3 bells/pack.py` and `python3 build.py`.
+**To use a recording of a bell instead,** replace its files in [`bells/belfry/`](bells/belfry) (the treble's are `01-hand1.flac`, `01-hand2.flac`, `01-back1.flac` and `01-back2.flac`; one of each stroke is enough), with the click at the very start, then run `python3 bells/pack.py`.
 
 ## Flying a flag
 
@@ -111,7 +111,7 @@ The flagpole is bare unless the day is listed at the top of [`src/flags.js`](src
 
 ## Building it
 
-`index.html` is one self-contained file. To rebuild it from `src/`, run `python3 build.py`.
+`index.html` holds everything except the sound of the bells. That's in [`sounds/`](sounds), one file for the belfry and one for the staircase, and each is loaded the first time it's needed. To rebuild the page from `src/`, run `python3 build.py`. `python3 build.py whole` also makes `whole.html`, a single large file with the bells inside.
 
 ## Where it came from
 
@@ -124,6 +124,7 @@ This grew out of [The Long Peal](https://github.com/willh258-stack/the-long-peal
 - Frank H. King, [*The 1788 Peal Board. The Restored Peal Board: Some Notes on its Construction and Conservation*](https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf), The University Church of Saint Mary the Great, Cambridge, February 2011. The gilt frame, the carved border of the panels, the trefoils, the black and gold lettering panel and the twelve graded bells follow the board it describes, and so does the 1788 entry in the page's timeline. King calls the board's ground light blue; it's sage green in a recent photograph, and here. Everything is redrawn in code, and nothing is copied from the photographs.
 
 - A photograph of the ringing chamber, supplied by this repository's owner, for the panelling, the peal boards, the door, the carpet and the maroon sallies. It was only looked at: it isn't in the page or the repository.
+- [Bell Ringer's Knot](https://knots3d.com/en/bell-ringers-knot), Knots 3D: number 1147 in *The Ashley Book of Knots*, the half sheepshank that keeps a rope off the floor when its bell isn't in use. The tied ropes are drawn from that and from photographs of the ropes at Great St Mary's.
 - Historic England, [Church of St Mary the Great, list entry 1126084](https://historicengland.org.uk/listing/the-list/list-entry/1126084), for the four-stage tower with its polygonal corner turrets.
 - Greater Cambridge Shared Planning, [*King's Parade / Senate House Hill*](https://www.greatercambridgeplanning.org/media/blfjfm4s/king-s-parade-senate-house-hill.pdf), for what stands round the church. The buildings are simplified, and moved closer together than they are.
 

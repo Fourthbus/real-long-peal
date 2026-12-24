@@ -1,5 +1,5 @@
 """Puts the page together: src/ in, one self-contained index.html out."""
-import base64, gzip, html, pathlib
+import base64, gzip, html, pathlib, sys
 
 here = pathlib.Path(__file__).parent
 src = lambda name: (here / 'src' / name).read_text(encoding='utf8')
@@ -22,9 +22,12 @@ page = src('page.html')
 page = page.replace('/*FONTS*/', fonts.strip())
 page = page.replace('<!--CODE-->', html.escape((here / 'check/prove.js').read_text().rstrip(), quote=False))
 page = page.replace('<!--ECHO-->', src('echo.js').rstrip())
-page = page.replace('<!--BELLMAP-->', (here / 'bells/bells.json').read_text())
-page = page.replace('<!--BELLS-->', base64.b64encode((here / 'bells/bells.mp3').read_bytes()).decode())
 page = page.replace('<!--METHODS-->', base64.b64encode(gzip.compress((here / 'src/methods.txt').read_bytes(), 9, mtime=0)).decode())
 page = page.replace('<!--SCRIPTS-->', '\n'.join(src(n + '.js').rstrip() + '\n' for n in ('peal', 'library', 'find', 'human', 'sky', 'board', 'flags', 'scene', 'sound', 'main')).rstrip())
-(here / 'index.html').write_text(page, encoding='utf8')
-print('index.html', len(page.encode()) // 1024, 'KB')
+def write(name, page):
+    (here / name).write_text(page, encoding='utf8')
+    print(name, len(page.encode()) // 1024, 'KB')
+write('index.html', page.replace('<!--BELLS-->', ''))
+# python3 build.py whole also makes whole.html, with the bells inside it, to send to someone as a single file
+if 'whole' in sys.argv:
+    write('whole.html', page.replace('<!--BELLS-->', ''.join(f'<script>{(here / "sounds" / (n + ".js")).read_text()}</script>\n' for n in ('belfry', 'stairs'))))
