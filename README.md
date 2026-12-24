@@ -4,7 +4,7 @@
 
 A web page that rings church bells. Choose the bells and a method, and it works out every row and rings it, blow by blow, on the twelve bells and 6 flat of a made-up church tower. The tower and its band are fictional; the sounds, the look and the methods come from the real things listed under Sources.
 
-[![Cambridge Surprise Maximus on 28 February: a church tower flying the rainbow flag, cut open, with bells on wheels above the ringing chamber and the church clock between them](preview.png)](https://fourthbus.github.io/real-long-peal/)
+[![Cambridge Surprise Maximus on 28 February: a church tower flying the rainbow flag, cut open, with bells on wheels above the ringing chamber and the church clock between them](cambridge-28-february.png)](https://fourthbus.github.io/real-long-peal/)
 
 ## What it does
 
@@ -61,7 +61,7 @@ node check/library.js         # reads every method and rings a spread of the cal
 
 **Replace a bell's sound.** Put mono 44,100 Hz FLAC files in [`bells/belfry/`](bells/belfry), named by bell, stroke and take, such as `01-hand1.flac` and `01-back1.flac`. The clapper must strike at the very start. Then run `python3 bells/pack.py`. [`bells/analysis`](bells/analysis) has the scripts that made the present ones.
 
-**Fly a flag.** The days are listed at the top of [`src/flags.js`](src/flags.js), and the pole is bare on any other day. Add a line such as `['25 December', 'ely'],` or `['Easter + 39', 'ely'],` and rebuild. When two lines fit the same day, the upper one flies. Degree days and the King's official birthday change every year, so add those with their year. Add `?flag=ely` to the page's address to see a flag on any day. The flag moves at eight pictures a second, and turns to a new random direction every twenty seconds. It keeps still for readers who have asked their computer for less motion.
+**Fly a flag.** The days are listed at the top of [`src/flags.js`](src/flags.js), and the pole is bare on any other day. The flag goes up at dawn and comes down at dusk by the sun in the picture, when it is six degrees below the horizon, so the pole is bare at night. Add a line such as `['25 December', 'ely'],` or `['Easter + 39', 'ely'],` and rebuild. When two lines fit the same day, the upper one flies. Degree days and the King's official birthday change every year, so add those with their year. Add `?flag=ely` to the page's address to see a flag on any day, and if it's dark, pick morning or afternoon light. The flag moves at eight pictures a second, and turns to a new random direction every twenty seconds. It keeps still for readers who have asked their computer for less motion.
 
 **Add a flag.** Put an SVG in [`flags/`](flags), drawn 100 wide and 60 high with the pole on the left, and made only of filled paths. Its file name is the name to use in `src/flags.js`.
 

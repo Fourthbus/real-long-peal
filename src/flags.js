@@ -9,8 +9,8 @@
      ['last day of February', 'rainbow'],
      ['25 December to 6 January', 'ely'],       from one day to another, both included
    Put 'half' at the end of a line to fly the flag at half-mast: ['12 May 2027', 'union', 'half'].
-   The date is the one in Cambridge. To look at a flag on any day, put ?flag=ely at the end of the page's address,
-   before any #; ?flag=none takes it down. */
+   The date is the one in Cambridge, and a flag only flies from dawn to dusk. To look at one on any day, put ?flag=ely at
+   the end of the page's address, before any #; ?flag=none takes it down. */
 const Flags = (() => {
   const DAYS = [
     // feasts of the Church, and the patronal festival

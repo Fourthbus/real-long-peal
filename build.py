@@ -45,4 +45,6 @@ def write(name, page):
 write('index.html', page.replace('<!--BELLS-->', ''))
 # python3 build.py whole also makes whole.html, with the bells inside it, to send to someone as a single file
 if 'whole' in sys.argv:
+    icon = 'data:image/svg+xml;base64,' + base64.b64encode((here / 'tower.svg').read_bytes()).decode()
+    page = re.sub(r'<link rel="(?:apple-touch-)?icon"[^>]*>\n', '', page).replace('<meta name="theme-color"', f'<link rel="icon" href="{icon}">\n<meta name="theme-color"')
     write('whole.html', page.replace('<!--BELLS-->', ''.join(f'<script>{(here / "sounds" / (n + ".js")).read_text()}</script>\n' for n in ('belfry', 'stairs'))))

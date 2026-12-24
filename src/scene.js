@@ -290,12 +290,13 @@ const Scene = (() => {
     for (const { a, z, j, there } of STONES) if (there) { const y = -(ROOM + BEAM) - (j + 1) * COURSE; box(g, a, y, z - a, COURSE, css(mix(dim, stone, .55))); box(g, a, y, z - a - .9, COURSE - .9, css(mix(stone, rand(a + j) > .5 ? pale : dim, rand(a * 3 + j) * .22))); }
   };
   const pole = (g, x, y) => { box(g, x - 2, y - 128, 4, 128, css(L.tint('#f0ead8'))); g.fillStyle = Board.GILT; g.beginPath(); g.arc(x, y - 130, 4.5, 0, TAU); g.fill(); MAST = y; };
-  /* On special days there's a flag on the pole: see flags.js. It moves like stop-motion, eight pictures a second, on a canvas of
+  /* On special days there's a flag on the pole: see flags.js. It goes up at dawn and comes down at dusk, when the sun in
+     the picture is six degrees below the horizon, and the pole is bare at night. It moves like stop-motion, eight pictures a second, on a canvas of
      its own. The wind goes round to a new quarter, picked at random, every twenty seconds, and the flag swings after it. */
-  const STEP = 125, GUST = 20000, SWING = 2200; let MAST = 0, flat = null;
+  const DAWN = -6, STEP = 125, GUST = 20000, SWING = 2200; let MAST = 0, flat = null;
   const wind = n => ({ from: (rand(n % 9973) > .5 ? 0 : Math.PI) + (rand(n % 9973 + .37) - .5) * 1.8, sag: 1 + rand(n % 9973 + .71) * 9 });
   const flag = (g, now, still) => {                         // with still, it's one picture that holds all day
-    const up = Flags.flying(now), step = still ? Math.floor(now / 864e5) * 691200 : Math.floor(now / STEP), key = up ? [up.flag, up.half, step].join() : 'none';
+    const up = L.sun.alt > DAWN ? Flags.flying(now) : null, step = still ? Math.floor(now / 864e5) * 691200 : Math.floor(now / STEP), key = up ? [up.flag, up.half, step].join() : 'none';
     if (flat && flat.key === key && flat.light === L) return;
     if (up && !(flat?.of === up.flag && flat.light === L)) {
       const K = 6, sheet = document.createElement('canvas'), f = sheet.getContext('2d'); sheet.width = 100 * K; sheet.height = 60 * K; f.scale(K, K);

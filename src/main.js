@@ -209,7 +209,7 @@
     pick.ring = Peal.ringOf(pick.ring, pick.stage + pick.covers).id;
     if (!Library.get(pick.title) || Library.get(pick.title).stage !== pick.stage) pick.title = (Library.of(pick.stage).find(m => published(m.title).length) || Library.of(pick.stage)[0]).title;
     const P = pieces(pick.title, pick.covers); if (pick.title !== was.title && !change.what || !P.some(c => c.what === pick.what)) pick.what = (P.find(c => c.id && c.source) || P.find(c => c.what === was.what && c.what !== 'course') || P[0]).what;
-    keep.set('pick', JSON.stringify(pick)); choose(P.find(c => c.what === pick.what), pick.ring, e); showChoice(); describe(); if (pick.stage !== was.stage || !$('methods-list').children.length) { shown = 40; $('find').value = ''; showMethods(); } else for (const r of $('methods-list').querySelectorAll('input')) r.checked = r.value === pick.title;
+    keep.set('choice', JSON.stringify(pick)); choose(P.find(c => c.what === pick.what), pick.ring, e); showChoice(); describe(); if (pick.stage !== was.stage || !$('methods-list').children.length) { shown = 40; $('find').value = ''; showMethods(); } else for (const r of $('methods-list').querySelectorAll('input')) r.checked = r.value === pick.title;
   };
   const choose = (c, ring, e) => {
     run.on = false; Sound.stop(); const old = peal && peal.stage;
@@ -410,7 +410,13 @@
   Sound.clock(() => run.on ? elapsed() : null, () => band);
   Library.open().then(() => {
   $('count').textContent = say(Library.size);
-  if (!fromLink()) { const at = parseFloat(keep.get('at', 'NaN')); let was = {}; try { was = JSON.parse(keep.get('pick', '{}')) || {}; } catch { /* start afresh */ } alter(was.title ? was : { stage: 12, covers: 0, title: 'Yorkshire Surprise Maximus', what: 'yorkshire5042' }); if (at > 0 && at < band.ends) run.from = at; }
+  if (!fromLink()) {
+    // 'pick' is what this page kept when it opened on Yorkshire, whether or not anyone had chosen it
+    const OLD = 'Yorkshire Surprise Maximus', before = keep.get('choice', null), at = parseFloat(keep.get('at', 'NaN')); let was = {};
+    try { was = JSON.parse(before ?? keep.get('pick', '{}')) || {}; } catch { /* nothing chosen yet */ } const moved = before === null && was.title === OLD; if (moved) was = {};
+    if (was.title) alter(was); else { alter({ stage: 12, covers: 0, title: 'Cambridge Surprise Maximus', what: 'cambridge5042' }); keep.set('choice', ''); }
+    if (at > 0 && at < band.ends && !moved) run.from = at;
+  }
   let lastW = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - lastW) > 1) { lastW = innerWidth; fit(); } }).observe(document.body);
   let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; } }).observe(words);
   new MutationObserver(() => { ruleSheet(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => ruleSheet());
