@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
+  <title>Rainbow flag</title>
+  <!-- six stripes -->
+  <path fill="#d8232a" d="M0 0h100v10h-100z"/>
+  <path fill="#f08a24" d="M0 10h100v10h-100z"/>
+  <path fill="#f7dc3c" d="M0 20h100v10h-100z"/>
+  <path fill="#2c8a43" d="M0 30h100v10h-100z"/>
+  <path fill="#2a4a96" d="M0 40h100v10h-100z"/>
+  <path fill="#74318a" d="M0 50h100v10h-100z"/>
+</svg>

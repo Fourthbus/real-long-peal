@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
+  <title>St George's cross</title>
+  <!-- the plain flag of England -->
+  <path fill="#fbf8ef" d="M0 0h100v60h-100z"/>
+  <path fill="#c8202f" d="M44 0h12v60h-12zM0 24h100v12h-100z"/>
+</svg>

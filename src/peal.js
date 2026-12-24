@@ -137,8 +137,8 @@ const Peal = (() => {
       calls: 'bppppsppppbppppspppbbppppsppppbppppspppbbppppsppppbppppspppb' },
     { id: 'crosstwo1260', method: 'crosstwo', covers: 10, extents: 630, length: 1260, by: '', claims: {},
       source: 'https://bb.ringingworld.co.uk/view.php?id=1920774',
-      label: 'Quarter peal of 1,260: 630 extents, as rung in 2025', tag: 'quarter peal', credit: 'Rung by the Cambridge University Guild',
-      note: 'The extent on two bells is 2, so this is 630 extents. Six of the Cambridge University Guild rang it on twelve handbells at Saffron Walden on 31 December 2025, with ten covers.',
+      label: 'Quarter peal of 1,260: 630 extents, as rung in 2025', tag: 'quarter peal',
+      note: 'The extent on two bells is 2, so this is 630 extents. Six ringers rang it on twelve handbells on 31 December 2025, with ten covers.',
       calls: 'p'.repeat(1260) }
   ];
 

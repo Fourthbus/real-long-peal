@@ -255,7 +255,7 @@ const Scene = (() => {
     g.fillStyle = Board.PALE; g.fillRect(-OUT - 7, top - 32, OUT * 2 + 14, 10); g.fillStyle = Board.PALE; g.fillRect(-OUT - 10, 11, OUT * 2 + 20, 9);
     if (L.night > .02 || L.dusk > .02) { g.fillStyle = `rgba(6,15,20,${.26 * L.night})`; g.fillRect(-OUT, top - 24, OUT * 2, 24); for (const d of [-OUT, IN]) g.fillRect(d, top, OUT - IN, 18 - top); }
     // the parapet between the turrets, and the flagpole
-    box(g, -OUT, top - 37, OUT * 2, 13, css(pale)); battlement(g, -OUT + 2, OUT - 2, top - 37, 30, 24, css(stone)); box(g, -OUT, top - 26, OUT * 2, 2.5, css(dim)); flag(g, 0, top - 37, t);
+    box(g, -OUT, top - 37, OUT * 2, 13, css(pale)); battlement(g, -OUT + 2, OUT - 2, top - 37, 30, 24, css(stone)); box(g, -OUT, top - 26, OUT * 2, 2.5, css(dim)); pole(g, 0, top - 37);
     ashlar(g, stone, dim, pale); clock(g, 0, -(ROOM + BEAM) - 51, 96, t);
     for (const { x } of BELLS) box(g, x - 5, -ROOM - 5, 10, 8, css(hex('#33203a')));
     if (s > .68) { g.fillStyle = '#f7dfa3'; g.font = Math.max(13, 11.5 / s).toFixed(1) + 'px Cabin, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; BELLS.forEach(({ x }, k) => g.fillText(signs[k] || '', x + 12, -ROOM - BEAM / 2 - 1)); }
@@ -289,12 +289,25 @@ const Scene = (() => {
     for (const { a, z, j, there } of STONES) if (there) { const y = -(ROOM + BEAM) - (j + 1) * COURSE; box(g, a + 1.5, y + 3, z - a, COURSE, 'rgba(20,26,24,.28)'); }
     for (const { a, z, j, there } of STONES) if (there) { const y = -(ROOM + BEAM) - (j + 1) * COURSE; box(g, a, y, z - a, COURSE, css(mix(dim, stone, .55))); box(g, a, y, z - a - .9, COURSE - .9, css(mix(stone, rand(a + j) > .5 ? pale : dim, rand(a * 3 + j) * .22))); }
   };
-  const flag = (g, x, y, t) => {                            // the pole, and on special days a flag: see flags.js
-    box(g, x - 2, y - 128, 4, 128, css(L.tint('#f0ead8'))); g.fillStyle = Board.GILT; g.beginPath(); g.arc(x, y - 130, 4.5, 0, TAU); g.fill();
-    const which = Flags.flying(Date.now()); if (!which) return;
-    const K = 6, flat = document.createElement('canvas'); flat.width = 100 * K; flat.height = 60 * K; const f = flat.getContext('2d'); f.scale(K, K); Flags.DESIGNS[which](f, c => css(mix(hex(c), L.tint(c), .5)));
-    const way = Math.cos(t / 36e5 * .7 + Math.sin(t / 9e6)) > 0 ? 1 : -1, wave = u => Math.sin(u * 6.4 + .4) * 4.2 * Math.min(1, u * 2.5); g.save(); g.translate(x + way * 2, y - 122); g.scale(way, 1);
-    for (let k = 0; k < 300; k++) { const u = k / 300, d = wave(u); g.drawImage(flat, k * K / 3, 0, K / 3, 60 * K, k * .94 / 3, d, .7, 60); const slope = wave(u + .01) - d; g.fillStyle = slope > 0 ? `rgba(20,24,40,${Math.min(.24, slope * .6)})` : `rgba(255,255,255,${Math.min(.2, -slope * .4)})`; g.fillRect(k * .94 / 3, d, .94 / 3, 60); }
+  const pole = (g, x, y) => { box(g, x - 2, y - 128, 4, 128, css(L.tint('#f0ead8'))); g.fillStyle = Board.GILT; g.beginPath(); g.arc(x, y - 130, 4.5, 0, TAU); g.fill(); MAST = y; };
+  /* On special days there's a flag on the pole: see flags.js. It moves like stop-motion, eight pictures a second, on a canvas of
+     its own. The wind goes round to a new quarter, picked at random, every twenty seconds, and the flag swings after it. */
+  const STEP = 125, GUST = 20000, SWING = 2200; let MAST = 0, flat = null;
+  const wind = n => ({ from: (rand(n % 9973) > .5 ? 0 : Math.PI) + (rand(n % 9973 + .37) - .5) * 1.8, sag: 1 + rand(n % 9973 + .71) * 9 });
+  const flag = (g, now, still) => {                         // with still, it's one picture that holds all day
+    const up = Flags.flying(now), step = still ? Math.floor(now / 864e5) * 691200 : Math.floor(now / STEP), key = up ? [up.flag, up.half, step].join() : 'none';
+    if (flat && flat.key === key && flat.light === L) return;
+    if (up && !(flat?.of === up.flag && flat.light === L)) {
+      const K = 6, sheet = document.createElement('canvas'), f = sheet.getContext('2d'); sheet.width = 100 * K; sheet.height = 60 * K; f.scale(K, K);
+      Flags.draw(f, up.flag, c => css(mix(hex(c), L.tint(c), .5))); flat = { of: up.flag, sheet, K };
+    }
+    flat = { ...flat, key, light: L }; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.restore(); if (!up) return;
+    const t = step * STEP, n = Math.floor(t / GUST), was = wind(n - 1), is = wind(n), q = still ? 1 : Math.min(1, t % GUST / SWING), ease = q * q * (3 - 2 * q);
+    const across = Math.cos(lerp(was.from, is.from, ease)), way = across < 0 ? -1 : 1, wide = 94 * Math.max(.05, Math.abs(across)), sag = lerp(was.sag, is.sag, ease) + (1 - Math.abs(across)) * 9;
+    const hand = (rand(step % 9973) - .5) * .35, phase = step * .52 + hand, wave = u => Math.sin(u * 6.4 - phase) * 4.2 * Math.min(1, u * 2.5) + sag * u * u, { sheet, K } = flat;   // nobody puts a puppet back in quite the same place
+    // drawn a column of the screen's own dots at a time, so that no seams show
+    g.save(); g.translate(cx, gy); g.scale(s, s); g.translate(way * 2, MAST - (up.half ? 85 : 122)); const m = g.getTransform(), z = m.a, dots = Math.max(1, Math.round(wide * z)); g.setTransform(way, 0, 0, 1, Math.round(m.e), m.f);
+    for (let k = 0; k < dots; k++) { const u = k / dots, d = wave(u), slope = wave(u + .01) - d; g.drawImage(sheet, u * 100 * K, 0, 100 * K / dots, 60 * K, k, d * z, 1, 60 * z); g.fillStyle = slope > 0 ? `rgba(20,24,40,${Math.min(.24, slope * .6)})` : `rgba(255,255,255,${Math.min(.2, -slope * .4)})`; g.fillRect(k, d * z, 1, 60 * z); }
     g.restore();
   };
   /* The ringing chamber, after a photograph: cream plaster over dark linenfold oak, and the peal boards.
@@ -406,5 +419,5 @@ const Scene = (() => {
     g.fillStyle = 'rgba(255,190,215,.3)'; g.fillRect(x - w * .34, y - 6, w * .2, h + 8); g.fillStyle = 'rgba(40,8,30,.3)'; g.fillRect(x + w * .2, y - 6, w, h + 8); g.restore();
     g.restore();
   };
-  return { size, label, azimuthAt, lightAt, land, works, angle, WALL, BELLS, HANG, lum };
+  return { size, label, azimuthAt, lightAt, land, flag, works, angle, WALL, BELLS, HANG, lum };
 })();

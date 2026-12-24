@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
+  <title>Union Flag</title>
+  <!-- the broad white diagonal is uppermost next to the pole, on the left -->
+  <path fill="#1f3a7d" d="M0 0h100v60h-100z"/>
+  <path fill="#fbf8ef" d="M46.91 35.14L-9.95 1.03L-3.77 -9.26L53.09 24.86zM46.91 24.86L103.77 -9.26L109.95 1.03L53.09 35.14zM53.09 24.86L109.95 58.97L103.77 69.26L46.91 35.14zM53.09 35.14L-3.77 69.26L-9.95 58.97L46.91 24.86z"/>
+  <path fill="#c8202f" d="M47.94 33.43L-8.92 -.69L-6.86 -4.12L50 30zM47.94 26.57L104.8 -7.55L106.86 -4.12L50 30zM52.06 26.57L108.92 60.69L106.86 64.12L50 30zM52.06 33.43L-4.8 67.55L-6.86 64.12L50 30z"/>
+  <path fill="#fbf8ef" d="M40 0h20v60h-20zM0 20h100v20h-100z"/>
+  <path fill="#c8202f" d="M44 0h12v60h-12zM0 24h100v12h-100z"/>
+</svg>

@@ -1,5 +1,6 @@
 """Puts the page together: src/ in, one self-contained index.html out."""
-import base64, gzip, html, pathlib, sys
+import base64, gzip, html, json, pathlib, re, sys
+import xml.etree.ElementTree as ET
 
 here = pathlib.Path(__file__).parent
 src = lambda name: (here / 'src' / name).read_text(encoding='utf8')
@@ -18,12 +19,26 @@ if (here / 'src/fonts/feijoa.woff2').exists():
 else:
     fonts += face('Feijoa', 'radley.woff2', local="local('Feijoa Medium'),local('Feijoa-Medium'),local('Feijoa'),", only=WORDS)
 
+# Every flags/*.svg goes into the page as a list of [colour, outline]. The page recolours them as the light changes,
+# so a flag has to be made only of filled paths on a 100 by 60 sheet, with the pole on the left.
+def flag(file):
+    root, svg = ET.parse(file).getroot(), '{http://www.w3.org/2000/svg}'
+    shapes = [e for e in root.iter() if isinstance(e.tag, str) and e.tag not in (svg + 'svg', svg + 'title')]
+    if root.get('viewBox') != '0 0 100 60' or any(e.tag != svg + 'path' or set(e.keys()) != {'fill', 'd'} or not re.fullmatch('#[0-9a-f]{6}', e.get('fill')) for e in shapes):
+        sys.exit(f'{file.name}: a flag needs viewBox="0 0 100 60" and nothing but paths, each with only a fill such as #c8202f and a d')
+    return [[e.get('fill'), e.get('d')] for e in shapes]
+flags = {f.stem: flag(f) for f in sorted((here / 'flags').glob('*.svg'))}
+flown = set(re.findall(r"^    \['[^']+', '(\w+)'", src('flags.js'), re.M))
+if flown - set(flags):
+    sys.exit('flags.js flies a flag that is not in flags/: ' + ', '.join(sorted(flown - set(flags))))
+
 page = src('page.html')
 page = page.replace('/*FONTS*/', fonts.strip())
 page = page.replace('<!--CODE-->', html.escape((here / 'check/prove.js').read_text().rstrip(), quote=False))
 page = page.replace('<!--ECHO-->', src('echo.js').rstrip())
 page = page.replace('<!--METHODS-->', base64.b64encode(gzip.compress((here / 'src/methods.txt').read_bytes(), 9, mtime=0)).decode())
 page = page.replace('<!--SCRIPTS-->', '\n'.join(src(n + '.js').rstrip() + '\n' for n in ('peal', 'library', 'find', 'human', 'sky', 'board', 'flags', 'scene', 'sound', 'main')).rstrip())
+page = page.replace('{/*FLAGS*/}', json.dumps(flags, separators=(',', ':')))
 def write(name, page):
     (here / name).write_text(page, encoding='utf8')
     print(name, len(page.encode()) // 1024, 'KB')

@@ -2,9 +2,9 @@
 
 **[Open the page: fourthbus.github.io/real-long-peal](https://fourthbus.github.io/real-long-peal/)**
 
-A web page that rings church bells. Choose the bells and a method, and it works out every row and rings it, blow by blow, on the twelve bells and 6 flat of Great St Mary's, Cambridge.
+A web page that rings church bells. Choose the bells and a method, and it works out every row and rings it, blow by blow, on the twelve bells and 6 flat of a made-up church tower. The tower and its band are fictional; the sounds, the look and the methods come from the real things listed under Sources.
 
-[![Cambridge Surprise Maximus at Great St Mary's: the tower cut open, with bells on wheels above the ringing chamber and the church clock between them](preview.png)](https://fourthbus.github.io/real-long-peal/)
+[![Cambridge Surprise Maximus on 28 February: a church tower flying the rainbow flag, cut open, with bells on wheels above the ringing chamber and the church clock between them](preview.png)](https://fourthbus.github.io/real-long-peal/)
 
 ## What it does
 
@@ -12,9 +12,9 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 - Has seventeen published compositions, from 720 Plain Bob Minor to 25,056 Bristol Surprise Maximus. For most other methods it works out a true peal, quarter peal or touch.
 - Rings peals on six bells or fewer as whole extents, so that every row comes equally often: 5,040 Plain Bob Doubles is 42 extents.
 - Names each call by where the conductor's bell is, such as Home or Wrong.
-- Rings like a band of people. How far blows stray, each ringer's habits at handstroke and backstroke, uneven handstroke leads, clashes and the peal speed can all be adjusted, and all of them count in the averages and standard deviations. Peal speed is the time 5,040 changes would take. The Strikeometer shows how late (+) or early (−) each bell struck, in milliseconds, at handstroke and at backstroke.
+- Rings like a band of people. One control sets how good the band is, from learners to a striking competition band: how accurate each blow is, how quick or slow each ringer is at handstroke and backstroke, how even the handstroke leads and the speed are, and how often bells clash. The other sets the peal speed. Peal speed is the time 5,040 changes would take. The Strikeometer shows how late (+) or early (−) each bell struck, in milliseconds, at handstroke and at backstroke.
 - Lets you ring one of the bells yourself. Press the space bar, or the button, for each blow. The page tells you your place and which bell to follow, and measures your striking.
-- Rings open or half-muffled. On New Year's Eve the muffles are on until midnight.
+- Rings open, or half-muffled if you choose.
 - Plays the bells as heard from the belfry, the staircase, outside or across the fields.
 - Shows each bell swinging full circle, with its rope, under the sun, moon and stars as they are over Cambridge. The clock on the tower tells Cambridge time.
 - Draws the rows page by page, and goes to any row, lead or call you tap.
@@ -61,7 +61,17 @@ node check/library.js         # reads every method and rings a spread of the cal
 
 **Replace a bell's sound.** Put mono 44,100 Hz FLAC files in [`bells/belfry/`](bells/belfry), named by bell, stroke and take, such as `01-hand1.flac` and `01-back1.flac`. The clapper must strike at the very start. Then run `python3 bells/pack.py`. [`bells/analysis`](bells/analysis) has the scripts that made the present ones.
 
-**Fly a flag.** The pole is bare unless the day is listed at the top of [`src/flags.js`](src/flags.js). Add a line such as `['25 December', 'ely'],` or `['Easter', 'ely'],` and rebuild. Add `?flag=ely` to the page's address to see the Diocese of Ely's flag on any day.
+**Fly a flag.** The days are listed at the top of [`src/flags.js`](src/flags.js), and the pole is bare on any other day. Add a line such as `['25 December', 'ely'],` or `['Easter + 39', 'ely'],` and rebuild. When two lines fit the same day, the upper one flies. Degree days and the King's official birthday change every year, so add those with their year. Add `?flag=ely` to the page's address to see a flag on any day. The flag moves at eight pictures a second, and turns to a new random direction every twenty seconds. It keeps still for readers who have asked their computer for less motion.
+
+**Add a flag.** Put an SVG in [`flags/`](flags), drawn 100 wide and 60 high with the pole on the left, and made only of filled paths. Its file name is the name to use in `src/flags.js`.
+
+| Flag | File | Flies on |
+|---|---|---|
+| Diocese of Ely | [`ely.svg`](flags/ely.svg) | Christmas to Epiphany, Easter week, Ascension Day, Pentecost, Trinity Sunday, the patronal festival and All Saints' Day |
+| Rainbow flag | [`rainbow.svg`](flags/rainbow.svg) | 1 February and the last day of February |
+| St George's cross | [`george.svg`](flags/george.svg) | St George's Day |
+| Union Flag | [`union.svg`](flags/union.svg) | Remembrance, Commonwealth Day and royal days |
+| University of Cambridge | [`university.svg`](flags/university.svg) | 1 October and degree days |
 
 ## Sets of bells
 
@@ -117,8 +127,12 @@ The compositions belong to their composers.
 - Fabian Stedman, [*Campanalogia*](https://www.gutenberg.org/ebooks/73423), 1677.
 - *Dove's Guide*, [Cambridge, S Mary the Great](https://dove.cccbr.org.uk/detail.php?tbid=922): the bells' weights and notes.
 - BellBoard, [1,280 Cambridge Surprise Major at Great St Mary's](https://bb.ringingworld.co.uk/view.php?id=1985005): the pace on eight bells.
-- ANZAB, [Special occasions](https://anzab.org.au/info/specialOccasions.php): ringing half-muffled on New Year's Eve, and taking the muffles off for midnight.
+- ANZAB, [Special occasions](https://anzab.org.au/info/specialOccasions.php): when bells are rung half-muffled.
 - John Harrison, [Glossary of ringing terms](https://jaharrison.me.uk/Ringing/Glossary/H.html): the words used on the page, and which stroke is muffled.
+- Association of Ringing Teachers, [Accuracy statistics](https://ringingteachers.org/simulator-resources/simulator-software/accuracy-statistics): what counts as accurate striking, as a share of the gap between bells.
+- John Harrison, [12 bell striking](https://jaharrison.me.uk/New/Articles/Striking12.pdf): the accuracy to aim for on twelve bells.
+- Abel, [Controlling Abel's striking](https://www.abelsim.co.uk/doc/strkctrl.htm): modelling error as a share of the gap, and ringers who follow the bell in front.
+- Central Council, [How fast should we go?](https://cccbr.org.uk/wp-content/uploads/2016/02/200409.pdf), The Ringing World, 3 September 2004: how far ringing speed varies.
 - [South West 12 Bell Competition](https://sdgr.org.uk/south-west-12-bell-competition/), Salisbury Diocesan Guild of Ringers: how a judge marks striking.
 - Bill Hibbert, [Building a bell sound](https://www.hibberts.co.uk/building-a-bell-sound/) and [The musical sound quality of church bells](https://www.hibberts.co.uk/the-musical-sound-quality-of-church-bells/).
 - Karol J. Piczak, [ESC-50](https://github.com/karolpiczak/ESC-50): church bell clips measured for balance. None of its sounds are used.
@@ -126,5 +140,8 @@ The compositions belong to their composers.
 - Knots 3D, [Bell Ringer's Knot](https://knots3d.com/en/bell-ringers-knot): how the unused ropes are tied.
 - Historic England, [Church of St Mary the Great](https://historicengland.org.uk/listing/the-list/list-entry/1126084), and Greater Cambridge Shared Planning, [*King's Parade / Senate House Hill*](https://www.greatercambridgeplanning.org/media/blfjfm4s/king-s-parade-senate-house-hill.pdf): the tower and the buildings round it.
 - Wikimedia Commons, [Great Saint Mary's Church (Cambridge)](https://commons.wikimedia.org/wiki/File:Great_Saint_Mary%27s_Church_%28Cambridge%29.jpg): how the tower steps in on its way up.
-- [Arms of the Diocese of Ely](https://www.heraldry-wiki.com/wiki/Diocese_of_Ely), Heraldry of the World, and the Flag Institute's [*Flags on Churches*](https://www.flaginstitute.org/wp/wp-content/uploads/2021/01/Flags-on-Churches.pdf).
+- [Arms of the Diocese of Ely](https://www.heraldry-wiki.com/wiki/Diocese_of_Ely), Heraldry of the World, and the Flag Institute's [*Flags on Churches*](https://www.flaginstitute.org/wp/wp-content/uploads/2021/01/Flags-on-Churches.pdf): the diocese's flag, and the feasts it flies on.
+- Great St Mary's, [Flying the Flag](https://www.greatstmarys.org/post/flying-the-flag): the rainbow flag on the tower. The church's [sermons](https://www.greatstmarys.org/sermons) give the Sunday of its patronal festival.
+- Department for Culture, Media and Sport, [Designated days for Union Flag flying](https://www.gov.uk/guidance/designated-days-for-union-flag-flying).
+- University of Cambridge, [Flying of flags from the Old Schools](https://www.admin.cam.ac.uk/reporter/2025-26/weekly/6817/6817-public.pdf), [degree ceremony dates](https://www.cambridgestudents.cam.ac.uk/graduation/degree-ceremonies/degree-ceremony-dates) and [coat of arms](https://www.cam.ac.uk/about-the-university/history/the-coat-of-arms); Flags of the World, [Cambridge University](https://crwflags.com/FoTW/FLAGS/gb_cambu.html): its flag on this church.
 - [Cabin](https://fonts.google.com/specimen/Cabin) and [Radley](https://fonts.google.com/specimen/Radley), under the [SIL Open Font License](OFL.txt).
