@@ -1,6 +1,6 @@
-"""Packs the bells into the two files the page loads when someone rings, sounds/belfry.js and sounds/stairs.js.
+"""Packs the bells into the file the page loads when someone rings, sounds/belfry.js.
 
-belfry/ and stairs/ hold the two sets, as FLAC files named by bell, stroke and take: 01-hand1.flac, 01-back1.flac ... 12-back2.flac, and 6flat.
+belfry/ holds them, as FLAC files named by bell, stroke and take: 01-hand1.flac, 01-back1.flac ... 12-back2.flac, and 6flat.
 A bell can have any number of takes at each stroke, and the page picks among them.
 To put in a better recording of a bell, replace its files (mono, 44,100 Hz, the clapper
 striking at the very start, about as loud as the others), then run this. Needs ffmpeg and numpy."""
@@ -13,7 +13,7 @@ read = lambda f: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', st
 
 lead = np.zeros(SR // 2, np.float32)
 lead[AHEAD:AHEAD + 40] = .9 * np.sin(np.arange(40) / 40 * np.pi)
-for place in ('belfry', 'stairs'):
+for place in ('belfry',):
     parts, spots, at = [lead], [], len(lead)
     for n, b in enumerate([f'{n:02d}' for n in range(1, 13)] + ['6flat'], 1):
         for back, stroke in enumerate(('hand', 'back')):

@@ -35,7 +35,7 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 | [`src/sky.js`](src/sky.js) | Works out where the sun, moon and stars are |
 | [`src/scene.js`](src/scene.js), [`src/board.js`](src/board.js), [`src/flags.js`](src/flags.js) | Draw the tower, the bells, Cambridge, the gilt frames and the flag |
 | [`src/main.js`](src/main.js) | Runs the page: choices, controls, charts and animation |
-| [`sounds/`](sounds) | The bells, in two files, each loaded the first time it's needed |
+| [`sounds/`](sounds) | The bells, in one file, loaded the first time it's needed |
 
 ## Building it
 
@@ -59,7 +59,7 @@ node check/library.js         # reads every method and rings a spread of the cal
 
 **Add a peal.** Copy an entry in [`src/peal.js`](src/peal.js). `calls` has one letter for each lead, or each six in Stedman: `p` plain, `b` bob, `s` single, `x` big bob. Run `node check/prove.js`, then rebuild.
 
-**Replace a bell's sound.** Put mono 44,100 Hz FLAC files in [`bells/belfry/`](bells/belfry), named by bell, stroke and take, such as `01-hand1.flac` and `01-back1.flac`. The clapper must strike at the very start. Then run `python3 bells/pack.py`. [`bells/analysis`](bells/analysis) has the scripts that made the present ones.
+**Replace a bell's sound.** Put mono 44,100 Hz FLAC files in [`bells/belfry/`](bells/belfry), named by bell, stroke and take, such as `01-hand1.flac` and `01-back1.flac`. The clapper must strike at the very start. Then run `python3 bells/pack.py`. The staircase, outside and across the fields are worked out from the same files as the page plays. [`bells/analysis`](bells/analysis) has the scripts that made the present ones.
 
 **Fly a flag.** The days are listed at the top of [`src/flags.js`](src/flags.js), and the pole is bare on any other day. The flag goes up at dawn and comes down at dusk by the sun in the picture, when it is six degrees below the horizon, so the pole is bare at night. Add a line such as `['25 December', 'ely'],` or `['Easter + 39', 'ely'],` and rebuild. When two lines fit the same day, the upper one flies. Degree days and the King's official birthday change every year, so add those with their year. Add `?flag=ely` to the page's address to see a flag on any day, and if it's dark, pick morning or afternoon light. The flag moves at eight pictures a second, and turns to a new random direction every twenty seconds. It keeps still for readers who have asked their computer for less motion.
 
@@ -134,9 +134,6 @@ The compositions belong to their composers.
 - Abel, [Controlling Abel's striking](https://www.abelsim.co.uk/doc/strkctrl.htm): modelling error as a share of the gap, and ringers who follow the bell in front.
 - Central Council, [How fast should we go?](https://cccbr.org.uk/wp-content/uploads/2016/02/200409.pdf), The Ringing World, 3 September 2004: how far ringing speed varies.
 - HawkEar's touch lists for [Market Weighton](https://weightonringing.uk/hawkear/) and the [Society of Royal Cumberland Youths](https://hawkear.srcy.org.uk/index.html): the timings of real touches, which set how each number of stars rings. HawkEar doesn't say where one star ends and the next begins, so the boundaries in `src/human.js` are estimates, read off the touches either side.
-- Bill Hibbert, [Building a bell sound](https://www.hibberts.co.uk/building-a-bell-sound/) and [The musical sound quality of church bells](https://www.hibberts.co.uk/the-musical-sound-quality-of-church-bells/).
-- Karol J. Piczak, [ESC-50](https://github.com/karolpiczak/ESC-50): church bell clips measured for balance. None of its sounds are used.
-- Richard Roy and Thomas Kailath, [ESPRIT](https://dblp.org/rec/journals/tsp/RoyK89), 1989: the method that finds the notes in a bell's sound.
 - Knots 3D, [Bell Ringer's Knot](https://knots3d.com/en/bell-ringers-knot): how the unused ropes are tied.
 - Historic England, [Church of St Mary the Great](https://historicengland.org.uk/listing/the-list/list-entry/1126084), and Greater Cambridge Shared Planning, [*King's Parade / Senate House Hill*](https://www.greatercambridgeplanning.org/media/blfjfm4s/king-s-parade-senate-house-hill.pdf): the tower and the buildings round it.
 - Wikimedia Commons, [Great Saint Mary's Church (Cambridge)](https://commons.wikimedia.org/wiki/File:Great_Saint_Mary%27s_Church_%28Cambridge%29.jpg): how the tower steps in on its way up.

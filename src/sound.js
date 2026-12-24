@@ -4,10 +4,11 @@
    blow in the next second or two is booked with the audio clock, so the striking stays exactly as the band rang it
    even if the page is busy. */
 const Sound = (() => {
-  let ctx = null, bus, out, epoch, booked = 0, timer = 0, on = false, asked = 0, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null, mine = 0, muffled = () => false;
+  let ctx = null, bus, knocks, out, epoch, booked = 0, timer = 0, on = false, asked = 0, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null, mine = 0, muffled = () => false;
   const LOUD = 1.25;                                       // the samples are kept near full scale; this is their place in the mix
-  const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley'], SET = { stairs: 'stairs' };
-  const echoCode = document.getElementById('echo').textContent, setOf = kind => SET[kind] || 'belfry';
+  const KNOCK = [3.4, .07];                                // the clapper's knock on the stairs, low and high, set to stand out as it does in the staircase recordings
+  const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley'];
+  const echoCode = document.getElementById('echo').textContent, setOf = () => 'belfry';          // every place is worked out from the bells as recorded in the belfry
   let echoed; const echoing = new Promise(f => { echoed = f; }), check = () => { if (KINDS.every(k => echoes[k])) echoed(); };
   const echoHere = () => { const el = document.createElement('script'); el.textContent = echoCode; document.head.append(el); for (const kind of KINDS) echoes[kind] = placeEcho(kind, RATE); check(); };   // no workers allowed
   try {
@@ -49,18 +50,20 @@ const Sound = (() => {
   const chain = (...n) => { n.reduce((a, b) => (a.connect(b), b)); return n[0]; };
   const node = (kind, set = {}) => { const n = ctx['create' + kind](); for (const k in set) n[k] instanceof AudioParam ? n[k].value = set[k] : n[k] = set[k]; return n; };
 
-  // places to stand. In the belfry the bells are close and all round you, almost dry, as they are in the recording. The staircase has its
-  // own set of bells, measured with the staircase recordings. Outside they come from one tower, softer in the top, and the street answers.
+  // places to stand. In the belfry the bells are close and all round you, almost dry, as they are in the recordings, which were all made there. The
+  // other places are worked out from that: the stairs take off the top, as measured in a recording made on them. Outside they come from one tower, softer in the top, and the street answers.
   const hall = kind => {
-    const [dry, wet, level] = { belfry: [.95, .05, .64], outside: [.9, .12, 1.15], stairs: [.8, .34, .3], valley: [.12, 1, .09] }[kind];
+    const [dry, wet, level] = { belfry: [.95, .05, .73], outside: [.9, .12, 1.28], stairs: [.8, .34, .78], valley: [.12, 1, .09] }[kind];
     const enter = node('Gain'), leave = node('Gain', { gain: 0 }), echo = node('Convolver', { normalize: false, buffer: echoBuffer(kind) }), trim = node('Gain', { gain: level });
     let head = enter;
-    if (kind === 'outside') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -10 }), l = node('BiquadFilter', { type: 'lowshelf', frequency: 420, gain: -3 }), m = node('Gain', { channelCount: 1, channelCountMode: 'explicit' }); chain(enter, m, l, a); head = a; }
-    if (kind === 'stairs') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -3 }), b = node('BiquadFilter', { type: 'peaking', frequency: 420, Q: .6, gain: 3.5 }); chain(enter, a, b); head = b; }
+    if (kind === 'outside') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -10 }), l = node('BiquadFilter', { type: 'lowshelf', frequency: 420, gain: 1 }), m = node('Gain', { channelCount: 1, channelCountMode: 'explicit' }); chain(enter, m, l, a); head = a; }
+    if (kind === 'stairs') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 800, gain: -16 }), b = node('BiquadFilter', { type: 'highshelf', frequency: 3200, gain: -12 }), c = node('BiquadFilter', { type: 'lowshelf', frequency: 320, gain: 4 }); chain(enter, a, b, c); head = c; }
     if (kind === 'valley') { const a = node('BiquadFilter', { type: 'lowpass', frequency: 1900, Q: .5 }), b = node('BiquadFilter', { type: 'highpass', frequency: 170, Q: .5 }); chain(enter, a, b); head = b; }
     chain(head, node('Gain', { gain: dry }), trim); chain(head, echo, node('Gain', { gain: wet }), trim); trim.connect(leave);
     if (kind === 'valley') for (const [f, depth] of [[.13, .2], [.31, .13], [.07, .16]]) { const o = node('Oscillator', { frequency: f }), d = node('Gain', { gain: depth * level }); chain(o, d).start(); d.connect(trim.gain); }   // the wind carries it
-    leave.connect(out); return { enter, leave };
+    // on the stairs each blow also comes through the stone as a knock: the first few hundredths of a second of the clapper landing, on their own
+    let knock; if (kind === 'stairs') { knock = node('Gain'); const low = node('BiquadFilter', { type: 'lowpass', frequency: 750, Q: .6 }); chain(knock, node('BiquadFilter', { type: 'bandpass', frequency: 430, Q: 1.2 }), low, node('Gain', { gain: KNOCK[0] }), trim); chain(low, node('Gain', { gain: KNOCK[0] * .35 }), echo); chain(knock, node('BiquadFilter', { type: 'highpass', frequency: 1800, Q: .5 }), node('BiquadFilter', { type: 'lowpass', frequency: 5500, Q: .5 }), node('Gain', { gain: KNOCK[1] }), trim); }
+    leave.connect(out); return { enter, leave, knock };
   };
   const stand = kind => {
     wish = kind; if (!ctx) { where = kind; return; }
@@ -68,7 +71,7 @@ const Sound = (() => {
     where = kind;
     halls[kind] ||= hall(kind);
     const t = ctx.currentTime;
-    for (const k in halls) { const h = halls[k], here = k === kind; if (here) bus.connect(h.enter); h.leave.gain.cancelScheduledValues(t); h.leave.gain.setTargetAtTime(here ? 1 : 0, t, .25); if (!here) setTimeout(() => { if (where !== k) try { bus.disconnect(h.enter); } catch { /* already gone */ } }, 1500); }
+    for (const k in halls) { const h = halls[k], here = k === kind; if (here) { bus.connect(h.enter); if (h.knock) knocks.connect(h.knock); } h.leave.gain.cancelScheduledValues(t); h.leave.gain.setTargetAtTime(here ? 1 : 0, t, .25); if (!here) setTimeout(() => { if (where !== k) try { bus.disconnect(h.enter); } catch { /* already gone */ } }, 1500); }
   };
 
   let rung = 0;                                            // if bells are tapped while they're still loading, only the last one sounds
@@ -78,14 +81,14 @@ const Sound = (() => {
     if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' });
     out = node('Gain', { gain: .95 }); chain(out, node('DynamicsCompressor', { threshold: -7, knee: 8, ratio: 3, attack: .012, release: .3 }), ctx.destination);
-    bus = node('Gain');
+    bus = node('Gain'); knocks = node('Gain');
   };
   const fit = () => { if (!halls[where]) stand(where); };
 
   // everything booked since the last jump goes through one gain, so a jump can hush it
   const fresh = () => {
-    if (epoch) { const old = epoch; old.g.gain.setTargetAtTime(0, ctx.currentTime, .07); setTimeout(() => { old.src.forEach(s => { try { s.stop(); } catch { /* finished */ } }); old.g.disconnect(); }, 600); }
-    const g = node('Gain'); g.connect(bus); epoch = { g, src: new Set(), pan: Array.from({ length: 14 }, (_, b) => { const p = node('StereoPanner', { pan: b ? (((b === 13 ? 5.5 : b) - 1) / 11 - .5) * 1.1 : 0 }); p.connect(g); return p; }) };
+    if (epoch) { const old = epoch; for (const g of [old.g, old.k]) g.gain.setTargetAtTime(0, ctx.currentTime, .07); setTimeout(() => { old.src.forEach(s => { try { s.stop(); } catch { /* finished */ } }); old.g.disconnect(); old.k.disconnect(); }, 600); }
+    const g = node('Gain'), k = node('Gain'); g.connect(bus); k.connect(knocks); epoch = { g, k, src: new Set(), pan: Array.from({ length: 14 }, (_, b) => { const p = node('StereoPanner', { pan: b ? (((b === 13 ? 5.5 : b) - 1) / 11 - .5) * 1.1 : 0 }); p.connect(g); return p; }) };
     booked = -Infinity;
   };
   const pick = (takes, u) => takes[Math.floor(u * takes.length)];
@@ -94,7 +97,8 @@ const Sound = (() => {
     // half-muffled: a leather pad on one side of the clapper, so the backstroke comes as a dull echo of the handstroke
     let last = g; if (back && muffled()) { last = node('BiquadFilter', { type: 'lowpass', frequency: 620, Q: .4 }); g.connect(last); level *= .5; g.gain.value = level * LOUD; }
     if (where === 'outside') { g.gain.setValueAtTime(level * LOUD, at + .04); g.gain.setTargetAtTime(level * LOUD * .35, at + .04, .7); }   // at a distance the hum is soon lost: set so the blows stand out as they do in the recording from outside
-    s.connect(g); last.connect(e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); last.disconnect(); };
+    let k; if (where === 'stairs' && !(back && muffled())) { k = node('Gain', { gain: 0 }); k.gain.setValueAtTime(level * LOUD, at); k.gain.setTargetAtTime(0, at + .012, .009); chain(s, k, e.k); }
+    s.connect(g); last.connect(e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); last.disconnect(); k?.disconnect(); };
   };
   // no two blows are quite as hard as each other; these always vary the same way
   const wobble = (i, b, k) => { const s = Math.sin(i * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
