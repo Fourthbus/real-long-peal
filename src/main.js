@@ -271,10 +271,10 @@
     const { i, blow } = band.at(elapsed()), k = Math.min(Math.max(i, band.FIRST), band.LAST), early = elapsed() < band.begins; band = Band.make(peal, wants);
     saveBand(); describe(); visit(early ? opening() : band.place(k, Math.min(blow, N + .5)));
   };
-  // The slider and "Try another band" both deal a band, one at the level you point to and the other at any level but this. Swapping a ringer leaves everyone else where they are
+  // The slider deals an ordinary band at the level you point to, and "Try another band" a mixed one at any level but this. Swapping a ringer leaves everyone else where they are
   const any = n => Math.floor(Math.random() * n), other = l => (l + 1 + any(Band.LEVELS.length - 1)) % Band.LEVELS.length;
   $('level').addEventListener('input', () => { wants.ringers = Band.deal(wants.band, N, +$('level').value); reband(); }); $('pace').addEventListener('input', () => { wants.row = $('pace').value / MINUTES; reband(); });
-  $('newband').onclick = () => { wants.band = 1 + any(9999); wants.ringers = Band.deal(wants.band, N, other(band.level)); reband(); }; $('usual').onclick = () => { wants = { ...Band.USUAL, row: usualRow() }; $('open').checked = true; reband(); };
+  $('newband').onclick = () => { wants.band = 1 + any(9999); wants.ringers = Band.deal(wants.band, N, other(band.level), true); reband(); }; $('usual').onclick = () => { wants = { ...Band.USUAL, row: usualRow() }; $('open').checked = true; reband(); };
   $('ringers').onclick = ev => { const b = ev.target.closest('[data-rope]'); if (!b) return; const k = +b.dataset.rope, who = [...wants.ringers.slice(0, N)]; who[k] = other(+who[k]); wants.ringers = Band.crew(who); reband(); $('ringers').children[k].focus({ preventScroll: true }); };
   let struck = null; const showStriking = e => {
     const i = Math.min(rowNow(e), band.LAST), key = [i, pulls.size, own, followed, wants.ringers, wants.band, wants.row, peal.total, peal.methodName, peal.set.id].join(); if (key === struck) return; struck = key;

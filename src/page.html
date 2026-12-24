@@ -160,9 +160,9 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 <section id="people" class="band"><div class="in">
   <div>
     <h2>Rung by people, more or less</h2>
-    <p>No band rings like a machine. I measured dozens of real touches, from bands well short of a star to bands with six, and this one is made from what they had in common: a little scatter in every blow, and now and then a real mistake. The first rounds are slow, and after that the speed wanders. Every bell has its own ringer, and the stars come from how they ring together, so good ringers can carry a learner or two. It starts with the best on every rope, steadier than any real band I measured.</p>
+    <p>No band rings like a machine. I measured dozens of real touches, from bands well short of a star to bands with six, and this one is made from what they had in common: a little scatter in every blow, and now and then a real mistake. The first rounds are slow, and after that the speed wanders. Every bell has its own ringer, and the stars come from how they ring together, so good ringers can carry a learner, though one bell out of place unsettles everybody. It starts with the best on every rope, steadier than any real band I measured.</p>
     <div class="dial"><label for="level">The band</label><output id="levelsay" for="level"></output><input type="range" id="level" min="0" max="8" step="1"><p class="ends"><span>learners</span><span>competition</span></p><small id="levelnote"></small></div>
-    <div><h3 id="ringershead">Who’s ringing</h3><p class="note">Tap a ringer and somebody else takes the rope. How many learners can you have and still get a star?</p><div id="ringers" role="group" aria-labelledby="ringershead"></div>
+    <div><h3 id="ringershead">Who’s ringing</h3><p class="note">Tap a ringer and somebody else takes the rope. Can you get a star with a learner in the band?</p><div id="ringers" role="group" aria-labelledby="ringershead"></div>
       <div class="small"><button class="btn" id="newband" type="button">Try another band</button><button class="btn" id="usual" type="button">Back to the usual</button></div></div>
     <div class="dial"><label for="pace">Peal speed</label><output id="pacesay" for="pace"></output><input type="range" id="pace" min="150" max="230" step="5"><p class="ends"><span>quicker</span><span>slower</span></p><small id="pacenote"></small></div>
     <fieldset id="stand"><legend>Listen from</legend><label><input type="radio" name="stand" value="belfry" checked>the belfry</label><label><input type="radio" name="stand" value="stairs">the staircase</label><label><input type="radio" name="stand" value="outside">outside</label><label><input type="radio" name="stand" value="valley">across the fields</label></fieldset>
@@ -172,7 +172,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
   <div><h3>How HawkEar hears</h3><p class="note"><a href="https://www.12bell.org.uk/hawkear/" target="_blank" rel="noopener">HawkEar</a> times every blow a real band rings, and gives the band stars. This band is made up, so the page works the figures out for itself.</p>
     <dl id="marks"></dl><p class="note" id="marksnote"></p>
     <p>The dots are the last twenty whole pulls, + late and − early. An arrow is off the scale, which usually means a clash. The averages and standard deviations are for the whole touch, clashes and all.</p><canvas id="striking" role="img" aria-label="How early or late each bell has struck lately, in milliseconds, with handstrokes above and backstrokes below"></canvas>
-    <p class="note">The stars go by the milliseconds alone, whatever the number of bells. A fault is a gap more than a third of a blow out, which comes close to the way HawkEar counts them.</p></div>
+    <p class="note">At the usual speed for the bells the stars go by the milliseconds alone, as HawkEar’s do. In a quicker peal the same stars take closer striking. A fault is a gap more than a third of a blow out, which comes close to the way HawkEar counts them.</p></div>
 </div></section>
 
 <style>
