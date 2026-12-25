@@ -79,21 +79,11 @@ node check/library.js         # reads every method and rings a spread of the cal
 
 ## Sets of bells
 
-The bells sound A G F♯ E D C♯ B A G F♯ E D from the 1 to the 12, and the 6 flat is a C.
+The bells sound A G F♯ E D C♯ B A G F♯ E D from the 1 to the 12, and the 6 flat is a C. A set that ends on the 12 is a back set, and one that starts from the 1 is a front set. The rest are the middle ten, eight and six, and the back or front of each.
 
-| Bells | Sets |
-|---:|---|
-| 12 | all twelve (D major) |
-| 11 | back eleven (D) |
-| 10 | back ten (D), middle ten with the 6♭ (E minor) |
-| 9 | back nine (D), front nine with the 6♭ (G) |
-| 8 | back eight (D), middle eight with the 6♭ (G), back eight of the middle ten with the 6♭ (E minor) |
-| 7 | back seven (D), middle seven with the 6♭ (G), front seven (B minor) |
-| 6 | back six (D), middle six with the 6♭ (G), light six (A), back six of the middle ten with the 6♭ (E minor), front six with the 6♭ |
-| 5 | back five (D), middle five with the 6♭ (G), light five (A), front five (D) |
-| 4 | back four (D), middle four with the 6♭ (G), light four (A), front four (D) |
-| 3 | back three (D), middle three (G), light three (A), front three (D) |
-| 2 | back two (D), middle two (G), light two (A) |
+![The sets of bells: which bells are in each, what it is called and its key](sets-of-bells.svg)
+
+[`tools/sets.js`](tools/sets.js) draws the picture from the list in [`src/peal.js`](src/peal.js).
 
 ## Published compositions
 

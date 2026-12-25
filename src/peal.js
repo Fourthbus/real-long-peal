@@ -154,19 +154,22 @@ const Peal = (() => {
   ];
 
   /* The sets of bells that make music, for each number of bells: the real notes of Great St Mary's run
-     A G F# E D C# B A G F# E D from the 1 down to the 12, and the 6 flat, kept as bell 13, is a C. */
+     A G F# E D C# B A G F# E D from the 1 down to the 12, and the 6 flat, kept as bell 13, is a C.
+     A set that ends on the 12 is a back set and one that starts from the 1 a front set. Any other is the middle
+     ten, eight or six, or the back or front of one. The first word is an id that shared links carry, so it stays
+     as it is even where the name has changed. Major sets come first, then minor, then any other. */
   const RINGS = [
     ['all12', 'All twelve', '1 2 3 4 5 6 7 8 9 10 11 12', 'D major'],
     ['back11', 'Back eleven', '2 3 4 5 6 7 8 9 10 11 12', 'D major'],
     ['back10', 'Back ten', '3 4 5 6 7 8 9 10 11 12', 'D major'], ['mid10', 'Middle ten', '2 3 4 5 13 7 8 9 10 11', 'E minor'],
     ['back9', 'Back nine', '4 5 6 7 8 9 10 11 12', 'D major'], ['front9', 'Front nine', '1 2 3 4 5 13 7 8 9', 'G major'],
-    ['back8', 'Back eight', '5 6 7 8 9 10 11 12', 'D major'], ['mid8', 'Middle eight', '2 3 4 5 13 7 8 9', 'G major'], ['mid10back8', 'Back eight of the middle ten', '4 5 13 7 8 9 10 11', 'E minor'],
-    ['back7', 'Back seven', '6 7 8 9 10 11 12', 'D major'], ['mid7', 'Middle seven', '3 4 5 13 7 8 9', 'G major'], ['front7', 'Front seven', '1 2 3 4 5 6 7', 'B minor'],
-    ['back6', 'Back six', '7 8 9 10 11 12', 'D major'], ['mid6', 'Middle six', '4 5 13 7 8 9', 'G major'], ['light6', 'Light six', '3 4 5 6 7 8', 'A major'], ['mid10back6', 'Back six of the middle ten', '13 7 8 9 10 11', 'E minor'], ['front6', 'Front six', '1 2 3 4 5 13', 'C, with a sharp fourth'],
-    ['back5', 'Back five', '8 9 10 11 12', 'D major'], ['mid5', 'Middle five', '5 13 7 8 9', 'G major'], ['light5', 'Light five', '4 5 6 7 8', 'A major'], ['front5', 'Front five', '1 2 3 4 5', 'D major'],
-    ['back4', 'Back four', '9 10 11 12', 'D major'], ['mid4', 'Middle four', '13 7 8 9', 'G major'], ['light4', 'Light four', '5 6 7 8', 'A major'], ['front4', 'Front four', '2 3 4 5', 'D major'],
-    ['back3', 'Back three', '10 11 12', 'D major'], ['mid3', 'Middle three', '7 8 9', 'G major'], ['light3', 'Light three', '6 7 8', 'A major'], ['front3', 'Front three', '3 4 5', 'D major'],
-    ['back2', 'Back two', '11 12', 'D major'], ['mid2', 'Middle two', '8 9', 'G major'], ['light2', 'Light two', '7 8', 'A major']
+    ['back8', 'Back eight', '5 6 7 8 9 10 11 12', 'D major'], ['mid8', 'Middle eight', '2 3 4 5 13 7 8 9', 'G major'], ['mid10back8', 'Back eight of middle ten', '4 5 13 7 8 9 10 11', 'E minor'],
+    ['back7', 'Back seven', '6 7 8 9 10 11 12', 'D major'], ['mid7', 'Back seven of middle eight', '3 4 5 13 7 8 9', 'G major'], ['front7', 'Front seven', '1 2 3 4 5 6 7', 'B minor'],
+    ['back6', 'Back six', '7 8 9 10 11 12', 'D major'], ['light6', 'Middle six', '3 4 5 6 7 8', 'A major'], ['mid6', 'Back six of middle eight', '4 5 13 7 8 9', 'G major'], ['mid10back6', 'Back six of middle ten', '13 7 8 9 10 11', 'E minor'], ['front6', 'Front six', '1 2 3 4 5 13', 'C, with a sharp fourth'],
+    ['back5', 'Back five', '8 9 10 11 12', 'D major'], ['front5', 'Front five', '1 2 3 4 5', 'D major'], ['mid5', 'Back five of middle eight', '5 13 7 8 9', 'G major'], ['light5', 'Back five of middle six', '4 5 6 7 8', 'A major'],
+    ['back4', 'Back four', '9 10 11 12', 'D major'], ['mid4', 'Back four of middle eight', '13 7 8 9', 'G major'], ['front4', 'Front four of middle eight', '2 3 4 5', 'D major'], ['light4', 'Back four of middle six', '5 6 7 8', 'A major'],
+    ['back3', 'Back three', '10 11 12', 'D major'], ['mid3', 'Back three of middle eight', '7 8 9', 'G major'], ['light3', 'Back three of middle six', '6 7 8', 'A major'], ['front3', 'Front three of middle six', '3 4 5', 'D major'],
+    ['back2', 'Back two', '11 12', 'D major'], ['mid2', 'Back two of middle eight', '8 9', 'G major'], ['light2', 'Back two of middle six', '7 8', 'A major']
   ].map(([id, title, bells, key]) => ({ id, title, key, bells: bells.split(' ').map(Number) }));
   const ringsFor = n => RINGS.filter(r => r.bells.length === n), ringOf = (id, n) => ringsFor(n).find(r => r.id === id) || ringsFor(n)[0];
   const STAGES = { 2: 'Two', 3: 'Singles', 4: 'Minimus', 5: 'Doubles', 6: 'Minor', 7: 'Triples', 8: 'Major', 9: 'Caters', 10: 'Royal', 11: 'Cinques', 12: 'Maximus' };
