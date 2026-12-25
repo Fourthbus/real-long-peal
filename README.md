@@ -16,94 +16,17 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 - Rings like a band of people. Every bell has its own ringer, from learners to the best, and the stars, on the scale HawkEar uses, come from how they all ring together. One control asks for a band of a given standard, from learners, who get no stars, to six stars; “Try another band” deals one at random, and tapping a ringer swaps them for somebody else. One poor ringer unsettles the rest. At a quicker peal speed the same standard strikes closer, in milliseconds. A ringer's standard sets how accurate each blow is, how quick or slow each ringer is at handstroke and backstroke, how even the handstroke leads and the speed are, and how often bells clash. The other sets the peal speed. Peal speed is the time 5,040 changes would take. The Strikeometer shows how late (+) or early (−) each bell struck, in milliseconds, at handstroke and at backstroke.
 - Lets you ring one of the bells yourself. Press the space bar, or the button, for each blow. The page tells you your place and which bell to follow, and measures your striking.
 - Rings open, or half-muffled if you choose.
-- Lets you walk round the picture to listen: up in the belfry, on the turret stair, in the street, or by the signpost out across the fen and up in the hills. The view changes with you, and you wear a safety helmet and ear defenders in the belfry. Across the fen there's no echo. The sound bends back down through still, cold air, along paths worked out in [`tools/fen.js`](tools/fen.js), and loses its high notes on the way.
+- Lets you walk round the picture to listen: up in the belfry, on the turret stair, in the street, or by the signpost out across the fen and up in the hills. The view changes with you, and you wear a safety helmet and ear defenders in the belfry. Across the fen there's no echo. The sound bends back down through still, cold air and loses its high notes on the way.
 - Opens on Cambridge Surprise Maximus, or on whatever you chose last. From 31 December to 2 January, by the date in Cambridge, it opens on the 15,840 of Kent Treble Bob Major instead, unless you've chosen something else since the 31st.
 - Shows each bell swinging full circle, with its rope, under the sun, moon and stars as they are over Cambridge. The clock on the tower tells Cambridge time.
 - Draws the rows page by page, and goes to any row, lead or call you tap.
 - Makes a link that plays the same ringing to someone else at the same moment. There is no server: every blow is worked out from the time the ringing began.
-
-## How the code fits together
-
-`index.html` is built from `src/`, and uses no libraries.
-
-| File | What it does |
-|---|---|
-| [`src/page.html`](src/page.html) | The page's markup, words and styles |
-| [`src/peal.js`](src/peal.js) | Turns place notation and calls into rows; names calling positions; holds the published compositions and the sets of bells |
-| [`src/library.js`](src/library.js) | Reads and searches the methods in [`src/methods.txt`](src/methods.txt) |
-| [`src/find.js`](src/find.js) | Finds a true calling for a method with no published composition here, and builds peals out of extents |
-| [`src/own.js`](src/own.js) | Reads and writes callings by calling position, and proves them |
-| [`src/human.js`](src/human.js) | Turns rows into times: peal speed, habits at each stroke, ringers listening to the bell in front, and the error HawkEar would hear |
-| [`src/sound.js`](src/sound.js), [`src/echo.js`](src/echo.js) | Load the bells, schedule each blow, and make the echo of each listening place |
-| [`src/sky.js`](src/sky.js) | Works out where the sun, moon and stars are |
-| [`src/scene.js`](src/scene.js), [`src/board.js`](src/board.js), [`src/flags.js`](src/flags.js) | Draw the tower, the bells, Cambridge, the gilt frames and the flag |
-| [`src/main.js`](src/main.js) | Runs the page: choices, controls, charts and animation |
-| [`sounds/`](sounds) | The bells, in one file, loaded the first time it's needed |
-
-## Building it
-
-```
-python3 build.py              # src/ into index.html
-python3 build.py whole        # also whole.html, one large file with the bells inside
-python3 bells/pack.py         # bells/ into sounds/ (needs ffmpeg and NumPy)
-python3 tools/methods.py      # fetches the library of methods again
-```
-
-To see it, open `index.html` in a browser.
-
-Three checks need Node:
-
-```
-node check/prove.js           # rings every published composition: length, truth, course ends, music
-node check/own.js             # writes the published callings by calling position, reads them back and proves them
-node check/library.js         # reads every method and rings a spread of the callings and extents found; add a number to try more, then a number of bells
-```
-
-## Putting it online
-
-The page is served by the SRCF. The repository is cloned into the home folder there, and only the files that the page uses are copied into `public_html`. On `shell.srcf.net`, once:
-
-```sh
-git clone --depth 1 https://github.com/Fourthbus/real-long-peal ~/real-long-peal
-mkdir -p -m 755 ~/public_html/real-long-peal
-printf 'AuthType None\nRequire all granted\n' > ~/public_html/real-long-peal/.htaccess   # open to everyone, even where the rest of the site asks for a login
-chmod 644 ~/public_html/real-long-peal/.htaccess
-```
-
-Then, the first time and after each change to `main`:
-
-```sh
-cd ~/real-long-peal && git pull --ff-only
-rsync -av --delete --chmod=D755,F644 index.html sounds *.png tower.svg ~/public_html/real-long-peal/
-```
-
-GitHub Pages serves `main` too. There, a line at the top of `src/page.html` sends visitors on to the SRCF with the rest of their link, so links to the old address keep their ringing.
-
-## Changing it
-
-**Add a peal.** Copy an entry in [`src/peal.js`](src/peal.js). `calls` has one letter for each lead, or each six in Stedman: `p` plain, `b` bob, `s` single, `x` big bob. Run `node check/prove.js`, then rebuild.
-
-**Replace a bell's sound.** Put mono 44,100 Hz FLAC files in [`bells/belfry/`](bells/belfry), named by bell, stroke and take, such as `01-hand1.flac` and `01-back1.flac`. The clapper must strike at the very start. Then run `python3 bells/pack.py`. The stairs, the street, the fen and the hills are worked out from the same files as the page plays. [`bells/analysis`](bells/analysis) has the scripts that made the present ones.
-
-**Fly a flag.** The days are listed at the top of [`src/flags.js`](src/flags.js), and the pole is bare on any other day. The flag goes up at dawn and comes down at dusk by the sun in the picture, when it is six degrees below the horizon, so the pole is bare at night. Add a line such as `['25 December', 'ely'],` or `['Easter + 39', 'ely'],` and rebuild. When two lines fit the same day, the upper one flies. Degree days and the King's official birthday change every year, so add those with their year. Add `?flag=ely` to the page's address to see a flag on any day, and if it's dark, pick morning or afternoon light. The flag moves at eight pictures a second, and turns to a new random direction every twenty seconds. It keeps still for readers who have asked their computer for less motion.
-
-**Add a flag.** Put an SVG in [`flags/`](flags), drawn 100 wide and 60 high with the pole on the left, and made only of filled paths. Its file name is the name to use in `src/flags.js`.
-
-| Flag | File | Flies on |
-|---|---|---|
-| Diocese of Ely | [`ely.svg`](flags/ely.svg) | Christmas to Epiphany, Easter week, Ascension Day, Pentecost, Trinity Sunday, the patronal festival and All Saints' Day |
-| Rainbow flag | [`rainbow.svg`](flags/rainbow.svg) | 1 February and the last day of February |
-| St George's cross | [`george.svg`](flags/george.svg) | St George's Day |
-| Union Flag | [`union.svg`](flags/union.svg) | Remembrance, Commonwealth Day and royal days |
-| University of Cambridge | [`university.svg`](flags/university.svg) | 1 October and degree days |
 
 ## Sets of bells
 
 The bells sound A G F♯ E D C♯ B A G F♯ E D from the 1 to the 12, and the 6 flat is a C. A set that ends on the 12 is a back set, and one that starts from the 1 is a front set. The rest are the middle ten, eight and six, and the back or front of each.
 
 ![The sets of bells: which bells are in each, what it is called and its key](sets-of-bells.svg)
-
-[`tools/sets.js`](tools/sets.js) draws the picture from the list in [`src/peal.js`](src/peal.js).
 
 ## Published compositions
 
