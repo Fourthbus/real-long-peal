@@ -13,7 +13,7 @@
 | [`src/extent.js`](extent.js), [`src/maximus.txt`](maximus.txt) | Works out the extents on seven bells and more, and finds any row in them |
 | [`src/own.js`](own.js) | Reads and writes callings by calling position, and proves them |
 | [`src/human.js`](human.js) | Turns rows into times: peal speed, habits at each stroke, ringers listening to the bell in front, and the error HawkEar would hear |
-| [`src/sound.js`](sound.js), [`src/echo.js`](echo.js) | Load the bells, schedule each blow, and make the echo of each listening place |
+| [`src/sound.js`](sound.js), [`src/echo.js`](echo.js) | Load the bells, schedule each blow live or work out five minutes ahead for music mode, and make the echo of each listening place |
 | [`src/sky.js`](sky.js) | Works out where the sun, moon and stars are |
 | [`src/scene.js`](scene.js), [`src/board.js`](board.js), [`src/flags.js`](flags.js) | Draw the tower, the bells, Cambridge, the gilt frames and the flag |
 | [`src/main.js`](main.js) | Runs the page: choices, controls, charts and animation |

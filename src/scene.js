@@ -30,8 +30,8 @@ const Scene = (() => {
   };
   const ramp = (stops, v) => { const p = clamp(v) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(p)); return mix(stops[k], stops[k + 1], p - k); };
 
-  let W = 0, H = 0, cx = 0, gy = 0, s = 1, wide = true, roof = 0, edge = 0, stand = 'belfry', L = null;
-  const size = o => { ({ W, H, cx, gy, s, wide, roof, edge, stand } = o); };        // roof: how high the sun may climb, clear of the words; edge: the frame's width; stand: where you're listening from
+  let W = 0, H = 0, cx = 0, gy = 0, s = 1, wide = true, roof = 0, edge = 0, stand = 'belfry', sits = false, L = null;
+  const size = o => { ({ W, H, cx, gy, s, wide, roof, edge, stand, sits } = o); };        // roof: how high the sun may climb, clear of the words; edge: the frame's width; stand: where you're listening from; sits: whether you've sat down there
 
   // everything about the light at one moment
   const lightAt = (sun, moon, when) => {
@@ -156,12 +156,15 @@ const Scene = (() => {
   const you = g => {
     const coat = css(L.tint('#3f7fb5', .55)), fold = css(L.tint('#2b5c88', .55)), boot = css(L.tint('#2a2220')), scarf = css(L.tint('#a32c5c', .55));
     g.fillStyle = 'rgba(12,18,24,.3)'; g.beginPath(); g.ellipse(0, 0, 13, 2.6, 0, 0, TAU); g.fill();
-    box(g, -5.5, -13, 4.4, 13, boot); box(g, 1.1, -13, 4.4, 13, boot);
+    g.save(); if (sits) {                                    // in music mode: cross-legged, with a flask of tea
+      for (const d of [-1, 1]) { g.fillStyle = boot; g.beginPath(); g.ellipse(d * 9.5, -3.4, 6.5, 3.4, d * .22, 0, TAU); g.fill(); }
+      box(g, 18, -13, 5.4, 13, css(L.tint('#a32c5c', .55))); box(g, 18, -9.4, 5.4, 1.4, css(L.tint('#e8b64c', .55))); box(g, 18.7, -16.4, 4, 3.4, css(L.tint('#d8d5c8', .5))); g.translate(0, 10);
+    } else { box(g, -5.5, -13, 4.4, 13, boot); box(g, 1.1, -13, 4.4, 13, boot); }
     poly(g, [[-6.500, -36], [6.500, -36], [10, -10], [-10, -10]], coat); poly(g, [[-.6, -30], [.6, -30], [2.200, -10], [-2.200, -10]], fold);
     poly(g, [[-6.500, -36], [-10.500, -20], [-7.500, -19], [-4, -33]], fold); poly(g, [[6.500, -36], [10.500, -20], [7.500, -19], [4, -33]], fold);
     g.fillStyle = css(L.tint('#d9a47c', .4)); g.beginPath(); g.arc(0, -42, 5.4, 0, TAU); g.fill();
     (stand === 'belfry' ? helmet : woolly)(g);
-    g.fillStyle = scarf; g.beginPath(); g.roundRect(-6.200, -38.500, 12.400, 4.600, 2); g.fill(); poly(g, [[1.500, -35], [5, -35], [6, -24], [2.500, -24]], scarf);
+    g.fillStyle = scarf; g.beginPath(); g.roundRect(-6.200, -38.500, 12.400, 4.600, 2); g.fill(); poly(g, [[1.500, -35], [5, -35], [6, -24], [2.500, -24]], scarf); g.restore();
   };
 
   /* --- the tower from a long way off --- */

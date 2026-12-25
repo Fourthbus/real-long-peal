@@ -53,7 +53,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 #hero{position:relative;overflow:hidden;background:#1d3b45;min-height:560px}
 #hero canvas{position:absolute}#land{left:0;top:0;width:100%;height:100%}#flag{pointer-events:none}#works{cursor:pointer}
 #stand{position:absolute;inset:0;border:0;margin:0;padding:0;pointer-events:none}#stand label{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:7px 4px;cursor:pointer;pointer-events:auto}#stand input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#stand i{font-style:normal}
-#stand span{display:flex;align-items:center;gap:4px;min-height:30px;padding:2px 11px 2px 7px;border:1.5px solid var(--leaf);border-radius:15px;background:#14191aee;color:#f5dfa8;font-size:var(--note);line-height:1.2;white-space:nowrap}#stand svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}#stand label:hover span{background:#3a3220}#stand :checked+span{background:var(--gold);border-color:var(--gold);color:#1b1608;font-weight:600}#stand :focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}
+#stand span{display:flex;align-items:center;gap:4px;min-height:30px;padding:2px 11px 2px 7px;border:1.5px solid var(--leaf);border-radius:15px;background:#14191aee;color:#f5dfa8;font-size:var(--note);line-height:1.2;white-space:nowrap}#stand svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}#stand label:hover span{background:#3a3220}#stand :checked+span,#stand label:hover :checked+span{background:var(--gold);border-color:var(--gold);color:#1b1608;font-weight:600}#stand :focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}
 #hero:not(.afar) .far,.afar .near,.afar #stand label:has([value=belfry],[value=stairs]),.afar #stand :checked+span,.afar #stand svg{display:none}.afar #stand label:has(:checked){pointer-events:none}
 /* the signpost: an arm for each place out of town, and once you're out there, one for the way back */
 #stand label.arm,.afar #stand label{--y:116px;transform:none;left:auto;right:calc(var(--post) + 3px);top:auto;bottom:var(--y);padding:2px 0}#stand label.arm{right:auto;left:calc(100% - var(--post) + 3px)}#stand label.arm:has([value=valley]),.afar:has([value=valley]:checked) #stand label:has([value=outside]){--y:74px}
@@ -66,6 +66,10 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 #wait{font-size:var(--note);font-variant-numeric:tabular-nums;line-height:1.35;border-top:1px solid #cf9a3f66;padding-top:12px}
 .acts{display:flex;flex-wrap:wrap;gap:10px}#words .acts{gap:8px}#words .btn{min-height:44px;padding:4px 14px;font-size:var(--note)}
 @media(max-width:620px){#words{padding:16px;gap:10px}#tablet{gap:5px}#boardmethod{font-size:30px}#wait{padding-top:9px}#words .btn{padding:4px 11px}#light{font-size:min(3.75vw,17px)}#light div{gap:0 2.3vw}}
+/* the volume, as a louvred window in a bell chamber: the slats lie edge on when it's full, and close as it's turned down */
+#loud{display:grid;grid-template-columns:auto minmax(0,1fr) 2.6em;gap:0 12px;align-items:center;font-size:var(--note)}#loud label{display:flex;align-items:center;gap:8px}#loud input{width:100%;height:36px;margin:0;accent-color:var(--gold);cursor:pointer}#loud output{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+#louvres{width:20px;height:24px}#louvres path{fill:#0a0d0e;stroke:var(--leaf);stroke-width:1.5}#louvres rect{fill:var(--gold);transform-box:fill-box;transform-origin:center;transform:scaleY(calc(.28 + .72*var(--shut,0)))}
+.music #rows{display:none}
 #light{position:absolute;z-index:1;left:0;right:0;border:0;margin:0;padding:0 16px;display:flex;justify-content:center;font-size:min(4vw,17px)}#light legend{position:absolute;left:-9999px}#light div{display:flex;gap:0 clamp(9px,2.8vw,18px)}#light label{cursor:pointer;height:40px;display:flex;align-items:center;gap:.4em;white-space:nowrap}
 #light input{appearance:none;flex:none;width:.95em;height:.95em;margin:0;border:2px solid currentColor;border-radius:50%}#light input:checked{background:radial-gradient(circle,currentColor 0 42%,transparent 47%)}.wide #light{display:block;right:auto;padding:0;left:max(5vw,50px)}.wide #light legend{position:static;float:left;padding:0;margin-right:14px;line-height:40px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -78,7 +82,8 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
     <h1 class="sr">The Real Long Peal</h1><p class="sr" id="lede"></p>
     <div id="tablet" aria-hidden="true"><p id="boardwhen"></p><p id="boardmethod"></p><p id="boardlength"></p><p id="boardby"></p></div>
     <p id="wait"></p>
-    <div class="acts"><button class="btn main" id="listen" type="button">Ring this peal</button><button class="btn" id="back" type="button" hidden>From the start</button><button class="btn" id="other" type="button">Choose what to ring</button></div>
+    <div class="acts"><button class="btn main" id="listen" type="button">Ring this peal</button><button class="btn" id="back" type="button" hidden>From the start</button><button class="btn" id="other" type="button">Choose what to ring</button><button class="btn" id="music" type="button">Music mode</button></div>
+    <div id="loud"><label for="volume"><svg id="louvres" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 23V10a8 8.500 0 0 1 16 0v13z"/><rect x="4" y="7.200" width="12" height="3.700"/><rect x="4" y="11" width="12" height="3.700"/><rect x="4" y="14.800" width="12" height="3.700"/><rect x="4" y="18.600" width="12" height="3.700"/></svg>Volume</label><input type="range" id="volume" min="0" max="100" step="5" value="100"><output id="volumesay" for="volume">Full</output></div>
   </div>
   <fieldset id="stand"><legend class="sr">Where to listen from</legend>
     <label><input type="radio" name="stand" value="belfry" checked><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8a5 5 0 0 1 10 0c0 3.4-3 4-3 6.6a2.6 2.6 0 0 1-4.8 1.2M7.8 8.2a2.3 2.3 0 0 1 4.5 0c0 1.5-1.6 1.6-1.6 3"/></svg>Belfry</span></label><label><input type="radio" name="stand" value="stairs"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8a5 5 0 0 1 10 0c0 3.4-3 4-3 6.6a2.6 2.6 0 0 1-4.8 1.2M7.8 8.2a2.3 2.3 0 0 1 4.5 0c0 1.5-1.6 1.6-1.6 3"/></svg>Stairs</span></label><label><input type="radio" name="stand" value="outside"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8a5 5 0 0 1 10 0c0 3.4-3 4-3 6.6a2.6 2.6 0 0 1-4.8 1.2M7.8 8.2a2.3 2.3 0 0 1 4.5 0c0 1.5-1.6 1.6-1.6 3"/></svg><i class="near">Street</i><i class="far">Back to the tower</i></span></label>
@@ -1321,8 +1326,8 @@ const Scene = (() => {
   };
   const ramp = (stops, v) => { const p = clamp(v) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(p)); return mix(stops[k], stops[k + 1], p - k); };
 
-  let W = 0, H = 0, cx = 0, gy = 0, s = 1, wide = true, roof = 0, edge = 0, stand = 'belfry', L = null;
-  const size = o => { ({ W, H, cx, gy, s, wide, roof, edge, stand } = o); };        // roof: how high the sun may climb, clear of the words; edge: the frame's width; stand: where you're listening from
+  let W = 0, H = 0, cx = 0, gy = 0, s = 1, wide = true, roof = 0, edge = 0, stand = 'belfry', sits = false, L = null;
+  const size = o => { ({ W, H, cx, gy, s, wide, roof, edge, stand, sits } = o); };        // roof: how high the sun may climb, clear of the words; edge: the frame's width; stand: where you're listening from; sits: whether you've sat down there
 
   // everything about the light at one moment
   const lightAt = (sun, moon, when) => {
@@ -1447,12 +1452,15 @@ const Scene = (() => {
   const you = g => {
     const coat = css(L.tint('#3f7fb5', .55)), fold = css(L.tint('#2b5c88', .55)), boot = css(L.tint('#2a2220')), scarf = css(L.tint('#a32c5c', .55));
     g.fillStyle = 'rgba(12,18,24,.3)'; g.beginPath(); g.ellipse(0, 0, 13, 2.6, 0, 0, TAU); g.fill();
-    box(g, -5.5, -13, 4.4, 13, boot); box(g, 1.1, -13, 4.4, 13, boot);
+    g.save(); if (sits) {                                    // in music mode: cross-legged, with a flask of tea
+      for (const d of [-1, 1]) { g.fillStyle = boot; g.beginPath(); g.ellipse(d * 9.5, -3.4, 6.5, 3.4, d * .22, 0, TAU); g.fill(); }
+      box(g, 18, -13, 5.4, 13, css(L.tint('#a32c5c', .55))); box(g, 18, -9.4, 5.4, 1.4, css(L.tint('#e8b64c', .55))); box(g, 18.7, -16.4, 4, 3.4, css(L.tint('#d8d5c8', .5))); g.translate(0, 10);
+    } else { box(g, -5.5, -13, 4.4, 13, boot); box(g, 1.1, -13, 4.4, 13, boot); }
     poly(g, [[-6.500, -36], [6.500, -36], [10, -10], [-10, -10]], coat); poly(g, [[-.6, -30], [.6, -30], [2.200, -10], [-2.200, -10]], fold);
     poly(g, [[-6.500, -36], [-10.500, -20], [-7.500, -19], [-4, -33]], fold); poly(g, [[6.500, -36], [10.500, -20], [7.500, -19], [4, -33]], fold);
     g.fillStyle = css(L.tint('#d9a47c', .4)); g.beginPath(); g.arc(0, -42, 5.4, 0, TAU); g.fill();
     (stand === 'belfry' ? helmet : woolly)(g);
-    g.fillStyle = scarf; g.beginPath(); g.roundRect(-6.200, -38.500, 12.400, 4.600, 2); g.fill(); poly(g, [[1.500, -35], [5, -35], [6, -24], [2.500, -24]], scarf);
+    g.fillStyle = scarf; g.beginPath(); g.roundRect(-6.200, -38.500, 12.400, 4.600, 2); g.fill(); poly(g, [[1.500, -35], [5, -35], [6, -24], [2.500, -24]], scarf); g.restore();
   };
 
   /* --- the tower from a long way off --- */
@@ -1825,11 +1833,12 @@ const Scene = (() => {
 
 /* ---------- Sound ----------
    The bells come from recordings made at Great St Mary's (see bells/), packed in one file
-   that isn't fetched until it's wanted. Once you press Listen, every
-   blow in the next second or two is booked with the audio clock, so the striking stays exactly as the band rang it
-   even if the page is busy. */
+   that isn't fetched until it's wanted. The band can be rung in two ways, and both sound the same.
+   Live, every blow in the next second or two is booked with the audio clock, so the striking stays exactly as the band
+   rang it even if the page is busy. In music mode five minutes are worked out at once and then simply played, which leaves
+   the computer nothing else to do until the next five are due. */
 const Sound = (() => {
-  let ctx = null, bus, knocks, out, epoch, booked = 0, timer = 0, on = false, asked = 0, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null, mine = 0, muffled = () => false;
+  let on = false, music = false, asked = 0, loud = 1, where = 'belfry', wish = 'belfry', failed = false, getTime = () => 0, getBand = () => null, woken = () => {}, mine = 0, muffled = () => false;
   const LOUD = 1.25;                                       // the samples are kept near full scale; this is their place in the mix
   const KNOCK = [3.4, .07];                                // the clapper's knock on the stairs, low and high, set to stand out as it does in the staircase recordings
   const echoes = {}, sets = {}, halls = {}, RATE = 44100, KINDS = ['belfry', 'outside', 'stairs', 'valley', 'fen', 'breeze'];
@@ -1862,109 +1871,193 @@ const Sound = (() => {
   const isReady = () => !!sets[setOf(wish)];
   const whenReady = f => { if (isReady()) { where = wish; f(); } else { const kind = wish; load(setOf(kind)).then(() => kind === wish ? (where = kind, f()) : whenReady(f), () => f(true)); } };
 
-  const buffer = (channels, rate = RATE) => { const b = ctx.createBuffer(channels.length, channels[0].length, rate); channels.forEach((c, k) => b.copyToChannel(c, k)); return b; };
-  // an echo has to be at the device's own rate, which is often 48,000 rather than 44,100
-  const echoBuffer = kind => {
-    const to = ctx.sampleRate; if (to === RATE) return buffer(echoes[kind]);
-    return buffer(echoes[kind].map(h => {
+  // an echo has to be at the rate it's played at, which is often 48,000 rather than 44,100
+  const fitted = {}, echoAt = (ctx, kind) => fitted[`${kind} ${ctx.sampleRate}`] ||= (() => {
+    const to = ctx.sampleRate, channels = to === RATE ? echoes[kind] : echoes[kind].map(h => {
       const n = Math.floor(h.length * to / RATE), o = new Float32Array(n); let e = 0;
       for (let i = 0; i < n; i++) { const p = i * RATE / to, j = Math.floor(p), v = h[j] + ((h[j + 1] ?? 0) - h[j]) * (p - j); o[i] = v; e += v * v; }
       e = 1 / Math.sqrt(e); for (let i = 0; i < n; i++) o[i] *= e; return o;
-    }), to);
-  };
+    }), b = ctx.createBuffer(channels.length, channels[0].length, to); channels.forEach((c, k) => b.copyToChannel(c, k)); return b;
+  })();
   const chain = (...n) => { n.reduce((a, b) => (a.connect(b), b)); return n[0]; };
-  const node = (kind, set = {}) => { const n = ctx['create' + kind](); for (const k in set) n[k] instanceof AudioParam ? n[k].value = set[k] : n[k] = set[k]; return n; };
-
-  // places to stand. In the belfry the bells are close and all round you, almost dry, as they are in the recordings, which were all made there. The
-  // other places are worked out from that: the stairs take off the top, as measured in a recording made on them. Outside they come from one tower, softer in the top, and the street answers.
-  const hall = kind => {
-    const [dry, wet, level] = { belfry: [.95, .05, .73], outside: [.9, .12, 1.12], stairs: [.8, .34, .78], valley: [.12, 1, .09], fen: [0, .62, .14] }[kind];
-    const enter = node('Gain'), leave = node('Gain', { gain: 0 }), echo = node('Convolver', { normalize: false, buffer: echoBuffer(kind) }), trim = node('Gain', { gain: level }), wetness = node('Gain', { gain: wet });
-    const sway = (to, ...waves) => { for (const [f, depth] of waves) { const o = node('Oscillator', { frequency: f }), d = node('Gain', { gain: depth }); chain(o, d).start(); d.connect(to); } };      // the wind carries it
-    let head = enter, into = trim;
-    if (kind === 'outside') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -10 }), l = node('BiquadFilter', { type: 'lowshelf', frequency: 420, gain: 0 }), m = node('Gain', { channelCount: 1, channelCountMode: 'explicit' }); chain(enter, m, l, a); head = a; }
-    if (kind === 'stairs') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 800, gain: -16 }), b = node('BiquadFilter', { type: 'highshelf', frequency: 3200, gain: -12 }), c = node('BiquadFilter', { type: 'lowshelf', frequency: 320, gain: 4 }); chain(enter, a, b, c); head = c; }
-    if (kind === 'valley') { const a = node('BiquadFilter', { type: 'lowpass', frequency: 1900, Q: .5 }), b = node('BiquadFilter', { type: 'highpass', frequency: 170, Q: .5 }); chain(enter, a, b); head = b; }
-    // The tower is one point far across the fen, and the paths the sound takes are its echo (see echo.js). It drifts between two states of the air, and the top comes and goes most
-    if (kind === 'fen') {
-      const a = node('BiquadFilter', { type: 'highpass', frequency: 200, Q: .5, channelCount: 1, channelCountMode: 'explicit' }), top = node('BiquadFilter', { type: 'highshelf', frequency: 900, gain: 3 }), other = node('Convolver', { normalize: false, buffer: echoBuffer('breeze') }), breeze = node('Gain', { gain: wet });
-      chain(enter, a, other, breeze, top, trim); head = a; into = top; sway(wetness.gain, [.061, .3]); sway(breeze.gain, [.061, -.3]); sway(top.gain, [.23, 2.4], [.137, 2]); sway(trim.gain, [.097, .22 * level], [.19, .12 * level]);
-    }
-    if (kind === 'valley') sway(trim.gain, [.13, .2 * level], [.31, .13 * level], [.07, .16 * level]);
-    chain(head, node('Gain', { gain: dry }), into); chain(head, echo, wetness, into); trim.connect(leave);
-    // on the stairs each blow also comes through the stone as a knock: the first few hundredths of a second of the clapper landing, on their own
-    let knock; if (kind === 'stairs') { knock = node('Gain'); const low = node('BiquadFilter', { type: 'lowpass', frequency: 750, Q: .6 }); chain(knock, node('BiquadFilter', { type: 'bandpass', frequency: 430, Q: 1.2 }), low, node('Gain', { gain: KNOCK[0] }), trim); chain(low, node('Gain', { gain: KNOCK[0] * .35 }), echo); chain(knock, node('BiquadFilter', { type: 'highpass', frequency: 1800, Q: .5 }), node('BiquadFilter', { type: 'lowpass', frequency: 5500, Q: .5 }), node('Gain', { gain: KNOCK[1] }), trim); }
-    leave.connect(out); return { enter, leave, knock };
-  };
-  const stand = kind => {
-    wish = kind; if (!ctx) { where = kind; return; }
-    if (!isReady()) { load(setOf(kind)).then(() => { if (wish === kind) stand(kind); }, () => {}); return; }      // stay where we are until the other bells arrive
-    where = kind;
-    halls[kind] ||= hall(kind);
-    const t = ctx.currentTime;
-    for (const k in halls) { const h = halls[k], here = k === kind; if (here) { bus.connect(h.enter); if (h.knock) knocks.connect(h.knock); } h.leave.gain.cancelScheduledValues(t); h.leave.gain.setTargetAtTime(here ? 1 : 0, t, .25); if (!here) setTimeout(() => { if (where !== k) try { bus.disconnect(h.enter); } catch { /* already gone */ } }, 1500); }
-  };
-
-  let rung = 0;                                            // if bells are tapped while they're still loading, only the last one sounds
-
-  const open = () => {
-    if (ctx) return;
-    if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
-    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' });
-    out = node('Gain', { gain: .95 }); chain(out, node('DynamicsCompressor', { threshold: -7, knee: 8, ratio: 3, attack: .012, release: .3 }), ctx.destination);
-    bus = node('Gain'); knocks = node('Gain');
-  };
-  const fit = () => { if (!halls[where]) stand(where); };
-
-  // everything booked since the last jump goes through one gain, so a jump can hush it
-  const fresh = () => {
-    if (epoch) { const old = epoch; for (const g of [old.g, old.k]) g.gain.setTargetAtTime(0, ctx.currentTime, .07); setTimeout(() => { old.src.forEach(s => { try { s.stop(); } catch { /* finished */ } }); old.g.disconnect(); old.k.disconnect(); }, 600); }
-    const g = node('Gain'), k = node('Gain'); g.connect(bus); k.connect(knocks); epoch = { g, k, src: new Set(), pan: Array.from({ length: 14 }, (_, b) => { const p = node('StereoPanner', { pan: b ? (((b === 13 ? 5.5 : b) - 1) / 11 - .5) * 1.1 : 0 }); p.connect(g); return p; }) };
-    booked = -Infinity;
-  };
-  const pick = (takes, u) => takes[Math.floor(u * takes.length)];
-  const blow = (b, back, at, level = 1, take = 0) => {
-    const s = node('BufferSource', { buffer: pick(sets[setOf(where)][b][back], take) }), g = node('Gain', { gain: level * LOUD }), e = epoch;
-    // half-muffled: a leather pad on one side of the clapper, so the backstroke comes as a dull echo of the handstroke
-    let last = g; if (back && muffled()) { last = node('BiquadFilter', { type: 'lowpass', frequency: 620, Q: .4 }); g.connect(last); level *= .5; g.gain.value = level * LOUD; }
-    // away from the tower you hear the bell and not the clapper landing on it: each blow swells in over a few hundredths of a second, its top last, and the hum is soon lost
-    if (where !== 'belfry' && where !== 'stairs') {
-      const soft = node('BiquadFilter', { type: 'lowpass', frequency: 1000, Q: .5 }), full = level * LOUD; last.connect(soft); last = soft; soft.frequency.setValueAtTime(1000, at + .02); soft.frequency.setTargetAtTime(7000, at + .02, .06);
-      g.gain.setValueAtTime(0, at); g.gain.setTargetAtTime(full, at, .005); g.gain.setTargetAtTime(full * .4, at + .25, .8);
-    }
-    let k; if (where === 'stairs' && !(back && muffled())) { k = node('Gain', { gain: 0 }); k.gain.setValueAtTime(level * LOUD, at); k.gain.setTargetAtTime(0, at + .012, .009); chain(s, k, e.k); }
-    s.connect(g); last.connect(e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); last.disconnect(); k?.disconnect(); };
-  };
   // no two blows are quite as hard as each other; these always vary the same way
   const wobble = (i, b, k) => { const s = Math.sin(i * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
-  // where the audio clock stands against the page's: averaged, because each single reading is a few milliseconds out
-  let gap = null;
-  const align = () => {
-    const p = performance.now(), ts = ctx.getOutputTimestamp ? ctx.getOutputTimestamp() : null;
-    const g = ts && ts.contextTime > 0 && ts.performanceTime > 0 && Math.abs(p - ts.performanceTime) < 400 ? ts.performanceTime - ts.contextTime * 1000 : p - ctx.currentTime * 1000;
-    gap = gap === null || Math.abs(g - gap) > 90 ? g : gap + (g - gap) * .06; return p;
-  };
-  const book = () => {
-    if (!on || !ctx || ctx.state !== 'running') return;
-    const perf = align(), now = getTime(), R = getBand(); if (now === null || !R) return;
-    const until = now + (document.hidden ? 4200 : 1400), from = Math.max(booked, now - 20);
+  // every blow the band strikes between two moments of the peal, in ms: which bell, which stroke, when, how hard and which of its recordings
+  const blows = (R, from, until, strike) => {
     const a = Math.max(R.FIRST, R.at(from).i - 1), z = Math.min(R.LAST, R.at(until).i + 1);           // a row either side, for blows that stray
-    for (let i = a; i <= z; i++) { const row = R.rowAt(i); for (let p = 0; p < row.length; p++) { const at = R.strike(i, p); if (row[p] === mine || at < from || at >= until) continue; const b = R.ring[row[p] - 1]; blow(b, R.hand(i) ? 0 : 1, Math.max(ctx.currentTime, (perf + at - now - gap) / 1000), .84 + wobble(i, b, 4) * .32, wobble(i, b, 9)); } }
-    booked = until;
+    for (let i = a; i <= z; i++) { const row = R.rowAt(i); for (let p = 0; p < row.length; p++) { const at = R.strike(i, p); if (row[p] === mine || at < from || at >= until) continue; const b = R.ring[row[p] - 1]; strike(b, R.hand(i) ? 0 : 1, at, .84 + wobble(i, b, 4) * .32, wobble(i, b, 9)); } }
   };
 
+  const pick = (takes, u) => takes[Math.floor(u * takes.length)], panOf = b => b ? (((b === 13 ? 5.5 : b) - 1) / 11 - .5) * 1.1 : 0;        // which recording; and where each bell is from left to right
+
+  // Everything between a blow and your ears, in whichever audio context it's wanted. began is how far into the peal, in seconds, the context's own clock starts, so the wind doesn't jump from one to the next
+  const desk = (ctx, began, ears) => {
+    const node = (kind, set = {}) => { const n = ctx['create' + kind](); for (const k in set) n[k] instanceof AudioParam ? n[k].value = set[k] : n[k] = set[k]; return n; };
+    const out = node('Gain', { gain: .95 }), bus = node('Gain'), knocks = node('Gain'); chain(out, node('DynamicsCompressor', { threshold: -7, knee: 8, ratio: 3, attack: .012, release: .3 }), ears);
+
+    // places to stand. In the belfry the bells are close and all round you, almost dry, as they are in the recordings, which were all made there. The
+    // other places are worked out from that: the stairs take off the top, as measured in a recording made on them. Outside they come from one tower, softer in the top, and the street answers.
+    const hall = kind => {
+      const [dry, wet, level] = { belfry: [.95, .05, .73], outside: [.9, .12, 1.12], stairs: [.8, .34, .78], valley: [.12, 1, .09], fen: [0, .62, .14] }[kind];
+      const enter = node('Gain'), leave = node('Gain'), echo = node('Convolver', { normalize: false, buffer: echoAt(ctx, kind) }), trim = node('Gain', { gain: level }), wetness = node('Gain', { gain: wet });
+      const sway = (to, ...waves) => { for (const [f, depth] of waves) { const o = node('Oscillator', { frequency: f }), d = node('Gain', { gain: depth }), turn = 2 * Math.PI * f * began; o.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, Math.sin(turn)]), new Float32Array([0, Math.cos(turn)]), { disableNormalization: true })); chain(o, d).start(); d.connect(to); } };      // the wind carries it
+      let head = enter, into = trim;
+      if (kind === 'outside') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 2000, gain: -10 }), l = node('BiquadFilter', { type: 'lowshelf', frequency: 420, gain: 0 }), m = node('Gain', { channelCount: 1, channelCountMode: 'explicit' }); chain(enter, m, l, a); head = a; }
+      if (kind === 'stairs') { const a = node('BiquadFilter', { type: 'highshelf', frequency: 800, gain: -16 }), b = node('BiquadFilter', { type: 'highshelf', frequency: 3200, gain: -12 }), c = node('BiquadFilter', { type: 'lowshelf', frequency: 320, gain: 4 }); chain(enter, a, b, c); head = c; }
+      if (kind === 'valley') { const a = node('BiquadFilter', { type: 'lowpass', frequency: 1900, Q: .5 }), b = node('BiquadFilter', { type: 'highpass', frequency: 170, Q: .5 }); chain(enter, a, b); head = b; }
+      // The tower is one point far across the fen, and the paths the sound takes are its echo (see echo.js). It drifts between two states of the air, and the top comes and goes most
+      if (kind === 'fen') {
+        const a = node('BiquadFilter', { type: 'highpass', frequency: 200, Q: .5, channelCount: 1, channelCountMode: 'explicit' }), top = node('BiquadFilter', { type: 'highshelf', frequency: 900, gain: 3 }), other = node('Convolver', { normalize: false, buffer: echoAt(ctx, 'breeze') }), breeze = node('Gain', { gain: wet });
+        chain(enter, a, other, breeze, top, trim); head = a; into = top; sway(wetness.gain, [.061, .3]); sway(breeze.gain, [.061, -.3]); sway(top.gain, [.23, 2.4], [.137, 2]); sway(trim.gain, [.097, .22 * level], [.19, .12 * level]);
+      }
+      if (kind === 'valley') sway(trim.gain, [.13, .2 * level], [.31, .13 * level], [.07, .16 * level]);
+      chain(head, node('Gain', { gain: dry }), into); chain(head, echo, wetness, into); trim.connect(leave);
+      // on the stairs each blow also comes through the stone as a knock: the first few hundredths of a second of the clapper landing, on their own
+      let knock; if (kind === 'stairs') { knock = node('Gain'); const low = node('BiquadFilter', { type: 'lowpass', frequency: 750, Q: .6 }); chain(knock, node('BiquadFilter', { type: 'bandpass', frequency: 430, Q: 1.2 }), low, node('Gain', { gain: KNOCK[0] }), trim); chain(low, node('Gain', { gain: KNOCK[0] * .35 }), echo); chain(knock, node('BiquadFilter', { type: 'highpass', frequency: 1800, Q: .5 }), node('BiquadFilter', { type: 'lowpass', frequency: 5500, Q: .5 }), node('Gain', { gain: KNOCK[1] }), trim); }
+      leave.connect(out); return { enter, leave, knock };
+    };
+    // the blows go through a lane, so that a jump can hush everything booked before it
+    const lane = () => { const g = node('Gain'), k = node('Gain'); g.connect(bus); k.connect(knocks); return { g, k, src: new Set(), pan: Array.from({ length: 14 }, (_, b) => { const p = node('StereoPanner', { pan: panOf(b) }); p.connect(g); return p; }) }; };
+    const blow = (e, where, b, back, at, level = 1, take = 0) => {
+      const s = node('BufferSource', { buffer: pick(sets[setOf(where)][b][back], take) }), g = node('Gain', { gain: level * LOUD });
+      // half-muffled: a leather pad on one side of the clapper, so the backstroke comes as a dull echo of the handstroke
+      let last = g; if (back && muffled()) { last = node('BiquadFilter', { type: 'lowpass', frequency: 620, Q: .4 }); g.connect(last); level *= .5; g.gain.value = level * LOUD; }
+      // away from the tower you hear the bell and not the clapper landing on it: each blow swells in over a few hundredths of a second, its top last, and the hum is soon lost
+      if (where !== 'belfry' && where !== 'stairs') {
+        const soft = node('BiquadFilter', { type: 'lowpass', frequency: 1000, Q: .5 }), full = level * LOUD; last.connect(soft); last = soft; soft.frequency.setValueAtTime(1000, at + .02); soft.frequency.setTargetAtTime(7000, at + .02, .06);
+        g.gain.setValueAtTime(0, at); g.gain.setTargetAtTime(full, at, .005); g.gain.setTargetAtTime(full * .4, at + .25, .8);
+      }
+      let k; if (where === 'stairs' && !(back && muffled())) { k = node('Gain', { gain: 0 }); k.gain.setValueAtTime(level * LOUD, at); k.gain.setTargetAtTime(0, at + .012, .009); chain(s, k, e.k); }
+      s.connect(g); last.connect(e.pan[b]); s.start(at); e.src.add(s); s.onended = () => { e.src.delete(s); last.disconnect(); k?.disconnect(); };
+    };
+    return { bus, knocks, hall, lane, blow };
+  };
+
+  const context = (latencyHint, sampleRate) => {                                                         // a context that plays, with the volume as its last word
+    if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint, ...(sampleRate && { sampleRate }) }), ears = ctx.createGain(); ears.gain.value = loud ** 2; ears.connect(ctx.destination); return { ctx, ears };
+  };
+  // where an audio clock stands against the page's: averaged if it's to be steady, because each single reading is a few milliseconds out
+  const clockOf = (ctx, steady) => { let gap = null; return {
+    read: () => {
+      const p = performance.now(), ts = ctx.getOutputTimestamp ? ctx.getOutputTimestamp() : null;
+      const g = ts && ts.contextTime > 0 && ts.performanceTime > 0 && Math.abs(p - ts.performanceTime) < 400 ? ts.performanceTime - ts.contextTime * 1000 : p - ctx.currentTime * 1000;
+      gap = !steady || gap === null || Math.abs(g - gap) > 90 ? g : gap + (g - gap) * .06; return (p - gap) / 1000;
+    } };
+  };
+
+  /* --- live: a second or two at a time --- */
+  const Live = (() => {
+    let ctx = null, ears, board, clock, lane = null, booked = 0, timer = 0, resting = 0, ringing = false; const halls = {};
+    const open = () => { if (!ctx) { ({ ctx, ears } = context('balanced')); board = desk(ctx, 0, ears); clock = clockOf(ctx, true); } clearTimeout(resting); return ctx.resume(); };
+    const rest = () => { clearTimeout(resting); resting = setTimeout(() => { if (!ringing) ctx.suspend(); }, 8000); };       // once the last bell has died away there's nothing to keep it awake for
+    const stand = () => {
+      if (!ctx) return; const kind = where, t = ctx.currentTime; if (!halls[kind]) { halls[kind] = board.hall(kind); halls[kind].leave.gain.value = 0; }
+      for (const k in halls) { const h = halls[k], here = k === kind; if (here) { board.bus.connect(h.enter); if (h.knock) board.knocks.connect(h.knock); } h.leave.gain.cancelScheduledValues(t); h.leave.gain.setTargetAtTime(here ? 1 : 0, t, .25); if (!here) setTimeout(() => { if (where !== k) try { board.bus.disconnect(h.enter); } catch { /* already gone */ } }, 1500); }
+    };
+    const fresh = () => {
+      if (lane) { const old = lane; for (const g of [old.g, old.k]) g.gain.setTargetAtTime(0, ctx.currentTime, .07); setTimeout(() => { old.src.forEach(s => { try { s.stop(); } catch { /* finished */ } }); old.g.disconnect(); old.k.disconnect(); }, 600); }
+      lane = board.lane(); booked = -Infinity;
+    };
+    const book = () => {
+      if (!ringing || ctx.state !== 'running') return;
+      const heard = clock.read(), now = getTime(), R = getBand(); if (now === null || !R) return;
+      const until = now + (document.hidden ? 4200 : 1400);
+      blows(R, Math.max(booked, now - 20), until, (b, back, at, level, take) => board.blow(lane, where, b, back, Math.max(ctx.currentTime, heard + (at - now) / 1000), level, take)); booked = until;
+    };
+    return {
+      get ringing() { return ringing; }, get ears() { return ears; }, open, stand,
+      start: () => { const awake = open(); stand(); fresh(); ringing = true; clearInterval(timer); timer = setInterval(book, 200); return awake.then(book); },
+      stop: () => { if (!ringing) return; ringing = false; clearInterval(timer); fresh(); rest(); },
+      jumped: () => { if (ringing) { fresh(); book(); } },
+      pull: (b, back) => { if (ringing) board.blow(lane, where, b, back, ctx.currentTime, 1, Math.random()); },
+      ring: b => { open(); stand(); if (!lane) fresh(); board.blow(lane, where, b, 0, ctx.currentTime + .01, 1); if (!ringing) rest(); },
+      wake: () => { if (ringing) ctx.resume(); }
+    };
+  })();
+
+  /* --- ahead: five minutes at a time, for music mode ---
+     A bell always sounds the same from the same place, only harder or softer, so each recording is taken there once, and after that a blow is only a matter of adding its numbers in.
+     The echo then goes over the lot, as fast as the computer can manage, and the result is played as one long recording. It's made in three lengths. Each is begun a few seconds early,
+     unheard, so that the bells and the echo are already going when it takes over from the one before, and the join can't be heard. The first is short, so that you aren't kept waiting */
+  const Ahead = (() => {
+    const HAND = 300, LENGTH = 100, SHORT = 20, SPARE = 75, EARLY = 8, JOIN = .05, LAST = 5;      // seconds: how much is made at each waking, in what lengths, the first of them, how much is left when it wakes again, the unheard start, the crossfade, and how long the last blow may ring on
+    const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, finish = off => new Promise((yes, no) => { off.oncomplete = e => yes(e.renderedBuffer); off.startRendering()?.catch?.(no); });
+    let ctx = null, ears, clock, zero = 0, end = 0, turn = 0, timer = 0, ringing = false, playing = [], worked = 0, wakings = 0;      // zero: when on the audio clock the changes began; end: how far into the peal, in seconds, there's something to play
+    const heard = () => clock.read() - zero, breath = (({ port1, port2 }) => () => new Promise(f => { port1.onmessage = f; port2.postMessage(0); }))(new MessageChannel());       // a moment for the page to answer a tap: a timer would be held up in a tab that's out of sight
+    // each of a bell's recordings as it sounds from here: [stroke][take], with the clapper's knock beside it on the stairs
+    let taken = {}, takenFor = ''; const from = b => {
+      const key = [where, muffled()].join(); if (key !== takenFor) { taken = {}; takenFor = key; }
+      return taken[b] ||= (async () => {
+        const set = sets[setOf(where)][b]; if (where === 'belfry' && !muffled()) return set.map(takes => takes.map(t => ({ bell: t.getChannelData(0) })));       // just as it was recorded
+        const n = set[0][0].length, count = set[0].length, off = new Off(2, n * 2 * count, RATE), both = off.createChannelMerger(2), bell = off.createGain(), knock = off.createGain(); bell.connect(both, 0, 0); knock.connect(both, 0, 1); both.connect(off.destination);
+        const board = desk(off, 0, off.destination), lane = { k: knock, pan: Array(14).fill(bell), src: new Set() }; for (const back of [0, 1]) for (let k = 0; k < count; k++) board.blow(lane, where, b, back, (back * count + k) * n / RATE, 1, k / count);
+        const all = await finish(off), part = (c, j, long) => all.getChannelData(c).subarray(j * n, j * n + long), kind = where; return [0, 1].map(back => Array.from({ length: count }, (_, k) => ({ bell: part(0, back * count + k, n), knock: kind === 'stairs' && part(1, back * count + k, RATE * .2) })));
+      })();
+    };
+    const workOut = async (start, long) => {
+      const mark = turn, first = start - EARLY, size = Math.ceil((EARLY + long + JOIN) * RATE), off = new Off(2, size, RATE), R = getBand(), ready = {}; for (const b of R.ring) ready[b] = from(b); for (const b in ready) ready[b] = await ready[b]; if (mark !== turn) return null;
+      const board = desk(off, first, off.destination), hall = board.hall(where), mix = () => off.createBuffer(2, size, RATE), rung = mix(), knocked = hall.knock && mix(), todo = [];
+      blows(R, first * 1000, (start + long + JOIN) * 1000, (b, back, at, level, take) => todo.push([b, back, Math.max(0, Math.round((at / 1000 - first) * RATE)), level, take]));
+      const add = (into, what, at, level, b) => {
+        const turn = (panOf(b) + 1) * Math.PI / 4, l = into.getChannelData(0).subarray(at), r = into.getChannelData(1).subarray(at), n = Math.min(what.length, l.length), vl = level * Math.cos(turn), vr = level * Math.sin(turn);
+        for (let i = 0; i < n; i++) { const v = what[i]; l[i] += v * vl; r[i] += v * vr; }
+      };
+      const plain = where === 'belfry' && !muffled() ? LOUD : 1;                                  // elsewhere that's already in it
+      for (let k = 0; k < todo.length; k++) { const [b, back, at, level, take] = todo[k], q = pick(ready[b][back], take); add(rung, q.bell, at, level * plain, b); if (knocked) add(knocked, q.knock, at, level * Math.SQRT2, 0); if (k % 16 === 15) { await breath(); if (mark !== turn) return null; } }
+      for (const [sound, to] of [[rung, hall.enter], [knocked, hall.knock]]) if (sound) { const s = off.createBufferSource(); s.buffer = sound; s.connect(to); s.start(); }
+      return finish(off);
+    };
+    const fade = (q, at, long) => { q.last = false; q.g.gain.cancelScheduledValues(at); q.g.gain.setValueAtTime(1, at); q.g.gain.linearRampToValueAtTime(0, at + long); try { q.s.stop(at + long); } catch { /* finished */ } };
+    const hush = () => { for (const q of playing) fade(q, ctx.currentTime, .25); };
+    const play = (sound, start, long, last) => {
+      const at = Math.max(ctx.currentTime + .03, zero + start), s = ctx.createBufferSource(), g = ctx.createGain(), q = { s, g, last }, until = Math.max(at + JOIN, zero + start + long);
+      s.buffer = sound; chain(s, g, ears); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + JOIN); g.gain.setValueAtTime(1, until); g.gain.linearRampToValueAtTime(0, until + JOIN);
+      s.start(at, EARLY + at - zero - start); playing.push(q); s.onended = () => { g.disconnect(); playing = playing.filter(p => p !== q); if (ringing && q.last) woken(null); };
+    };
+    const work = async first => {
+      const mark = turn, enough = end + (first ? SHORT : 0) + HAND, stands = getBand().stands / 1000 + LAST, t = performance.now(); wakings++;
+      while (end < Math.min(enough, stands)) {
+        const start = end, long = Math.min(stands - start, first ? SHORT : LENGTH), sound = await workOut(start, long); if (mark !== turn) return;
+        if (first) { zero = clock.read() - getTime() / 1000; hush(); Live.stop(); first = false; }
+        play(sound, start, long, start + long >= stands); end = start + long;
+      }
+      worked = performance.now() - t; plan();
+    };
+    const plan = () => { clearTimeout(timer); timer = setTimeout(wake, Math.max(0, end - heard() - SPARE) * 1000); };
+    // The page's clock and the sound card's never quite agree, so at each waking the page is set by the sound. If they're far apart the computer has been asleep, and the band has gone on without you
+    const together = () => { const e = heard() * 1000, now = getTime(); if (now === null) return false; if (Math.abs(e - now) > 1000) { restart(); return false; } woken(e); return ringing; };
+    const wake = () => { if (!ringing || !together() || end >= getBand().stands / 1000 + LAST) return; if (end - heard() > SPARE + 2) plan(); else work(); };
+    const restart = (wait = 0) => { turn++; clearTimeout(timer); timer = setTimeout(() => { const now = getTime(); if (!ringing || now === null) return; end = now / 1000; work(true); }, wait); };      // what's playing goes on until there's something to take over
+    return {
+      get ringing() { return ringing; }, get ears() { return ears; },
+      open: () => { if (!ctx) { ({ ctx, ears } = context('playback', RATE)); clock = clockOf(ctx); } return ctx.resume(); },
+      start() { ringing = true; this.open().then(() => restart()); },
+      stop: () => { if (!ringing) return; ringing = false; turn++; clearTimeout(timer); hush(); setTimeout(() => { if (!ringing) ctx.suspend(); }, 600); },
+      jumped: () => { if (ringing) { hush(); restart(150); } }, stand: () => { if (ringing) restart(); },
+      wake: () => { if (ringing) ctx.resume().then(() => { if (ringing && playing.length) together(); }); },
+      get at() { return ringing && playing.length ? heard() * 1000 : null; }, get state() { return { end, worked, wakings, pieces: playing.length }; }
+    };
+  })();
+
+  const way = () => music ? Ahead : Live;
+  const stand = kind => { wish = kind; if (!isReady()) { where = kind; return; } where = kind; Live.stand(); Ahead.stand(); };
+  let rung = 0;                                            // if bells are tapped while they're still loading, only the last one sounds
+
   return {
-    clock: (f, g) => { getTime = f; getBand = g; },
+    clock: (f, g, h) => { getTime = f; getBand = g; woken = h; },       // the time, the band, and what to do when music mode wakes: it's given how far in the sound is, or null when it's all been played
     get on() { return on; }, get ready() { return isReady(); }, get failed() { return failed; },
-    start: then => { open(); ctx.resume(); const turn = ++asked; whenReady(no => { if (turn !== asked) return; if (no) { then && then(); return; } fit(); fresh(); on = true; clearInterval(timer); timer = setInterval(book, 200); ctx.resume().then(book); then && then(); }); },
-    stop: () => { asked++; on = false; clearInterval(timer); if (epoch) fresh(); },
-    jumped: () => { if (on && ctx) { fresh(); book(); } },
+    start: then => { way().open(); const turn = ++asked; whenReady(no => { if (turn !== asked) return; if (no) { then && then(); return; } on = true; way().start(); then && then(); }); },
+    stop: () => { asked++; on = false; Live.stop(); Ahead.stop(); },
+    jumped: () => { if (on) way().jumped(); },
+    music: yes => { if (music === yes) return; music = yes; if (!on) return; if (yes) { Ahead.open(); Ahead.start(); } else Live.start().then(() => Ahead.stop()); },      // the old way rings on until the new one is ready
+    volume: v => { loud = v; for (const { ears } of [Live, Ahead]) ears?.gain.setTargetAtTime(v ** 2, ears.context.currentTime, .02); },       // squared, because that's nearer to how loud it seems
     warm: () => { load(setOf(wish)).catch(() => {}); },
     mine: b => { mine = b; },                               // the bell you're ringing yourself is left out
     muffles: f => { muffled = f; },
-    pull: (b, back) => { if (on && epoch) blow(b, back, ctx.currentTime, 1, Math.random()); },
-    ring: b => { open(); ctx.resume(); const turn = ++rung; whenReady(no => { if (no || turn !== rung) return; fit(); if (!epoch) fresh(); blow(b, 0, ctx.currentTime + .01, 1); }); },
-    stand, get context() { return ctx; }
+    pull: Live.pull,
+    ring: b => { Live.open(); const turn = ++rung; whenReady(no => { if (no || turn !== rung) return; Live.ring(b); }); },
+    stand, wake: () => { if (on) way().wake(); }, get at() { return on && music ? Ahead.at : null; }, get state() { return Ahead.state; }
   };
 })();
 
@@ -1998,6 +2091,9 @@ const Sound = (() => {
   const span = ms => { if (ms < 57e3) { const n = Math.max(0, Math.round(ms / 1000)); return `${n} second${n === 1 ? '' : 's'}`; } const some = (n, w) => n ? `${say(n)} ${w}${n > 1 ? 's' : ''}` : ''; if (ms >= 1728e5) { const H = Math.round(ms / 36e5), d = Math.floor(H / 24), y = Math.floor(d / 365.25); return (y ? [some(y, 'year'), some(Math.floor(d - y * 365.25), 'day')] : [some(d, 'day'), some(H % 24, 'hour')]).filter(Boolean).join(' '); } const m = Math.max(0, Math.round(ms / 6e4)), h = Math.floor(m / 60), q = m % 60; return [h && `${h} hour${h > 1 ? 's' : ''}`, (q || !h) && `${q} minute${q === 1 ? '' : 's'}`].filter(Boolean).join(' '); };
   const stamp = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); if (s >= 172800) return `${say(Math.floor(s / 86400))} days ${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; return `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; };
 
+  /* --- music mode: you sit down and just listen. Nothing on the page moves, and the page only wakes when the sound does, every five minutes --- */
+  let music = keep.get('music', '') === 'on', looping = 0, ticking = 0; const calm = () => still.matches || music;
+
   /* --- the picture --- */
   const hero = $('hero'), land = $('land'), works = $('works'), banner = $('flag'), words = $('words');
   let size = null, followed = +keep.get('follow', 12), lightKey = '', signs = [], daylight = keep.get('light', 'now'), stand = keep.get('place', 'belfry');
@@ -2017,7 +2113,7 @@ const Sound = (() => {
     works.width = w * dpr; works.height = h * dpr; works.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; works.getContext('2d').setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr);
     const fx = Math.floor(cx - 104 * s), fy = Math.floor(gy - TALL * s), fw = Math.ceil(208 * s), fh = Math.ceil(134 * s);                                                       // and the flag has a small one round its pole
     banner.width = fw * dpr; banner.height = fh * dpr; banner.style.cssText = `left:${fx}px;top:${fy}px;width:${fw}px;height:${fh}px`; banner.getContext('2d').setTransform(dpr, 0, 0, dpr, -fx * dpr, -fy * dpr);
-    size = { W, H, cx, gy, s, wide, roof: wide ? roof : roof - 20, edge: f, x, y, tab, stand }; Scene.size(size); Scene.label(signs); lightKey = '';
+    size = { W, H, cx, gy, s, wide, roof: wide ? roof : roof - 20, edge: f, x, y, tab, stand, sits: music }; Scene.size(size); Scene.label(signs); lightKey = '';
     hero.classList.toggle('afar', afar); for (const l of $('stand').querySelectorAll('label')) { const at = !afar && TAGS[l.control.value]?.[wide ? 0 : 1]; if (at) { l.style.setProperty('--x', Math.min(W - f - 6 - l.offsetWidth / 2, cx + at[0] * s) + 'px'); l.style.setProperty('--y', gy + at[1] * s + 'px'); } else l.removeAttribute('style'); }
   };
   // the light is the real one, for this minute in Cambridge, unless another time of day has been picked
@@ -2044,14 +2140,14 @@ const Sound = (() => {
   // A secret. Ringing the 15,840 of Kent Treble Bob Major, and nothing else, starts you off out on the fen, with no light showing in the bell chamber. Go up there and the light comes on. It adds a line to the history too
   let entered = -1e9, cameFrom = null; const grim = () => peal?.id === 'kent15840';
   const lamp = () => {                                                                           // it catches at the second try, and only then can you see who's there
-    if (!grim()) return { dark: 0, found: 0 }; if (stand !== 'belfry') return { dark: 1, found: 0 }; const t = still.matches ? 1e9 : performance.now() - entered;
+    if (!grim()) return { dark: 0, found: 0 }; if (stand !== 'belfry') return { dark: 1, found: 0 }; const t = calm() ? 1e9 : performance.now() - entered;
     return { dark: t < 800 || t > 880 && t < 1050 ? 1 : t <= 880 ? .45 : Math.max(0, 1 - (t - 1050) / 650), found: Math.min(1, Math.max(0, (t - 1900) / 500)) };
   };
   const pose = e => {
     const turn = Array(13).fill(Math.PI), hot = Array(13).fill(0), tongue = Array(13).fill(0), idle = Array(13).fill(true), i = rowNow(e);       // a bell that isn't wanted hangs mouth down
     for (let b = 1; b <= N; b++) {
       const k = spot(b) - 1, q = blows(b, i); let last = null, next = null; for (const x of q) { if (x.at <= e) last = x; else { next = x; break; } }
-      idle[k] = false; hot[k] = last ? Math.exp(-(e - last.at) / 190) : 0; if (still.matches) { turn[k] = 0; tongue[k] = -REST; continue; }
+      idle[k] = false; hot[k] = last && !music ? Math.exp(-(e - last.at) / 190) : 0; if (calm()) { turn[k] = 0; tongue[k] = -REST; continue; }
       turn[k] = Scene.angle(spot(b), q, e); tongue[k] = next && next.at - e < 260 ? swingTongue(next, e) : last && last.hand ? REST : -REST;
     }
     return { turn, hot, tongue, idle, follow: spot(followed), red: spot(1), ...lamp() };
@@ -2411,7 +2507,7 @@ const Sound = (() => {
   let lastPhase = '', hailed = -1e9;                                                              // when somebody last spoke to the body in the belfry
   const near = i => { for (const d of [2, 1, 0, -1]) { const q = peal.callAt(i + d); if (q) return CALL[q]; } return ''; };   // called just before it happens
   const tell = e => {
-    const ph = phase(e), key = [ph, run.on, Sound.on, Sound.ready, Sound.failed, peal.total, peal.methodName, peal.set.id, own].join(), i = rowNow(e);
+    const ph = phase(e), key = [ph, run.on, music, Sound.on, Sound.ready, Sound.failed, peal.total, peal.methodName, peal.set.id, own].join(), i = rowNow(e);
     if (ph === 'stood' && run.on) { run.on = false; run.from = band.stands; Sound.stop(); lastPhase = ''; }
     if (key !== lastPhase) {
       lastPhase = key; const fresh = e <= band.begins;
@@ -2420,7 +2516,7 @@ const Sound = (() => {
       const began = new Date(real() - (run.on || !fresh ? e : -PAUSE)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
       $('boardwhen').textContent = began; $('boardby').textContent = own ? 'Rung by you and nobody else' : 'Rung by nobody';
     }
-    $('wait').textContent = grim() && performance.now() - hailed < 5000 ? 'No answer.' : Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
+    $('wait').textContent = grim() && performance.now() - hailed < 5000 ? 'No answer.' : Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : music && run.on && ph !== 'stood' ? `You’ve sat down to listen, and the picture keeps still. ${e < band.begins - 2 * PAUSE ? `It starts at ${clockOf(real() + band.begins - e)}.` : `It comes round at ${clockOf(real() + band.ends - e)}.`}` : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
     $('when').textContent = stamp(e); $('hms').textContent = ph === 'changes' ? (v => `Peal speed ${Math.floor(v / 60)}h${String(v % 60).padStart(2, '0')}`)(Math.round(wants.row * (1 + band.pace(i)) * MINUTES)) : `into the ${noun()}`;
     const call = ph === 'changes' && run.on ? near(i) : ''; $('change').className = call ? 'call' : '';
     $('change').textContent = call ? call + '!' : ph === 'before' ? 'Look to' : ph === 'rounds' ? 'Rounds' : ph === 'changes' ? `Change ${say(Math.max(1, i))}` : 'That’s all'; $('of').textContent = ph === 'before' ? 'the treble calls first' : ph === 'rounds' ? 'until the call of “Go”' : ph === 'changes' ? `of ${say(peal.total)}` : 'the conductor calls at rounds';
@@ -2443,38 +2539,52 @@ const Sound = (() => {
   $('bells').addEventListener('change', ev => follow(+ev.target.value));
   // walk to another place: the picture and the sound go with you
   const STREET = land.getAttribute('aria-label'), AFAR = { fen: 'The church tower seen from far out on the fen, small on a dead flat horizon under a wide sky, with its bells still turning. A straight lode with swans on it runs from your feet to the town, between fields of black earth and winter wheat, and a wind pump stands to the right. You’re on the bank in a blue coat, beside your bicycle.', valley: 'The church tower seen from up in the hills, small in the bottom of a green valley, with its bells still turning and sheep on the slopes. You’re on the hillside in a blue coat, beside your bicycle.' };
-  const caption = () => land.setAttribute('aria-label', AFAR[stand] || STREET + (!grim() ? '' : stand === 'belfry' ? ' The light has come on in the bell chamber. Somebody is tied to a post in the right-hand corner, gagged and dead.' : ' There’s no light in the bell chamber.'));
+  const caption = () => land.setAttribute('aria-label', (AFAR[stand] || STREET + (!grim() ? '' : stand === 'belfry' ? ' The light has come on in the bell chamber. Somebody is tied to a post in the right-hand corner, gagged and dead.' : ' There’s no light in the bell chamber.')) + (music ? ' You’ve sat down to listen, and nothing moves.' : ''));
   const walk = (to, led) => {                                                                     // led: you were taken there, so it isn't remembered as your own choice
     const was = hero.classList.contains('afar'); if (to === 'belfry' && stand !== to) entered = performance.now(); stand = to; cameFrom = null; if (!led) keep.set('place', to); Sound.stand(to); for (const r of $('stand').querySelectorAll('input')) r.checked = r.value === to; if (!size) return;
-    layout(); relight(); caption(); if (!still.matches && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
+    layout(); relight(); caption(); repaint(); if (!calm() && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
   };
   if (!$('stand').querySelector(`[value="${stand}"]`)) stand = 'belfry'; walk(stand); $('stand').addEventListener('change', ev => walk(ev.target.value));
   // open unless you ask for muffles
   const muffled = () => $('halfmuffled').checked; Sound.muffles(muffled); $('muffles').addEventListener('change', Sound.jumped);
   works.addEventListener('click', ev => {
     if (hero.classList.contains('afar')) return walk('outside');                                  // the tower in the distance is the way back
-    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s, him = Scene.BODY; if (lamp().found && Math.abs(x - him.x) < him.w && y < him.y && y > him.y - him.h) { hailed = performance.now(); tell(elapsed()); return; } let best = 0, near = 7;                    // a bell, or its rope
+    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s, him = Scene.BODY; if (lamp().found && Math.abs(x - him.x) < him.w && y < him.y && y > him.y - him.h) { hailed = performance.now(); tell(elapsed()); if (music) setTimeout(repaint, 5100); return; } let best = 0, near = 7;                    // a bell, or its rope
     Scene.BELLS.forEach((q, k) => { const d = Math.min(Math.hypot(q.x - x, q.y - y) - q.r, y > -200 && y < 0 ? Math.abs(q.x - x) - 4 : 1e9); if (d < near) { near = d; best = k + 1; } });
     if (!best) return; const b = peal.ring.findIndex((_, j) => spot(j + 1) === best) + 1; if (b) follow(b); Sound.ring(Scene.HANG[best - 1]);
   });
-  for (const r of document.querySelectorAll('[name=light]')) { r.checked = r.value === daylight; r.addEventListener('change', () => { daylight = r.value; keep.set('light', daylight); relight(); }); }
+  for (const r of document.querySelectorAll('[name=light]')) { r.checked = r.value === daylight; r.addEventListener('change', () => { daylight = r.value; keep.set('light', daylight); relight(); repaint(); }); }
+  // how loud: full unless it's been turned down. The slats of the little louvred window close as it goes
+  const volume = () => { const v = +$('volume').value, called = v === 100 ? 'Full' : v ? `${v}%` : 'Off'; $('volumesay').textContent = called; $('volume').setAttribute('aria-valuetext', called); $('louvres').style.setProperty('--shut', 1 - v / 100); Sound.volume(v / 100); };
+  $('volume').value = keep.get('volume', 100); volume(); $('volume').addEventListener('input', () => { volume(); keep.set('volume', $('volume').value); });
+  const sit = yes => {
+    if (!yes) setRight(Sound.at); music = yes; if (yes && own) take(0); Sound.music(yes); document.body.classList.toggle('music', yes); $('music').textContent = yes ? 'Leave music mode' : 'Music mode'; caption(); clearInterval(ticking); cancelAnimationFrame(looping); looping = 0;
+    if (!yes) { ticking = setInterval(() => { resync(); if (run.on) { hold(); if (document.hidden) tell(elapsed()); } }, 5000); looping = requestAnimationFrame(frame); } if (size) fit();
+  };
+  $('music').onclick = () => { sit(!music); keep.set('music', music ? 'on' : ''); if (music && !(run.on && Sound.on)) listen(true); };
+  // the sound says how far in it is, and the page's own clock is put right by it
+  const setRight = e => { if (e !== null && run.on && Math.abs(e - elapsed()) < 1000) { run.from = e; run.since = real(); } };
+  const woken = e => { resync(); setRight(e); if (e === null) run.from = band.stands; hold(); lastPhase = ''; tell(elapsed()); repaint(); };
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select it below to copy'; } };
 
   /* --- keep it all moving --- */
-  const seen = {}; const watch = new IntersectionObserver(es => es.forEach(e => { seen[e.target.id] = e.isIntersecting; }), { rootMargin: '80px' }); for (const id of ['hero', 'rows', 'peals', 'people']) watch.observe($(id));
+  const seen = {}; const watch = new IntersectionObserver(es => es.forEach(e => { seen[e.target.id] = e.isIntersecting; repaint(); }), { rootMargin: '80px' }); for (const id of ['hero', 'rows', 'peals', 'people']) watch.observe($(id));
   let slow = 0, fresh = true, drawn = 0;
-  function changed(quiet) { inked = quiet ? inked : -1; shownRow = null; told = -1; lastPhase = ''; slow = 0; struck = null; leadNow = -1; fresh = true; if (!quiet) { pulls.clear(); Sound.jumped(); } }
-  const frame = () => {
-    requestAnimationFrame(frame); const beat = performance.now(); if (beat - drawn < 11) return; drawn = beat; const e = elapsed();   // sixty times a second is plenty
-    if (seen.hero) { relight(); Scene.flag(banner.getContext('2d'), real(), still.matches); Scene.works(works.getContext('2d'), pose(e)); }
-    if (seen.rows || seen.hero || fresh) { showRow(e); showRoll(e); } if (seen.rows || fresh) showSheet(e); if (seen.people || fresh) showStriking(e);
+  function changed(quiet) { inked = quiet ? inked : -1; shownRow = null; told = -1; lastPhase = ''; slow = 0; struck = null; leadNow = -1; fresh = true; repaint(); if (!quiet) { pulls.clear(); Sound.jumped(); } }
+  const paint = beat => {
+    const e = elapsed();
+    if (seen.hero) { relight(); Scene.flag(banner.getContext('2d'), real(), calm()); Scene.works(works.getContext('2d'), pose(e)); }
+    if (!music) { if (seen.rows || seen.hero || fresh) { showRow(e); showRoll(e); } if (seen.rows || fresh) showSheet(e); } if (seen.people || fresh) showStriking(e);
     if ((seen.peals || fresh) && Math.max(0, Math.floor((Math.max(0, rowNow(e)) - leadStart(0)) / leadSize())) !== leadNow) drawLeads(); fresh = false;
     if (beat - slow > 200) { slow = beat; tell(e); } if (own) ropesight(e);
   };
-  const fit = () => { layout(); ruleSheet(); weave(); drawLeads(); shownRow = null; struck = null; slow = 0; fresh = true; };
-  setInterval(() => { resync(); if (run.on) { hold(); if (document.hidden) tell(elapsed()); } }, 5000);
-  document.addEventListener('visibilitychange', () => { resync(); inked = -1; if (Sound.on && !document.hidden) Sound.context.resume(); });
-  Sound.clock(() => run.on ? elapsed() : null, () => band);
+  const frame = () => { looping = requestAnimationFrame(frame); const beat = performance.now(); if (beat - drawn < 11) return; drawn = beat; paint(beat); };       // sixty times a second is plenty
+  // in music mode a picture is painted only when there's something new to show, and not until somebody's looking
+  function repaint() { if (!music || looping || !size) return; looping = requestAnimationFrame(() => { looping = 0; slow = 0; paint(performance.now()); }); }
+  const fit = () => { layout(); ruleSheet(); weave(); drawLeads(); shownRow = null; struck = null; slow = 0; fresh = true; repaint(); };
+  addEventListener('pagehide', () => { if (run.on) hold(); });
+  document.addEventListener('visibilitychange', () => { resync(); inked = -1; if (!document.hidden) { Sound.wake(); repaint(); } });
+  Sound.clock(() => run.on ? elapsed() : null, () => band, woken);
   Extent.open($('maximus').textContent);
   Library.open().then(() => {
   $('count').textContent = say(Library.size);
@@ -2489,10 +2599,10 @@ const Sound = (() => {
     if (at > 0 && at < band.ends && !moved && (of === null ? !turning : of === piece())) run.from = at;
   }
   let lastW = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - lastW) > 1) { lastW = innerWidth; fit(); } }).observe(document.body);
-  let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; } }).observe(words);
+  let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; repaint(); } }).observe(words);
   new MutationObserver(() => { ruleSheet(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => ruleSheet());
-  showPicks(); tell(elapsed()); fit(); requestAnimationFrame(frame); document.fonts?.ready.then(fit);
-  window.LongPeal = { visit, goRow, choose, alter, pick, elapsed, Library, Find, Peal, Band, get peal() { return peal; }, get band() { return band; } };     // for the curious
+  showPicks(); tell(elapsed()); fit(); sit(music); document.fonts?.ready.then(fit);
+  window.LongPeal = { visit, goRow, choose, alter, pick, elapsed, Library, Find, Peal, Band, Sound, get peal() { return peal; }, get band() { return band; } };     // for the curious
   });
 }
 </script>

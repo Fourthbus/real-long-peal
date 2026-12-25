@@ -28,6 +28,9 @@
   const span = ms => { if (ms < 57e3) { const n = Math.max(0, Math.round(ms / 1000)); return `${n} second${n === 1 ? '' : 's'}`; } const some = (n, w) => n ? `${say(n)} ${w}${n > 1 ? 's' : ''}` : ''; if (ms >= 1728e5) { const H = Math.round(ms / 36e5), d = Math.floor(H / 24), y = Math.floor(d / 365.25); return (y ? [some(y, 'year'), some(Math.floor(d - y * 365.25), 'day')] : [some(d, 'day'), some(H % 24, 'hour')]).filter(Boolean).join(' '); } const m = Math.max(0, Math.round(ms / 6e4)), h = Math.floor(m / 60), q = m % 60; return [h && `${h} hour${h > 1 ? 's' : ''}`, (q || !h) && `${q} minute${q === 1 ? '' : 's'}`].filter(Boolean).join(' '); };
   const stamp = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); if (s >= 172800) return `${say(Math.floor(s / 86400))} days ${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; return `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; };
 
+  /* --- music mode: you sit down and just listen. Nothing on the page moves, and the page only wakes when the sound does, every five minutes --- */
+  let music = keep.get('music', '') === 'on', looping = 0, ticking = 0; const calm = () => still.matches || music;
+
   /* --- the picture --- */
   const hero = $('hero'), land = $('land'), works = $('works'), banner = $('flag'), words = $('words');
   let size = null, followed = +keep.get('follow', 12), lightKey = '', signs = [], daylight = keep.get('light', 'now'), stand = keep.get('place', 'belfry');
@@ -47,7 +50,7 @@
     works.width = w * dpr; works.height = h * dpr; works.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; works.getContext('2d').setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr);
     const fx = Math.floor(cx - 104 * s), fy = Math.floor(gy - TALL * s), fw = Math.ceil(208 * s), fh = Math.ceil(134 * s);                                                       // and the flag has a small one round its pole
     banner.width = fw * dpr; banner.height = fh * dpr; banner.style.cssText = `left:${fx}px;top:${fy}px;width:${fw}px;height:${fh}px`; banner.getContext('2d').setTransform(dpr, 0, 0, dpr, -fx * dpr, -fy * dpr);
-    size = { W, H, cx, gy, s, wide, roof: wide ? roof : roof - 20, edge: f, x, y, tab, stand }; Scene.size(size); Scene.label(signs); lightKey = '';
+    size = { W, H, cx, gy, s, wide, roof: wide ? roof : roof - 20, edge: f, x, y, tab, stand, sits: music }; Scene.size(size); Scene.label(signs); lightKey = '';
     hero.classList.toggle('afar', afar); for (const l of $('stand').querySelectorAll('label')) { const at = !afar && TAGS[l.control.value]?.[wide ? 0 : 1]; if (at) { l.style.setProperty('--x', Math.min(W - f - 6 - l.offsetWidth / 2, cx + at[0] * s) + 'px'); l.style.setProperty('--y', gy + at[1] * s + 'px'); } else l.removeAttribute('style'); }
   };
   // the light is the real one, for this minute in Cambridge, unless another time of day has been picked
@@ -74,14 +77,14 @@
   // A secret. Ringing the 15,840 of Kent Treble Bob Major, and nothing else, starts you off out on the fen, with no light showing in the bell chamber. Go up there and the light comes on. It adds a line to the history too
   let entered = -1e9, cameFrom = null; const grim = () => peal?.id === 'kent15840';
   const lamp = () => {                                                                           // it catches at the second try, and only then can you see who's there
-    if (!grim()) return { dark: 0, found: 0 }; if (stand !== 'belfry') return { dark: 1, found: 0 }; const t = still.matches ? 1e9 : performance.now() - entered;
+    if (!grim()) return { dark: 0, found: 0 }; if (stand !== 'belfry') return { dark: 1, found: 0 }; const t = calm() ? 1e9 : performance.now() - entered;
     return { dark: t < 800 || t > 880 && t < 1050 ? 1 : t <= 880 ? .45 : Math.max(0, 1 - (t - 1050) / 650), found: Math.min(1, Math.max(0, (t - 1900) / 500)) };
   };
   const pose = e => {
     const turn = Array(13).fill(Math.PI), hot = Array(13).fill(0), tongue = Array(13).fill(0), idle = Array(13).fill(true), i = rowNow(e);       // a bell that isn't wanted hangs mouth down
     for (let b = 1; b <= N; b++) {
       const k = spot(b) - 1, q = blows(b, i); let last = null, next = null; for (const x of q) { if (x.at <= e) last = x; else { next = x; break; } }
-      idle[k] = false; hot[k] = last ? Math.exp(-(e - last.at) / 190) : 0; if (still.matches) { turn[k] = 0; tongue[k] = -REST; continue; }
+      idle[k] = false; hot[k] = last && !music ? Math.exp(-(e - last.at) / 190) : 0; if (calm()) { turn[k] = 0; tongue[k] = -REST; continue; }
       turn[k] = Scene.angle(spot(b), q, e); tongue[k] = next && next.at - e < 260 ? swingTongue(next, e) : last && last.hand ? REST : -REST;
     }
     return { turn, hot, tongue, idle, follow: spot(followed), red: spot(1), ...lamp() };
@@ -441,7 +444,7 @@
   let lastPhase = '', hailed = -1e9;                                                              // when somebody last spoke to the body in the belfry
   const near = i => { for (const d of [2, 1, 0, -1]) { const q = peal.callAt(i + d); if (q) return CALL[q]; } return ''; };   // called just before it happens
   const tell = e => {
-    const ph = phase(e), key = [ph, run.on, Sound.on, Sound.ready, Sound.failed, peal.total, peal.methodName, peal.set.id, own].join(), i = rowNow(e);
+    const ph = phase(e), key = [ph, run.on, music, Sound.on, Sound.ready, Sound.failed, peal.total, peal.methodName, peal.set.id, own].join(), i = rowNow(e);
     if (ph === 'stood' && run.on) { run.on = false; run.from = band.stands; Sound.stop(); lastPhase = ''; }
     if (key !== lastPhase) {
       lastPhase = key; const fresh = e <= band.begins;
@@ -450,7 +453,7 @@
       const began = new Date(real() - (run.on || !fresh ? e : -PAUSE)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
       $('boardwhen').textContent = began; $('boardby').textContent = own ? 'Rung by you and nobody else' : 'Rung by nobody';
     }
-    $('wait').textContent = grim() && performance.now() - hailed < 5000 ? 'No answer.' : Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
+    $('wait').textContent = grim() && performance.now() - hailed < 5000 ? 'No answer.' : Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : music && run.on && ph !== 'stood' ? `You’ve sat down to listen, and the picture keeps still. ${e < band.begins - 2 * PAUSE ? `It starts at ${clockOf(real() + band.begins - e)}.` : `It comes round at ${clockOf(real() + band.ends - e)}.`}` : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
     $('when').textContent = stamp(e); $('hms').textContent = ph === 'changes' ? (v => `Peal speed ${Math.floor(v / 60)}h${String(v % 60).padStart(2, '0')}`)(Math.round(wants.row * (1 + band.pace(i)) * MINUTES)) : `into the ${noun()}`;
     const call = ph === 'changes' && run.on ? near(i) : ''; $('change').className = call ? 'call' : '';
     $('change').textContent = call ? call + '!' : ph === 'before' ? 'Look to' : ph === 'rounds' ? 'Rounds' : ph === 'changes' ? `Change ${say(Math.max(1, i))}` : 'That’s all'; $('of').textContent = ph === 'before' ? 'the treble calls first' : ph === 'rounds' ? 'until the call of “Go”' : ph === 'changes' ? `of ${say(peal.total)}` : 'the conductor calls at rounds';
@@ -473,38 +476,52 @@
   $('bells').addEventListener('change', ev => follow(+ev.target.value));
   // walk to another place: the picture and the sound go with you
   const STREET = land.getAttribute('aria-label'), AFAR = { fen: 'The church tower seen from far out on the fen, small on a dead flat horizon under a wide sky, with its bells still turning. A straight lode with swans on it runs from your feet to the town, between fields of black earth and winter wheat, and a wind pump stands to the right. You’re on the bank in a blue coat, beside your bicycle.', valley: 'The church tower seen from up in the hills, small in the bottom of a green valley, with its bells still turning and sheep on the slopes. You’re on the hillside in a blue coat, beside your bicycle.' };
-  const caption = () => land.setAttribute('aria-label', AFAR[stand] || STREET + (!grim() ? '' : stand === 'belfry' ? ' The light has come on in the bell chamber. Somebody is tied to a post in the right-hand corner, gagged and dead.' : ' There’s no light in the bell chamber.'));
+  const caption = () => land.setAttribute('aria-label', (AFAR[stand] || STREET + (!grim() ? '' : stand === 'belfry' ? ' The light has come on in the bell chamber. Somebody is tied to a post in the right-hand corner, gagged and dead.' : ' There’s no light in the bell chamber.')) + (music ? ' You’ve sat down to listen, and nothing moves.' : ''));
   const walk = (to, led) => {                                                                     // led: you were taken there, so it isn't remembered as your own choice
     const was = hero.classList.contains('afar'); if (to === 'belfry' && stand !== to) entered = performance.now(); stand = to; cameFrom = null; if (!led) keep.set('place', to); Sound.stand(to); for (const r of $('stand').querySelectorAll('input')) r.checked = r.value === to; if (!size) return;
-    layout(); relight(); caption(); if (!still.matches && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
+    layout(); relight(); caption(); repaint(); if (!calm() && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
   };
   if (!$('stand').querySelector(`[value="${stand}"]`)) stand = 'belfry'; walk(stand); $('stand').addEventListener('change', ev => walk(ev.target.value));
   // open unless you ask for muffles
   const muffled = () => $('halfmuffled').checked; Sound.muffles(muffled); $('muffles').addEventListener('change', Sound.jumped);
   works.addEventListener('click', ev => {
     if (hero.classList.contains('afar')) return walk('outside');                                  // the tower in the distance is the way back
-    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s, him = Scene.BODY; if (lamp().found && Math.abs(x - him.x) < him.w && y < him.y && y > him.y - him.h) { hailed = performance.now(); tell(elapsed()); return; } let best = 0, near = 7;                    // a bell, or its rope
+    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s, him = Scene.BODY; if (lamp().found && Math.abs(x - him.x) < him.w && y < him.y && y > him.y - him.h) { hailed = performance.now(); tell(elapsed()); if (music) setTimeout(repaint, 5100); return; } let best = 0, near = 7;                    // a bell, or its rope
     Scene.BELLS.forEach((q, k) => { const d = Math.min(Math.hypot(q.x - x, q.y - y) - q.r, y > -200 && y < 0 ? Math.abs(q.x - x) - 4 : 1e9); if (d < near) { near = d; best = k + 1; } });
     if (!best) return; const b = peal.ring.findIndex((_, j) => spot(j + 1) === best) + 1; if (b) follow(b); Sound.ring(Scene.HANG[best - 1]);
   });
-  for (const r of document.querySelectorAll('[name=light]')) { r.checked = r.value === daylight; r.addEventListener('change', () => { daylight = r.value; keep.set('light', daylight); relight(); }); }
+  for (const r of document.querySelectorAll('[name=light]')) { r.checked = r.value === daylight; r.addEventListener('change', () => { daylight = r.value; keep.set('light', daylight); relight(); repaint(); }); }
+  // how loud: full unless it's been turned down. The slats of the little louvred window close as it goes
+  const volume = () => { const v = +$('volume').value, called = v === 100 ? 'Full' : v ? `${v}%` : 'Off'; $('volumesay').textContent = called; $('volume').setAttribute('aria-valuetext', called); $('louvres').style.setProperty('--shut', 1 - v / 100); Sound.volume(v / 100); };
+  $('volume').value = keep.get('volume', 100); volume(); $('volume').addEventListener('input', () => { volume(); keep.set('volume', $('volume').value); });
+  const sit = yes => {
+    if (!yes) setRight(Sound.at); music = yes; if (yes && own) take(0); Sound.music(yes); document.body.classList.toggle('music', yes); $('music').textContent = yes ? 'Leave music mode' : 'Music mode'; caption(); clearInterval(ticking); cancelAnimationFrame(looping); looping = 0;
+    if (!yes) { ticking = setInterval(() => { resync(); if (run.on) { hold(); if (document.hidden) tell(elapsed()); } }, 5000); looping = requestAnimationFrame(frame); } if (size) fit();
+  };
+  $('music').onclick = () => { sit(!music); keep.set('music', music ? 'on' : ''); if (music && !(run.on && Sound.on)) listen(true); };
+  // the sound says how far in it is, and the page's own clock is put right by it
+  const setRight = e => { if (e !== null && run.on && Math.abs(e - elapsed()) < 1000) { run.from = e; run.since = real(); } };
+  const woken = e => { resync(); setRight(e); if (e === null) run.from = band.stands; hold(); lastPhase = ''; tell(elapsed()); repaint(); };
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select it below to copy'; } };
 
   /* --- keep it all moving --- */
-  const seen = {}; const watch = new IntersectionObserver(es => es.forEach(e => { seen[e.target.id] = e.isIntersecting; }), { rootMargin: '80px' }); for (const id of ['hero', 'rows', 'peals', 'people']) watch.observe($(id));
+  const seen = {}; const watch = new IntersectionObserver(es => es.forEach(e => { seen[e.target.id] = e.isIntersecting; repaint(); }), { rootMargin: '80px' }); for (const id of ['hero', 'rows', 'peals', 'people']) watch.observe($(id));
   let slow = 0, fresh = true, drawn = 0;
-  function changed(quiet) { inked = quiet ? inked : -1; shownRow = null; told = -1; lastPhase = ''; slow = 0; struck = null; leadNow = -1; fresh = true; if (!quiet) { pulls.clear(); Sound.jumped(); } }
-  const frame = () => {
-    requestAnimationFrame(frame); const beat = performance.now(); if (beat - drawn < 11) return; drawn = beat; const e = elapsed();   // sixty times a second is plenty
-    if (seen.hero) { relight(); Scene.flag(banner.getContext('2d'), real(), still.matches); Scene.works(works.getContext('2d'), pose(e)); }
-    if (seen.rows || seen.hero || fresh) { showRow(e); showRoll(e); } if (seen.rows || fresh) showSheet(e); if (seen.people || fresh) showStriking(e);
+  function changed(quiet) { inked = quiet ? inked : -1; shownRow = null; told = -1; lastPhase = ''; slow = 0; struck = null; leadNow = -1; fresh = true; repaint(); if (!quiet) { pulls.clear(); Sound.jumped(); } }
+  const paint = beat => {
+    const e = elapsed();
+    if (seen.hero) { relight(); Scene.flag(banner.getContext('2d'), real(), calm()); Scene.works(works.getContext('2d'), pose(e)); }
+    if (!music) { if (seen.rows || seen.hero || fresh) { showRow(e); showRoll(e); } if (seen.rows || fresh) showSheet(e); } if (seen.people || fresh) showStriking(e);
     if ((seen.peals || fresh) && Math.max(0, Math.floor((Math.max(0, rowNow(e)) - leadStart(0)) / leadSize())) !== leadNow) drawLeads(); fresh = false;
     if (beat - slow > 200) { slow = beat; tell(e); } if (own) ropesight(e);
   };
-  const fit = () => { layout(); ruleSheet(); weave(); drawLeads(); shownRow = null; struck = null; slow = 0; fresh = true; };
-  setInterval(() => { resync(); if (run.on) { hold(); if (document.hidden) tell(elapsed()); } }, 5000);
-  document.addEventListener('visibilitychange', () => { resync(); inked = -1; if (Sound.on && !document.hidden) Sound.context.resume(); });
-  Sound.clock(() => run.on ? elapsed() : null, () => band);
+  const frame = () => { looping = requestAnimationFrame(frame); const beat = performance.now(); if (beat - drawn < 11) return; drawn = beat; paint(beat); };       // sixty times a second is plenty
+  // in music mode a picture is painted only when there's something new to show, and not until somebody's looking
+  function repaint() { if (!music || looping || !size) return; looping = requestAnimationFrame(() => { looping = 0; slow = 0; paint(performance.now()); }); }
+  const fit = () => { layout(); ruleSheet(); weave(); drawLeads(); shownRow = null; struck = null; slow = 0; fresh = true; repaint(); };
+  addEventListener('pagehide', () => { if (run.on) hold(); });
+  document.addEventListener('visibilitychange', () => { resync(); inked = -1; if (!document.hidden) { Sound.wake(); repaint(); } });
+  Sound.clock(() => run.on ? elapsed() : null, () => band, woken);
   Extent.open($('maximus').textContent);
   Library.open().then(() => {
   $('count').textContent = say(Library.size);
@@ -519,9 +536,9 @@
     if (at > 0 && at < band.ends && !moved && (of === null ? !turning : of === piece())) run.from = at;
   }
   let lastW = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - lastW) > 1) { lastW = innerWidth; fit(); } }).observe(document.body);
-  let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; } }).observe(words);
+  let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; repaint(); } }).observe(words);
   new MutationObserver(() => { ruleSheet(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => ruleSheet());
-  showPicks(); tell(elapsed()); fit(); requestAnimationFrame(frame); document.fonts?.ready.then(fit);
-  window.LongPeal = { visit, goRow, choose, alter, pick, elapsed, Library, Find, Peal, Band, get peal() { return peal; }, get band() { return band; } };     // for the curious
+  showPicks(); tell(elapsed()); fit(); sit(music); document.fonts?.ready.then(fit);
+  window.LongPeal = { visit, goRow, choose, alter, pick, elapsed, Library, Find, Peal, Band, Sound, get peal() { return peal; }, get band() { return band; } };     // for the curious
   });
 }

@@ -18,6 +18,8 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 - Lets you ring one of the bells yourself. Press the space bar, or the button, for each blow. The page tells you your place and which bell to follow, and measures your striking.
 - Rings open, or half-muffled if you choose.
 - Lets you walk round the picture to listen: up in the belfry, on the turret stair, in the street, or by the signpost out across the fen and up in the hills. The view changes with you, and you wear a safety helmet and ear defenders in the belfry. Across the fen there's no echo. The sound bends back down through still, cold air and loses its high notes on the way.
+- Has a music mode, for ringing in the background. You sit down to listen, the picture keeps still, and the page works out the sound five minutes at a time and then rests until the next five are due. You can still walk to another place, or choose something else to ring.
+- Has a volume control: a louvred window whose slats close as you turn it down. It starts at full.
 - Opens on Cambridge Surprise Maximus, or on whatever you chose last. From 31 December to 2 January, by the date in Cambridge, it opens on the 15,840 of Kent Treble Bob Major instead, unless you've chosen something else since the 31st.
 - Shows each bell swinging full circle, with its rope, under the sun, moon and stars as they are over Cambridge. The clock on the tower tells Cambridge time.
 - Draws the rows page by page, and goes to any row, lead or call you tap.
