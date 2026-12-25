@@ -10,6 +10,7 @@
 | [`src/peal.js`](peal.js) | Turns place notation and calls into rows; names calling positions; holds the published compositions and the sets of bells |
 | [`src/library.js`](library.js) | Reads and searches the methods in [`src/methods.txt`](methods.txt) |
 | [`src/find.js`](find.js) | Finds a true calling for a method with no published composition here, and builds peals out of extents |
+| [`src/extent.js`](extent.js), [`src/maximus.txt`](maximus.txt) | Works out the extents on seven bells and more, and finds any row in them |
 | [`src/own.js`](own.js) | Reads and writes callings by calling position, and proves them |
 | [`src/human.js`](human.js) | Turns rows into times: peal speed, habits at each stroke, ringers listening to the bell in front, and the error HawkEar would hear |
 | [`src/sound.js`](sound.js), [`src/echo.js`](echo.js) | Load the bells, schedule each blow, and make the echo of each listening place |
@@ -25,15 +26,17 @@ python3 build.py              # src/ into index.html
 python3 build.py whole        # also whole.html, one large file with the bells inside
 python3 bells/pack.py         # bells/ into sounds/ (needs ffmpeg and NumPy)
 python3 tools/methods.py      # fetches the library of methods again
+node tools/maximus.js         # writes src/maximus.txt again, after a change to the extent of Maximus
 ```
 
 To see it, open `index.html` in a browser.
 
-Three checks need Node:
+Four checks need Node:
 
 ```
 node check/prove.js           # rings every published composition: length, truth, course ends, music
 node check/own.js             # writes the published callings by calling position, reads them back and proves them
+node check/extent.js          # rings every row of the extents of Plain Bob on seven to twelve bells; add a number of bells, then "all" for every method
 node check/library.js         # reads every method and rings a spread of the callings and extents found; add a number to try more, then a number of bells
 ```
 

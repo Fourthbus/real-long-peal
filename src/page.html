@@ -149,7 +149,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 @media(max-width:1000px){#score{grid-template-columns:minmax(0,1fr)}#courses{max-height:380px}}@media(max-width:620px){#choice label span{padding:9px 12px}#sets label{flex:1 1 100%}}
 </style>
 <section id="peals" class="band"><div class="in">
-  <div class="head"><div><h2>Choose what to ring</h2><p>Pick a stage, the bells, and any of the <span id="count">23,665</span> methods in the Central Council of Church Bell Ringers’ library. For some there’s a peal by a known composer. For most of the others the page works out a peal, a quarter peal or a shorter touch while you wait. They’re all true. On six bells or fewer a peal is made of whole extents. Or write your own, and the page proves it as you go.</p></div></div>
+  <div class="head"><div><h2>Choose what to ring</h2><p>Pick a stage, the bells, and any of the <span id="count">23,665</span> methods in the Central Council of Church Bell Ringers’ library. For some there’s a peal by a known composer. For most of the others the page works out a peal, a quarter peal or a shorter touch while you wait. They’re all true. On six bells or fewer a peal is made of whole extents. You can ring the extent on any number of bells, every row once, though from nine up it takes days, months or years. Or write your own, and the page proves it as you go.</p></div></div>
   <div id="choice">
     <fieldset id="stages"></fieldset>
     <fieldset id="covers"></fieldset>
@@ -169,7 +169,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
   <div id="score">
     <div><h3 id="scoretitle"></h3><p id="scorelength"></p><div id="courses" tabindex="0" role="region" aria-label="The composition"></div></div>
     <div><p id="scoresay"></p><canvas id="leads" role="img" aria-label="Every lead of the peal as a small block, with the bobs and singles marked"></canvas>
-      <p class="key"><span><i style="background:#7d6540"></i><span id="keyplain">Plain lead</span></span><span id="keycalls"><i style="background:#f5c04a"></i>Bob <i style="background:#ff9079;margin-left:14px"></i>Single</span><span id="keybig"><i style="background:#9fe0c8"></i>Big bob</span><span>Tap a block to go there.</span></p>
+      <p class="key"><span><i style="background:#7d6540"></i><span id="keyplain">Plain lead</span></span><span id="keycalls"><i style="background:#f5c04a"></i>Bob <i style="background:#ff9079;margin-left:14px"></i>Single</span><span id="keybig"><i style="background:#9fe0c8"></i>Big bob</span><span id="leadsay"></span></p>
       <p id="scorenote"></p><p><a id="scorelink" target="_blank" rel="noopener">See where it’s published</a></p><div><button class="btn" id="edit" type="button">Change this composition</button></div></div>
   </div>
 </div></section>
@@ -243,7 +243,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
     <p>The treble is in red, and the blue line is for the bell you chose above. Without calls a method comes round at the end of the plain course. To go further the conductor calls bobs and singles, which change the places made at the lead end and so the coursing order.</p>
   </div>
   <div class="two">
-    <div><h3>Truth</h3><p>A peal has to be true. Up to the extent no row may be repeated, and in anything longer every row must come equally often, give or take one. Every published composition here was proved by the program at the foot of this page, which also checks the course ends and the runs, 56s and 65s against what was published. The ones the page composes for itself are proved as they’re made. A few plain courses on very few bells are false, and they say so.</p></div>
+    <div><h3>Truth</h3><p>A peal has to be true. Up to the extent no row may be repeated, and in anything longer every row must come equally often, give or take one. Every published composition here was proved by the program at the foot of this page, which also checks the course ends and the runs, 56s and 65s against what was published. The ones the page composes for itself are proved as they’re made. The extents on seven bells and more are too long for that, so they were proved beforehand: the program rang all 479,001,600 rows of the one on twelve and ticked each off once. A few plain courses on very few bells are false, and they say so.</p></div>
     <div><h3>The bells</h3><p>This tower has a ring of twelve and an extra semitone, the 6 flat. With that in place of the 6 there’s a lighter eight in the middle, so you’ll see it in some of the sets you can choose. Its sally is striped maroon and black. What you hear comes from recordings of real bells, made in a belfry: hundreds of blows of each bell, averaged so that the others fade away. The 6 flat is the 7 moved up a semitone.</p></div>
   </div>
   <dl id="years">
@@ -264,12 +264,13 @@ details{grid-column:1/-1}summary{cursor:pointer;min-height:44px;display:flex;ali
 @media(max-width:760px){#dado .in{grid-template-columns:minmax(0,1fr)}}
 </style>
 <footer id="dado" class="band"><div class="in">
-    <p>This grew out of <a href="https://github.com/willh258-stack/the-long-peal">The Long Peal</a>, which Claude, Anthropic’s AI, made over Christmas 2026. That one rings the extent of Maximus and takes thirty-eight years. This one rings what ringers ring. <a href="https://github.com/Fourthbus/real-long-peal">The code is on GitHub.</a></p>
+    <p>This grew out of <a href="https://github.com/willh258-stack/the-long-peal">The Long Peal</a>, which Claude, Anthropic’s AI, made over Christmas 2026. That one rings the extent of Maximus and takes thirty-eight years. This one rings what ringers ring, and its own extent of Maximus is Plain Bob, called with ordinary singles. <a href="https://github.com/Fourthbus/real-long-peal">The code is on GitHub.</a></p>
     <p>The tower, its band and their ringing are made up. The look isn’t: the colours, the gilt frame and the bells are drawn after the 1788 peal board at Great St Mary’s, Cambridge, as shown in <a href="https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf" target="_blank" rel="noopener">Frank King’s notes on its construction and conservation</a> (2011). The compositions are real, and each is credited beside its calls. The methods are the Central Council’s own list. The sources are listed with the code. The sun, moon and brighter stars are where they are over Cambridge now. Nothing is running anywhere else: it all happens in your browser.</p>
     <details><summary>The program that checked every peal</summary><button class="btn" id="copy" type="button">Copy the program</button><pre id="code"><!--CODE--></pre></details>
 </div></footer>
 
 <script type="text/plain" id="methods"><!--METHODS--></script>
+<script type="text/plain" id="maximus"><!--MAXIMUS--></script>
 <script type="text/plain" id="echo">
 <!--ECHO-->
 </script>

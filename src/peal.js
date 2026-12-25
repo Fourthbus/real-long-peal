@@ -228,7 +228,8 @@ const Peal = (() => {
     const called = new Map(marks.map(m => [m.row, m.call]));
     let found = null; const key = r => { let k = 0; for (const b of r) k = k * 13 + b; return k; };
     const rowAt = i => rows.subarray(i * N, i * N + N), set = ringOf(ring, N);
-    return { ...c, by: c.by || '', source: c.source || '', total: n, changing: S, covers, stage: N, set, ring: set.bells, six: m.six, plain: m, methodName: m.name, rows, rowAt, marks, called, lead, offset, pn: out,
+    return { ...c, by: c.by || '', source: c.source || '', total: n, changing: S, covers, stage: N, set, ring: set.bells, six: m.six, plain: m, methodName: m.name, rows, rowAt, marks, lead, offset, pn: out,
+      tally: k => marks.filter(m => m.call === k).length, callAt: i => called.get(i), nextCall: i => marks.find(m => m.row > i)?.row ?? null, callsFrom: (k, many) => (c.calls + 'p'.repeat(many)).slice(k, k + many),
       indexOf: r => { if (!found) { found = new Map(); for (let i = n; i >= 0; i--) found.set(key(rowAt(i)), i); } return found.get(key(r)) ?? -1; } };
   };
   /* Where the call finds one bell, which is how conductors learn a calling: the name of a position is the place that bell is in

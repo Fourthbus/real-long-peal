@@ -15,7 +15,7 @@
   let peal = null, band = null, N = 12; const usualRow = () => Band.rowFor(N, peal.ring[N - 1]);
   const spot = b => Scene.HANG.indexOf(peal.ring[b - 1]) + 1;                                     // where a bell hangs in the picture, the 6 flat between the 6 and the 7
   const onBells = () => N === 12 ? 'all twelve' : `the ${peal.set.title.toLowerCase()}`;
-  const noun = () => peal.total >= 5000 ? 'peal' : peal.total >= 1250 ? 'quarter peal' : 'touch', times = n => { let f = 1; for (let k = 2; k <= n; k++) f *= k; return f; };
+  const noun = () => peal.extent ? 'extent' : peal.total >= 5000 ? 'peal' : peal.total >= 1250 ? 'quarter peal' : 'touch', times = n => { let f = 1; for (let k = 2; k <= n; k++) f *= k; return f; };
   const run = { on: false, from: 0, since: 0 }, PAUSE = 1500;                                     // a breath before the first blow
   const elapsed = () => run.on ? run.from + real() - run.since : run.from;                        // 0 is the moment the changes begin
   const opening = () => band.begins - PAUSE;
@@ -24,9 +24,9 @@
   const rowNow = e => Math.min(Math.max(band.at(e).i, band.FIRST), band.LAST);
 
   const fTime = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
-  const clockOf = t => fTime.format(t).replace(/^0:/, '12:');
-  const span = ms => { if (ms < 57e3) { const n = Math.max(0, Math.round(ms / 1000)); return `${n} second${n === 1 ? '' : 's'}`; } const m = Math.max(0, Math.round(ms / 6e4)), h = Math.floor(m / 60), q = m % 60; return [h && `${h} hour${h > 1 ? 's' : ''}`, (q || !h) && `${q} minute${q === 1 ? '' : 's'}`].filter(Boolean).join(' '); };
-  const stamp = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); return `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; };
+  const fDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), clockOf = t => fTime.format(t).replace(/^0:/, '12:') + (t - real() > 72e6 ? ` on ${fDay.format(t)}` : '');
+  const span = ms => { if (ms < 57e3) { const n = Math.max(0, Math.round(ms / 1000)); return `${n} second${n === 1 ? '' : 's'}`; } const some = (n, w) => n ? `${say(n)} ${w}${n > 1 ? 's' : ''}` : ''; if (ms >= 1728e5) { const H = Math.round(ms / 36e5), d = Math.floor(H / 24), y = Math.floor(d / 365.25); return (y ? [some(y, 'year'), some(Math.floor(d - y * 365.25), 'day')] : [some(d, 'day'), some(H % 24, 'hour')]).filter(Boolean).join(' '); } const m = Math.max(0, Math.round(ms / 6e4)), h = Math.floor(m / 60), q = m % 60; return [h && `${h} hour${h > 1 ? 's' : ''}`, (q || !h) && `${q} minute${q === 1 ? '' : 's'}`].filter(Boolean).join(' '); };
+  const stamp = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); if (s >= 172800) return `${say(Math.floor(s / 86400))} days ${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; return `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; };
 
   /* --- the picture --- */
   const hero = $('hero'), land = $('land'), works = $('works'), banner = $('flag'), words = $('words');
@@ -164,7 +164,7 @@
       for (const [b, c] of [[1, P.c.red], [followed, P.c.blue]]) { stroke(g, b, base, 0, count - 1, c, .26, 1.4); if (full > 1) stroke(g, b, base, 0, full - 1, c, .95, 1.9); }
       for (let r = 0; r < count; r++) {
         const R = peal.rowAt(base + r); for (let p = 0; p < N; p++) figure(g, R[p], r, p, r * N + p <= upto ? 1 : P.c.ghost);
-        const call = peal.called.get(base + r + 1); if (call) { const [x, y] = spotOf(r, N + .1); g.fillStyle = P.c.red; g.fillText({ b: '–', s: 's', x: 'x' }[call], x, y); }
+        const call = peal.callAt(base + r + 1); if (call) { const [x, y] = spotOf(r, N + .1); g.fillStyle = P.c.red; g.fillText({ b: '–', s: 's', x: 'x' }[call], x, y); }
       }
       g.strokeStyle = P.c.ink; g.globalAlpha = .3; g.lineWidth = 1; g.beginPath();                  // a line under the end of each lead
       if (!peal.six && peal.lead > 2) for (let r = 0; r < count - 1; r++) if ((base + r + 1) % peal.lead === 0 && (r + 1) % DEEP) { const [x, y] = spotOf(r, 0); g.moveTo(x - P.pitch / 2, y + P.line / 2 + .5); g.lineTo(x + P.pitch * (N - .5), y + P.line / 2 + .5); }
@@ -186,7 +186,8 @@
 
   /* --- choosing what to ring: how many bells change, how many cover, which bells, which method, how much of it --- */
   const CALL = { b: 'Bob', s: 'Single', x: 'Big bob' }, INKS = { p: '#7d6540', b: '#f5c04a', s: '#ff9079', x: '#9fe0c8' }, MARK = { p: '', b: '–', s: 's', x: 'x' };
-  const curl = t => t.replace(/'/g, '’'), esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), bellName = b => b === 13 ? '6♭' : String(b), COUNT = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+  const EVER = { 8: ' Eight ringers rang the extent of Major at Loughborough in 1963, in 17 hours and 58 minutes.' };
+  const curl = t => t.replace(/'/g, '’'), esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), bellName = b => b === 13 ? '6♭' : String(b), COUNT = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
   const radio = (group, value, html, on, cls = '') => `<label class="${cls}"><input type="radio" name="${group}" value="${esc(String(value))}"${on ? ' checked' : ''}><span>${html}</span></label>`;
   const pick = { stage: 12, covers: 0, ring: 'all12', title: '', what: '' }; let shown = 40;
   const published = title => Peal.COMPOSITIONS.filter(c => Peal.METHODS[c.method].name === title);
@@ -207,7 +208,7 @@
       const lib = Library.get(title), m = Peal.method(title, lib.pn), all = times(m.stage), course = Peal.course(m), out = published(title).map(c => ({ ...c, what: c.id, label: c.label || `${say(c.length)}, published` }));
       const found = (what, least, most, effort) => { const r = Find.search(m, least, most, effort); if (r && r.length > course.length && !out.some(q => q.length === r.length)) out.push({ method: m, calls: r.calls, length: r.length, what, found: true, label: `${r.length === all ? `Extent of ${say(all)}` : r.length >= 5000 ? `Peal of ${say(r.length)}` : r.length >= 1250 ? `Quarter peal of ${say(r.length)}` : `Touch of ${say(r.length)}`}, worked out here` }); };
       const extents = (what, n, title) => { const r = Find.extents(m, n); if (r && !out.some(q => q.length === r.length)) out.push({ ...r, method: m, what, found: true, label: `${n > 1 ? `${title} of ${say(r.length)}: ${say(n)} extents` : `Extent of ${say(all)}`}, worked out here` }); return r; };
-      if (m.stage < 7) { if (m.stage > 2 && !extents('all', 1)) found('all', all, all); const [quarter, full] = { 2: [630, 2520], 3: [210, 840], 4: [53, 210], 5: [11, 42], 6: [2, 7] }[m.stage]; extents('quarter', quarter, 'Quarter peal'); extents('peal', full, 'Peal'); } else { found('quarter', 1250, 1440); if (m.stage > 7) found('peal', 5000, 5400, 900000); }
+      if (m.stage < 7) { if (m.stage > 2 && !extents('all', 1)) found('all', all, all); const [quarter, full] = { 2: [630, 2520], 3: [210, 840], 4: [53, 210], 5: [11, 42], 6: [2, 7] }[m.stage]; extents('quarter', quarter, 'Quarter peal'); extents('peal', full, 'Peal'); } else { found('quarter', 1250, 1440); if (m.stage > 7) found('peal', 5000, 5400, 900000); const r = Extent.piece(m); if (r && !out.some(q => q.length === r.length)) out.push({ ...r, label: `Extent of ${say(all)}, worked out here` }); }
       const whole = Peal.build(course), rows = new Set(); for (let k = 1; k <= whole.total; k++) rows.add(whole.rowAt(k).join()); const twice = rows.size < whole.total;       // a few on small numbers of bells can't help repeating themselves
       out.push({ ...course, twice, what: 'course', label: `${course.length === all ? `Extent of ${say(all)}, a plain course` : `Plain course of ${say(course.length)}`}${twice ? ', false' : ''}` }); if (kept.size > 60) kept.clear(); kept.set(title, out);
     }
@@ -223,7 +224,7 @@
     $('stages').innerHTML = '<legend>Stage</legend>' + Object.entries(Peal.STAGES).map(([k, t]) => radio('stage', k, `<b>${k}</b> ${t}`, +k === S)).join('');
     $('covers').innerHTML = '<legend>Cover bells</legend>' + COUNT.slice(0, 13 - S).map((t, k) => radio('covers', k, t, k === pick.covers)).join('');
     $('sets').innerHTML = `<legend>Which ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n]} bells</legend>` + Peal.ringsFor(n).map(r => radio('ring', r.id, `<b>${r.title}</b><small>${r.bells.map(bellName).join(' ')}</small><small>${r.key}</small>`, r.id === pick.ring)).join('');
-    $('what').innerHTML = `<legend>Length</legend>` + pieces(pick.title, pick.covers).map(c => radio('what', c.what, `${esc(c.label)}${c.own && !(ownOf(pick.title).text.trim() && proofOf(pick.title).round) ? '<small>call by call</small>' : `<small data-rows="${c.length}"></small>`}`, c.what === pick.what)).join(''); showOwn();
+    $('what').innerHTML = `<legend>Length</legend>` + pieces(pick.title, pick.covers).map(c => radio('what', c.what, `${esc(c.label)}${c.own && !(ownOf(pick.title).text.trim() && proofOf(pick.title).round) ? '<small>call by call</small>' : `<small data-rows="${c.length}"></small>`}`, c.what === pick.what)).join('') + (pieces(pick.title, pick.covers).some(c => c.length === times(S) && !c.own) || !Library.get(`Plain Bob ${Peal.STAGES[S]}`) ? '' : `<p>${esc(curl(pick.title))} has no extent here. ${S > 6 ? 'From seven bells up, the page can work one out only for plain methods with seconds made at the lead end.' : ''} <button class="link" type="button" id="toextent">Ring the extent of ${Peal.STAGES[S]} in Plain Bob</button></p>`); showOwn();
   };
   // change part of the choice; whatever no longer fits is put right
   const alter = (change, e) => {
@@ -236,20 +237,20 @@
   };
   const choose = (c, ring, e) => {
     run.on = false; Sound.stop(); const old = peal && peal.stage, was = grim();
-    const speed = old ? wants.row / usualRow() : wants.speed || 1; peal = Peal.build(c, ring); N = peal.stage; wants.row = usualRow() * speed; band = Band.make(peal, wants); DEEP = peal.lead > 72 ? 48 : peal.lead * Math.max(1, Math.round(48 / peal.lead));
+    const speed = old ? wants.row / usualRow() : wants.speed || 1; peal = (c.extent ? Extent : Peal).build(c, ring); N = peal.stage; wants.row = usualRow() * speed; band = Band.make(peal, wants); DEEP = peal.lead > 72 ? 48 : peal.lead * Math.max(1, Math.round(48 / peal.lead));
     N = peal.stage; if (old !== N) followed = N === 12 ? +keep.get('follow', 12) : peal.changing; else if (followed > N) followed = N; if (own) take(0); else $('take').textContent = `Ring the ${name(followed)} yourself`;
     setCells(); setBells(); setRoll(); signs = Scene.HANG.map((_, k) => { const b = peal.ring.findIndex((_, j) => spot(j + 1) === k + 1); return b < 0 ? '' : name(b + 1); }); run.from = e ?? opening();
-    const unit = peal.six ? 'six' : 'lead', n = peal.marks.length, tally = k => peal.marks.filter(m => m.call === k).length, on = onBells(), cell = (l, tag = 'td') => `<tr>${l.map(x => `<${tag}>${x === '.' ? '' : esc(String(x))}</${tag}>`).join('')}</tr>`;
+    const unit = peal.six ? 'six' : 'lead', n = peal.marks.length, tally = peal.tally, on = onBells(), cell = (l, tag = 'td') => `<tr>${l.map(x => `<${tag}>${x === '.' ? '' : esc(String(x))}</${tag}>`).join('')}</tr>`;
     $('scoretitle').textContent = curl(peal.methodName); $('scorelength').textContent = `${say(peal.total)} changes`;
     const table = (head, lines) => `<table><thead>${cell(head, 'th')}</thead><tbody>${lines.map(l => cell(l)).join('')}</tbody></table>`, order = i => Array.from(peal.rowAt(i), name).slice(0, peal.changing).join('');
     const from = !Peal.positioned(peal.plain) || !n ? null : c.each ? Find.callFrom(peal.plain, c.each[0]) : { bell: c.bell || peal.changing, at: [] }, few = from && from.at.length < 5;       // a call is named by where one bell is
     if (c.table) $('courses').innerHTML = table([peal.six ? '2314567890E' : Array.from({ length: Math.min(peal.changing > 7 ? 5 : 6, peal.changing - 1) }, (_, k) => k + 2).join(''), ...c.heads.split(' ')], c.table.split('|').map(l => l.split(' ')));
     else if (from && c.extents > 1) $('courses').innerHTML = table(['Extents', 'Observation', 'Calling positions'], c.each.map((calls, k) => { const f = Find.callFrom(peal.plain, calls), T = c.each.length, more = c.extents - k - 1; return [`${k + 1}${more >= T ? `, ${k + 1 + T}` : ''}${more >= 2 * T ? ' …' : ''}`, `the ${name(f.bell)}`, few ? f.at.map(q => (q.short[0] === 's' ? 'single ' : '') + q.long).join(', ') : f.at.map(q => q.short).join(' ')]; }));
-    else if (n) $('courses').innerHTML = table(['Change', 'Call', ...(from ? [`${name(from.bell)} at`] : []), 'Row'], peal.marks.map(m => [say(m.row), MARK[m.call], ...(from ? [Peal.positionOf(peal.changing, peal.rowAt(m.row).indexOf(from.bell) + 1, m.call)[1]] : []), order(m.row)]));
+    else if (n) $('courses').innerHTML = (c.extent ? '<p>The first hundred calls</p>' : '') + table(['Change', 'Call', ...(from ? [`${name(from.bell)} at`] : []), 'Row'], peal.marks.map(m => [say(m.row), MARK[m.call], ...(from ? [Peal.positionOf(peal.changing, peal.rowAt(m.row).indexOf(from.bell) + 1, m.call)[1]] : []), order(m.row)]));
     else { const k = Math.min(peal.plain.leads, 60); $('courses').innerHTML = table(['Change', 'Row'], Array.from({ length: k }, (_, j) => [say((j + 1) * peal.lead), order(Math.min(peal.total, (j + 1) * peal.lead))])); }
     const parts = [['b', 'bob'], ['s', 'single'], ['x', 'big bob']].map(([k, w]) => [tally(k), w]).filter(q => q[0]).map(([k, w]) => `${say(k)} ${w}${k > 1 ? 's' : ''}`), COVER = peal.covers > 1 ? ` The ${COUNT[peal.covers].toLowerCase()} back bells cover.` : peal.covers ? ' The tenor covers.' : '', every = times(peal.changing);
     $('scoresay').textContent = `${c.by ? `Composed by ${c.by}. ` : ''}Rung on ${on}: ${peal.ring.map(bellName).join(', ')}. That’s in ${peal.set.key}.${COVER} ${n ? `The conductor calls ${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0]}.` : 'It’s a plain course, so there are no calls.'}`;
-    $('scorenote').textContent = c.note || (c.own && n ? `Written out here${c.by ? '' : ', call by call'}. ${verdict(peal.plain, c.sound)}` : '') || (c.extents > 1 ? `The extent of ${Peal.STAGES[peal.changing]} is ${say(every)}, so this is ${say(c.extents)} extents, one after another, and every row comes ${say(c.extents)} times.${from ? ` ${c.each.length > 1 ? 'Each extent starts the calling a lead later than the one before, so it’s called from a different observation bell. ' : ''}${few ? 'At a call at Home the observation bell is at the back.' : 'The calling positions are H for Home, W for Wrong, F for fourths, T for thirds, I for In, O for Out and B for Before. An s marks a single.'}` : ''}` : c.found ? `This isn’t a published composition. The page tried callings of bobs and singles until it found a true one.${peal.total === times(peal.changing) ? ` It’s the extent of ${Peal.STAGES[peal.changing]}.` : ''}` : c.twice ? 'This plain course is false: some rows come more than once.' : ''); $('scorelink').hidden = !peal.source; $('edit').hidden = c.own || !n || peal.total > Own.MOST || !!c.use || /x/.test(peal.calls) || peal.calls.length > 1400 || !Own.canCall(peal.plain); $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('bb.ringing') ? 'See it on BellBoard' : peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
+    $('scorenote').textContent = c.note || (c.own && n ? `Written out here${c.by ? '' : ', call by call'}. ${verdict(peal.plain, c.sound)}` : '') || (c.extents > 1 ? `The extent of ${Peal.STAGES[peal.changing]} is ${say(every)}, so this is ${say(c.extents)} extents, one after another, and every row comes ${say(c.extents)} times.${from ? ` ${c.each.length > 1 ? 'Each extent starts the calling a lead later than the one before, so it’s called from a different observation bell. ' : ''}${few ? 'At a call at Home the observation bell is at the back.' : 'The calling positions are H for Home, W for Wrong, F for fourths, T for thirds, I for In, O for Out and B for Before. An s marks a single.'}` : ''}` : c.extent ? `Every row on ${COUNT[peal.changing].toLowerCase()} bells, once each. This isn’t a published composition: the page joins all ${say(times(peal.changing - 1) / 2 / peal.plain.leads)} plain courses into one, with ${tally('b') ? tally('s') ? 'ordinary bobs and singles' : 'ordinary bobs' : 'ordinary singles'} at the lead end and no other changes. ${tally('b') ? 'The light bells are called about first, so the heavy ones keep their coursing order for as long as they can.' : ''}${EVER[peal.changing] || ''}` : c.found ? `This isn’t a published composition. The page tried callings of bobs and singles until it found a true one.${peal.total === times(peal.changing) ? ` It’s the extent of ${Peal.STAGES[peal.changing]}.` : ''}` : c.twice ? 'This plain course is false: some rows come more than once.' : ''); $('scorelink').hidden = !peal.source; $('edit').hidden = c.own || !n || peal.total > Own.MOST || !!c.use || /x/.test(peal.calls) || peal.calls.length > 1400 || !Own.canCall(peal.plain); $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('bb.ringing') ? 'See it on BellBoard' : peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
     $('pages').textContent = say(pages()); $('boardmethod').textContent = curl(peal.methodName); $('boardlength').textContent = `${say(peal.total)} changes on ${on}`;
     if (grim() && !was) { const at = stand; walk('fen', true); cameFrom = at; } else if (was && !grim() && cameFrom) walk(cameFrom, true); $('fenchurch').hidden = $('fenchurchsay').hidden = !grim(); caption(); describe(); if (size) { layout(); ruleSheet(); weave(); drawLeads(); showPicks(); } changed();
   };
@@ -296,16 +297,17 @@
   };
   $('edit').onclick = () => { const w = ownOf(pick.title), text = Own.write(methodNamed(pick.title), w.bell, peal.calls); pick.what = 'own'; rewrite(text); alter({ what: 'own' }); $('compose').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' }); };
   $('choice').addEventListener('change', ev => { const { name: group, value } = ev.target; if (group === 'stage') alter({ stage: +value }); else if (group === 'covers') alter({ covers: +value }); else if (group === 'ring') alter({ ring: value }); else if (group === 'method') alter({ title: value }); else if (group === 'what') alter({ what: value }); else if (group === 'observe') { const w = ownOf(pick.title), p = proofOf(pick.title); rewrite(p.bad || p.long ? w.text : Own.write(methodNamed(pick.title), +value, p.calls), { bell: +value }); } else return; const f = document.querySelector(`[name=${group}]:checked`); if (group !== 'method') f?.focus({ preventScroll: true }); });
+  $('what').addEventListener('click', ev => { if (ev.target.id === 'toextent') { const title = `Plain Bob ${Peal.STAGES[pick.stage]}`; alter({ title, what: pieces(title, pick.covers).find(c => c.length === times(pick.stage) && !c.own).what }); $('what').querySelector(':checked')?.focus({ preventScroll: true }); } });
   $('find').addEventListener('input', () => { shown = 40; showMethods(); }); $('more').onclick = () => { shown += 120; showMethods(); };
   const leadCount = () => Math.ceil((peal.total - peal.offset) / (peal.six ? 6 : peal.lead)), leadSize = () => peal.six ? 6 : peal.lead, leadStart = k => k * leadSize() + (peal.six ? 2 : 0);
   let grid = null; const drawLeads = () => {
-    const c = $('leads'), W = c.clientWidth, n = leadCount(), per = n > 1500 ? 140 : n > 400 ? 44 : 22, cell = W / per, H = Math.ceil(n / per) * Math.min(cell, 34), dpr = Math.min(2, devicePixelRatio || 1), h = Math.min(cell, 34), g = c.getContext('2d');
-    c.style.height = H + 'px'; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); grid = { per, cell, h, n }; const now = leadNow = Math.max(0, Math.floor((Math.max(0, rowNow(elapsed())) - leadStart(0)) / leadSize()));
-    g.font = `${Math.min(20, h * .62)}px Cabin, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const calls = peal.calls.padEnd(n, 'p');
-    for (let k = 0; k < n; k++) { const x = (k % per) * cell, y = Math.floor(k / per) * h, q = calls[k], done = k < now; g.globalAlpha = done || k === now ? 1 : q === 'p' ? .6 : .72; g.fillStyle = INKS[q]; if (q === 'p' && done) g.fillStyle = '#c9a868'; g.fillRect(x + 1, y + 1, cell - 2, h - 2); if (q !== 'p' && h > 13) { g.fillStyle = '#17183b'; g.fillText({ b: '–', s: 's', x: 'x' }[q], x + cell / 2, y + h / 2); } if (k === now && phase(elapsed()) === 'changes') { g.globalAlpha = 1; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.strokeRect(x + 1.5, y + 1.5, cell - 3, h - 3); } }
+    const c = $('leads'), W = c.clientWidth, count = leadCount(), now = leadNow = Math.max(0, Math.floor((Math.max(0, rowNow(elapsed())) - leadStart(0)) / leadSize())), base = count > 3000 ? Math.min(Math.floor(now / 880), Math.ceil(count / 880) - 1) * 880 : 0, n = Math.min(count - base, count > 3000 ? 880 : count), per = n > 1500 ? 140 : n > 400 ? 44 : 22, cell = W / per, H = Math.ceil(n / per) * Math.min(cell, 34), dpr = Math.min(2, devicePixelRatio || 1), h = Math.min(cell, 34), g = c.getContext('2d');
+    c.style.height = H + 'px'; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); grid = { per, cell, h, n, base }; $('leadsay').textContent = `${count > n ? `These are leads ${say(base + 1)} to ${say(base + n)} of ${say(count)}. ` : ''}Tap a block to go there.`;
+    g.font = `${Math.min(20, h * .62)}px Cabin, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const calls = peal.callsFrom(base, n);
+    for (let k = 0; k < n; k++) { const x = (k % per) * cell, y = Math.floor(k / per) * h, q = calls[k], done = base + k < now; g.globalAlpha = done || base + k === now ? 1 : q === 'p' ? .6 : .72; g.fillStyle = INKS[q]; if (q === 'p' && done) g.fillStyle = '#c9a868'; g.fillRect(x + 1, y + 1, cell - 2, h - 2); if (q !== 'p' && h > 13) { g.fillStyle = '#17183b'; g.fillText({ b: '–', s: 's', x: 'x' }[q], x + cell / 2, y + h / 2); } if (base + k === now && phase(elapsed()) === 'changes') { g.globalAlpha = 1; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.strokeRect(x + 1.5, y + 1.5, cell - 3, h - 3); } }
     g.globalAlpha = 1;
   };
-  let leadNow = -1; $('leads').addEventListener('click', ev => { const b = $('leads').getBoundingClientRect(), k = Math.floor((ev.clientY - b.top) / grid.h) * grid.per + Math.floor((ev.clientX - b.left) / grid.cell); if (k < grid.n) goRow(leadStart(k) + 1); });
+  let leadNow = -1; $('leads').addEventListener('click', ev => { const b = $('leads').getBoundingClientRect(), k = Math.floor((ev.clientY - b.top) / grid.h) * grid.per + Math.floor((ev.clientX - b.left) / grid.cell); if (k < grid.n) goRow(leadStart(grid.base + k) + 1); });
 
   /* --- the band --- */
   const MINUTES = 5040 / 60, FIVE = v => Math.round(v * MINUTES / 5) * 5;       // peal speed is how long 5,040 changes would take, whatever is being rung, to the nearest five minutes
@@ -437,7 +439,7 @@
 
   /* --- the words --- */
   let lastPhase = '', hailed = -1e9;                                                              // when somebody last spoke to the body in the belfry
-  const near = i => { for (const d of [2, 1, 0, -1]) if (peal.called.has(i + d)) return CALL[peal.called.get(i + d)]; return ''; };   // called just before it happens
+  const near = i => { for (const d of [2, 1, 0, -1]) { const q = peal.callAt(i + d); if (q) return CALL[q]; } return ''; };   // called just before it happens
   const tell = e => {
     const ph = phase(e), key = [ph, run.on, Sound.on, Sound.ready, Sound.failed, peal.total, peal.methodName, peal.set.id, own].join(), i = rowNow(e);
     if (ph === 'stood' && run.on) { run.on = false; run.from = band.stands; Sound.stop(); lastPhase = ''; }
@@ -465,7 +467,7 @@
   for (const id of ['listen', 'ringit']) for (const how of ['pointerenter', 'focus']) $(id).addEventListener(how, Sound.warm, { once: true });      // a head start
   $('listen').onclick = () => listen(!(run.on && Sound.on)); $('back').onclick = () => visit(opening());
   $('other').onclick = () => $('peals').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
-  $('jumps').addEventListener('click', ev => { const j = ev.target.dataset.jump; if (!j) return; const i = rowNow(elapsed()); if (j === 'start') visit(opening()); else goRow(j === 'half' ? Math.floor(peal.total / 2) : j === 'end' ? peal.total - leadSize() : ((peal.marks.find(m => m.row > i + 5) || peal.marks[0] || { row: 5 }).row - 5)); });
+  $('jumps').addEventListener('click', ev => { const j = ev.target.dataset.jump; if (!j) return; const i = rowNow(elapsed()); if (j === 'start') visit(opening()); else goRow(j === 'half' ? Math.floor(peal.total / 2) : j === 'end' ? peal.total - leadSize() : (peal.nextCall(i + 5) ?? peal.nextCall(0) ?? 5) - 5); });
   $('prev').onclick = () => goRow(Math.max(0, P.page - 1) * pageSize() + 1); $('next').onclick = () => goRow((P.page + 1) * pageSize());
   const follow = b => { followed = b; if (own) take(b); else $('take').textContent = `Ring the ${name(b)} yourself`; if (N === 12) keep.set('follow', b); for (const r of $('bells').querySelectorAll('input')) r.checked = +r.value === b; shownRow = null; told = -1; struck = null; if (P) { P.page = -1; weave(); } };
   $('bells').addEventListener('change', ev => follow(+ev.target.value));
@@ -503,6 +505,7 @@
   setInterval(() => { resync(); if (run.on) { hold(); if (document.hidden) tell(elapsed()); } }, 5000);
   document.addEventListener('visibilitychange', () => { resync(); inked = -1; if (Sound.on && !document.hidden) Sound.context.resume(); });
   Sound.clock(() => run.on ? elapsed() : null, () => band);
+  Extent.open($('maximus').textContent);
   Library.open().then(() => {
   $('count').textContent = say(Library.size);
   if (!fromLink()) {

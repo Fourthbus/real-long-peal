@@ -55,20 +55,22 @@ const Band = (() => {
     return crew(levelOf(together(who)) === level && far(who) < .05 ? who : [level]);
   };
 
-  const make = (peal, wants = {}) => {
-    const N = peal.stage, usual = rowFor(N, peal.ring[N - 1]), given = { row: usual, ...USUAL, ...wants }, who = [...given.ringers].slice(0, N).map(Number), R = [, ...who.map(l => LEVELS[l])], quick = given.row / usual, err = [, ...amid(who).map(v => v * quick)], gap = given.row * 1000 / (N + GAP / 2), total = peal.total, last = total + (total % 2 ? 5 : 4), rows = last + LEADIN;   // finishes at backstroke
+  // part is for one piece of something very long, and says how many rows come before it. Its habits are the same band's, but its scatter is its own, and it lasts exactly its share of the time
+  const ringOut = (peal, wants = {}, part = null) => {
+    const shift = part ? part.from : 0, N = peal.stage, usual = rowFor(N, peal.ring[N - 1]), given = { row: usual, ...USUAL, ...wants }, who = [...given.ringers].slice(0, N).map(Number), R = [, ...who.map(l => LEVELS[l])], quick = given.row / usual, err = [, ...amid(who).map(v => v * quick)], gap = given.row * 1000 / (N + GAP / 2), total = peal.total, last = total + (total % 2 ? 5 : 4), rows = last + LEADIN;   // finishes at backstroke
     // R[b] is the ringer on bell b. The striking is the ringers' own, the speed is everybody's between them
     const ms = together(who) * quick, all = k => who.reduce((a, l) => a + LEVELS[l][k], 0) / N, w = { ...given, ms, sway: all('sway'), flutter: all('flutter'), settle: all('settle') };
     // pace: a gradual drift in long swells and shorter ones, never a jolt from one row to the next; a short touch gets shorter swells and hasn't time to drift as far.
     // On top of it the speed wavers a little from one lead to the next, and the first few rounds are slow, as they were in every touch measured
     const swell = Math.min(420, Math.max(56, rows / 2.2));
     const pace = new Float32Array(rows), start = new Float64Array(rows + 1), beat = new Float32Array(rows);
-    for (let k = 0; k < rows; k++) pace[k] = .65 * wave(k / swell, w.band * 4 + 1) + .35 * wave(k / swell / .45, w.band * 4 + 2);
+    for (let k = 0; k < rows; k++) pace[k] = .65 * wave((k + shift) / swell, w.band * 4 + 1) + .35 * wave((k + shift) / swell / .45, w.band * 4 + 2);
     const middle = () => pace.reduce((a, v) => a + v, 0) / rows; let mid = middle(), drift = 0; const top = pace.reduce((a, v) => Math.max(a, Math.abs(v - mid)), 0);
     const scale = w.sway / 100 * Math.min(1, Math.sqrt(rows / 2000)) / (top || 1); let t = 0;
-    for (let k = 0; k < rows; k++) pace[k] = (pace[k] - mid) * scale + w.flutter / 100 * wave(k / 25, w.band * 4 + 5) + w.settle / 100 * Math.exp(-k / 3.5);
+    for (let k = 0; k < rows; k++) pace[k] = (pace[k] - mid) * scale + w.flutter / 100 * wave((k + shift) / 25, w.band * 4 + 5) + (shift ? 0 : w.settle / 100 * Math.exp(-k / 3.5));
     mid = middle(); for (let k = 0; k < rows; k++) { pace[k] -= mid; if (k >= LEADIN) drift = Math.max(drift, Math.abs(pace[k])); }       // over the whole peal it averages out to what was asked for
     for (let k = 0; k < rows; k++) { beat[k] = w.row * 1000 * (1 + pace[k]) / (N + GAP / 2); start[k] = t; t += beat[k] * (N + (k % 2 ? GAP : 0)); }        // k is even at handstroke
+    if (part) { const f = total * w.row * 1000 / (start[LEADIN + total] - start[LEADIN]); t *= f; for (let k = 0; k < rows; k++) { beat[k] *= f; start[k] *= f; } }
     start[rows] = t; const zero = start[LEADIN]; for (let k = 0; k <= rows; k++) start[k] -= zero;              // time 0 is the moment the changes begin
     // each ringer's own habits, one for handstrokes (0) and one for backstrokes (1): as far early or late as their standard allows, the band as a whole neither.
     // Nobody is as steady at one stroke as at the other either, so each has a spread for each. Someone late at one stroke is likely to be late at the other
@@ -82,23 +84,23 @@ const Band = (() => {
     // Ringers listen. Each places a blow after the bell in front, so a wait is partly passed on down the row and the errors of neighbours go together,
     // and nobody strikes before the bell in front. A ringer who is late tends to stay late for a few rows, more at the same stroke than at the other
     const off = new Float32Array(rows * N), LISTEN = .5, MINE = Math.sqrt(1 - LISTEN * LISTEN), STAY = .35, sum = [new Float64Array(N + 1), new Float64Array(N + 1)]; let z = 0, was = 0;
-    const stay = Array.from({ length: rows }, (_, k) => Float32Array.from({ length: N + 1 }, (_, b) => b && (1.7 * wave(k / 9, w.band * 53 + b * 3) + 1.1 * wave(k / 9, w.band * 53 + b * 3 + 1 + (k & 1)))));
+    const stay = Array.from({ length: rows }, (_, k) => Float32Array.from({ length: N + 1 }, (_, b) => b && (1.7 * wave((k + shift) / 9, w.band * 53 + b * 3) + 1.1 * wave((k + shift) / 9, w.band * 53 + b * 3 + 1 + (k & 1)))));
     for (let k = 0; k < rows; k++) { const row = rowAt(k + FIRST), least = -(.55 + ms / 250) * beat[k], most = beat[k];
-      for (let p = 0; p < N; p++) { const b = row[p]; z = LISTEN * z + MINE * bell(w.band * 131 + b, k + FIRST, 3, 11); let e = habit[k & 1][b] + loose[k & 1][b] * (Math.sqrt(1 - STAY) * z + Math.sqrt(STAY) * stay[k][b]); if (k || p) e = Math.min(was + most, Math.max(was + least, e)); off[k * N + p] = was = e; sum[k & 1][b] += e; } }
+      for (let p = 0; p < N; p++) { const b = row[p]; z = LISTEN * z + MINE * bell(w.band * 131 + b, k + shift + FIRST, 3, 11); let e = habit[k & 1][b] + loose[k & 1][b] * (Math.sqrt(1 - STAY) * z + Math.sqrt(STAY) * stay[k][b]); if (k || p) e = Math.min(was + most, Math.max(was + least, e)); off[k * N + p] = was = e; sum[k & 1][b] += e; } }
     for (const s of [0, 1]) for (let b = 1; b <= N; b++) sum[s][b] = sum[s][b] / (rows / 2) - habit[s][b];      // what listening has added to each bell's average is taken back out; there are as many handstrokes as backstrokes
     for (let k = 0; k < rows; k++) { const row = rowAt(k + FIRST); for (let p = 0; p < N; p++) off[k * N + p] -= sum[k & 1][row[p]]; }
     // every band has good patches and ragged ones; handstroke leads aren't all alike either: some are too wide and some are cut in, by whoever is leading, and the rest of the row follows, settling back as it goes
-    const lead = Float64Array.from({ length: rows }, (_, k) => k % 2 ? 0 : .15 * err[rowAt(k + FIRST)[0]] * bell(w.band * 131, k + FIRST, 7, 5)), follow = p => Math.exp(-2.5 * p / N), plain = off.slice();
-    for (let k = 0; k < rows; k++) { const row = rowAt(k + FIRST), mood = 1 + .3 * wave(k / 90, w.band * 4 + 3); for (let p = 0; p < N; p++) plain[k * N + p] = (plain[k * N + p] - habit[k & 1][row[p]]) * mood; }
+    const lead = Float64Array.from({ length: rows }, (_, k) => k % 2 ? 0 : .15 * err[rowAt(k + FIRST)[0]] * bell(w.band * 131, k + shift + FIRST, 7, 5)), follow = p => Math.exp(-2.5 * p / N), plain = off.slice();
+    for (let k = 0; k < rows; k++) { const row = rowAt(k + FIRST), mood = 1 + .3 * wave((k + shift) / 90, w.band * 4 + 3); for (let p = 0; p < N; p++) plain[k * N + p] = (plain[k * N + p] - habit[k & 1][row[p]]) * mood; }
     // mistakes fall anywhere, early or late. Some land right on the next bell, and a ringer who's prone to it makes it three bells together. The ringer's next blow is a little out the same way while it's put right
-    const slips = []; for (let k = 2; k < rows; k++) for (let p = 0; p < N; p++) if (hash(w.band, k * 16 + p, 41, 2) < R[rowAt(k + FIRST)[p]].slip / 100) {
-      const way = p < 1 || p < N - 1 && hash(w.band, k * 16 + p, 44, 2) < .5 ? 1 : -1, on = hash(w.band, k * 16 + p, 46, 2) < R[rowAt(k + FIRST)[p]].clash; slips.push([k, p, on ? p + way : -1, way, .45 + .55 * hash(w.band, k * 16 + p, 47, 2)]);
-      if (on && p + 2 * way >= 0 && p + 2 * way < N && hash(w.band, k * 16 + p, 43, 2) < R[rowAt(k + FIRST)[p + 2 * way]].clash) slips.push([k, p + 2 * way, p + way, -way, 0]);
+    const slips = []; for (let k = 2; k < rows; k++) for (let p = 0; p < N; p++) if (hash(w.band, (k + shift) * 16 + p, 41, 2) < R[rowAt(k + FIRST)[p]].slip / 100) {
+      const way = p < 1 || p < N - 1 && hash(w.band, (k + shift) * 16 + p, 44, 2) < .5 ? 1 : -1, on = hash(w.band, (k + shift) * 16 + p, 46, 2) < R[rowAt(k + FIRST)[p]].clash; slips.push([k, p, on ? p + way : -1, way, .45 + .55 * hash(w.band, (k + shift) * 16 + p, 47, 2)]);
+      if (on && p + 2 * way >= 0 && p + 2 * way < N && hash(w.band, (k + shift) * 16 + p, 43, 2) < R[rowAt(k + FIRST)[p + 2 * way]].clash) slips.push([k, p + 2 * way, p + way, -way, 0]);
     }
     const ringAt = size => {
       for (let k = 0; k < rows; k++) { const row = rowAt(k + FIRST); for (let p = 0; p < N; p++) off[k * N + p] = habit[k & 1][row[p]] + plain[k * N + p] * size + lead[k] * follow(p); }
       for (const [k, q, to, way, size] of slips) {
-        off[k * N + q] = to < 0 ? off[k * N + q] + way * size * Math.min(300, beat[k]) : off[k * N + to] + way * beat[k] + 7 * bell(w.band, k, q, 45);
+        off[k * N + q] = to < 0 ? off[k * N + q] + way * size * Math.min(300, beat[k]) : off[k * N + to] + way * beat[k] + 7 * bell(w.band, k + shift, q, 45);
         if (k + 1 < rows) off[(k + 1) * N + rowAt(k + 1 + FIRST).indexOf(rowAt(k + FIRST)[q])] += way * beat[k] * .16;
       }
     };
@@ -149,6 +151,22 @@ const Band = (() => {
       return { i: a + FIRST, blow: (e - start[a]) / beat[a] };
     };
     return { ...w, level, drift, beat: gap, ring: peal.ring, stage: N, FIRST, LAST: last, rowAt, hand, strike, place, error, yours, report, mean, sd, at, pace: i => pace[slot(i)], begins: start[0], ends: start[slot(total)] + beat[slot(total)] * (N - 1), stands: start[rows] };
+  };
+
+  /* Something too long to work out in one go, such as the extent of Royal, is rung 5,040 changes at a time. Each piece is worked out when it's wanted, by itself, and lasts exactly its share
+     of the time, so where any blow falls can be found without the rest. The figures for the whole are taken from the first piece */
+  const LONG = 60000, PIECE = 5040, make = (peal, wants) => peal.total > LONG ? inPieces(peal, wants) : ringOut(peal, wants);
+  const inPieces = (peal, wants) => {
+    const { total } = peal, count = Math.ceil(total / PIECE), kept = new Map();
+    const get = j => { if (!kept.has(j)) { if (kept.size > 7) for (const k of kept.keys()) if (k && k < count - 1) { kept.delete(k); break; } const from = j * PIECE, n = Math.min(PIECE, total - from); kept.set(j, ringOut({ ...peal, total: n, rowAt: i => peal.rowAt(from + i) }, wants, { from })); } return kept.get(j); };
+    const first = get(0), end = get(count - 1), last = (count - 1) * PIECE, share = PIECE * first.row * 1000, LAST = last + end.LAST;
+    const which = i => Math.min(count - 1, Math.max(0, Math.floor((i - 1) / PIECE))), ask = what => (i, ...rest) => { const j = which(i); return get(j)[what](i - j * PIECE, ...rest); }, timed = what => (i, p) => { const j = which(i); return j * share + get(j)[what](i - j * PIECE, p); };
+    const report = (from, to, you) => {                               // up to the last of the rows asked for, within its piece
+      if (to - from >= PIECE) { const r = first.report(1, PIECE); return { ...r, rows: to - from + 1, clashes: r.clashes * (to - from + 1) / PIECE }; }
+      const j = which(to), at = j * PIECE; return get(j).report(j ? Math.max(1, from - at) : from, to - at, you && { bell: you.bell, blows: { get: i => you.blows.get(i + at) } });
+    };
+    const at = e => { const j = Math.min(count - 1, Math.max(0, Math.floor(e / share))), q = get(j).at(e - j * share); return { i: q.i + j * PIECE, blow: q.blow }; };
+    return { ...first, LAST, rowAt: i => peal.rowAt(i <= 0 ? 0 : i >= total ? total : i), strike: timed('strike'), place: timed('place'), error: ask('error'), yours: ask('yours'), pace: ask('pace'), report, at, ends: last / PIECE * share + end.ends, stands: last / PIECE * share + end.stands };
   };
   return { make, deal, crew, rowFor, LEVELS, USUAL };
 })();
