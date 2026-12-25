@@ -59,6 +59,26 @@ node check/own.js             # writes the published callings by calling positio
 node check/library.js         # reads every method and rings a spread of the callings and extents found; add a number to try more, then a number of bells
 ```
 
+## Putting it online
+
+The page is served by the SRCF. The repository is cloned into the home folder there, and only the files that the page uses are copied into `public_html`. On `shell.srcf.net`, once:
+
+```sh
+git clone --depth 1 https://github.com/Fourthbus/real-long-peal ~/real-long-peal
+mkdir -p -m 755 ~/public_html/real-long-peal
+printf 'AuthType None\nRequire all granted\n' > ~/public_html/real-long-peal/.htaccess   # open to everyone, even where the rest of the site asks for a login
+chmod 644 ~/public_html/real-long-peal/.htaccess
+```
+
+Then, the first time and after each change to `main`:
+
+```sh
+cd ~/real-long-peal && git pull --ff-only
+rsync -av --delete --chmod=D755,F644 index.html sounds *.png tower.svg ~/public_html/real-long-peal/
+```
+
+GitHub Pages serves `main` too. There, a line at the top of `src/page.html` sends visitors on to the SRCF with the rest of their link, so links to the old address keep their ringing.
+
 ## Changing it
 
 **Add a peal.** Copy an entry in [`src/peal.js`](src/peal.js). `calls` has one letter for each lead, or each six in Stedman: `p` plain, `b` bob, `s` single, `x` big bob. Run `node check/prove.js`, then rebuild.
