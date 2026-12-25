@@ -75,12 +75,13 @@ const Flags = (() => {
     const y = new Date(today).getUTCFullYear(), [from, to = from] = day.split(' to '), a = falls(from, y), z = falls(to, y);
     return a <= z ? a <= today && today <= z : today >= a || today <= z;
   };
+  const inCambridge = t => { const [d, m, y] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'numeric', year: 'numeric' }).format(t).split('/').map(Number); return Date.UTC(y, m - 1, d); };
+  const on = (day, t) => fits(day, inCambridge(t));        // whether time t falls on a day, written as in DAYS
   // what flies at time t: { flag, half }, or null for a bare pole
   const flying = (t, days = DAYS) => {
     const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('flag'); if (asked) return DESIGNS[asked] ? { flag: asked, half: false } : null;
-    const [d, m, y] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'numeric', year: 'numeric' }).format(t).split('/').map(Number), today = Date.UTC(y, m - 1, d);
-    const hit = days.find(([day]) => fits(day, today)); return hit ? { flag: hit[1], half: hit[2] === 'half' } : null;
+    const today = inCambridge(t), hit = days.find(([day]) => fits(day, today)); return hit ? { flag: hit[1], half: hit[2] === 'half' } : null;
   };
-  return { DAYS, DESIGNS, draw, flying };
+  return { DAYS, DESIGNS, draw, flying, on };
 })();
 if (typeof module !== 'undefined') module.exports = Flags;

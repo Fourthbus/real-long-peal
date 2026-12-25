@@ -71,6 +71,12 @@
   const blows = (b, i) => { const out = []; for (let k = Math.max(band.FIRST, i - 2); k <= Math.min(band.LAST, i + 2); k++) out.push({ at: band.strike(k, band.rowAt(k).indexOf(b)), hand: band.hand(k) }); return out; };
   // the bells swing full circle, mouth up to mouth up, and speak just after the bottom
   const REST = .4, swingTongue = (q, e) => { const u = Math.min(1, Math.max(0, (e - q.at) / 260 + 1)); return (q.hand ? 1 : -1) * REST * (u * u * (3 - 2 * u) * 2 - 1); };
+  // A secret. Ringing the 15,840 of Kent Treble Bob Major, and nothing else, starts you off out on the fen, with no light showing in the bell chamber. Go up there and the light comes on. It adds a line to the history too
+  let entered = -1e9, cameFrom = null; const grim = () => peal?.id === 'kent15840';
+  const lamp = () => {                                                                           // it catches at the second try, and only then can you see who's there
+    if (!grim()) return { dark: 0, found: 0 }; if (stand !== 'belfry') return { dark: 1, found: 0 }; const t = still.matches ? 1e9 : performance.now() - entered;
+    return { dark: t < 800 || t > 880 && t < 1050 ? 1 : t <= 880 ? .45 : Math.max(0, 1 - (t - 1050) / 650), found: Math.min(1, Math.max(0, (t - 1900) / 500)) };
+  };
   const pose = e => {
     const turn = Array(13).fill(Math.PI), hot = Array(13).fill(0), tongue = Array(13).fill(0), idle = Array(13).fill(true), i = rowNow(e);       // a bell that isn't wanted hangs mouth down
     for (let b = 1; b <= N; b++) {
@@ -78,7 +84,7 @@
       idle[k] = false; hot[k] = last ? Math.exp(-(e - last.at) / 190) : 0; if (still.matches) { turn[k] = 0; tongue[k] = -REST; continue; }
       turn[k] = Scene.angle(spot(b), q, e); tongue[k] = next && next.at - e < 260 ? swingTongue(next, e) : last && last.hand ? REST : -REST;
     }
-    return { turn, hot, tongue, idle, follow: spot(followed), red: spot(1) };
+    return { turn, hot, tongue, idle, follow: spot(followed), red: spot(1), ...lamp() };
   };
 
   /* --- ringing one bell yourself: it's left out of the band, and each pull is measured as HawkEar would hear it, like everyone else's --- */
@@ -226,10 +232,10 @@
     pick.ring = Peal.ringOf(pick.ring, pick.stage + pick.covers).id;
     if (!Library.get(pick.title) || Library.get(pick.title).stage !== pick.stage) pick.title = (Library.of(pick.stage).find(m => published(m.title).length) || Library.of(pick.stage)[0]).title;
     const P = pieces(pick.title, pick.covers); if (pick.title !== was.title && !change.what || !P.some(c => c.what === pick.what)) pick.what = (was.what === 'own' && P.find(c => c.own) || P.find(c => c.id && c.source) || P.find(c => c.what === was.what && c.what !== 'course') || P[0]).what;
-    keep.set('choice', JSON.stringify(pick)); choose(P.find(c => c.what === pick.what), pick.ring, e); showChoice(); describe(); if (pick.stage !== was.stage || !$('methods-list').children.length) { shown = 40; $('find').value = ''; showMethods(); } else for (const r of $('methods-list').querySelectorAll('input')) r.checked = r.value === pick.title;
+    keep.set('choice', JSON.stringify(pick)); keep.set('chosen', real()); choose(P.find(c => c.what === pick.what), pick.ring, e); showChoice(); describe(); if (pick.stage !== was.stage || !$('methods-list').children.length) { shown = 40; $('find').value = ''; showMethods(); } else for (const r of $('methods-list').querySelectorAll('input')) r.checked = r.value === pick.title;
   };
   const choose = (c, ring, e) => {
-    run.on = false; Sound.stop(); const old = peal && peal.stage;
+    run.on = false; Sound.stop(); const old = peal && peal.stage, was = grim();
     const speed = old ? wants.row / usualRow() : wants.speed || 1; peal = Peal.build(c, ring); N = peal.stage; wants.row = usualRow() * speed; band = Band.make(peal, wants); DEEP = peal.lead > 72 ? 48 : peal.lead * Math.max(1, Math.round(48 / peal.lead));
     N = peal.stage; if (old !== N) followed = N === 12 ? +keep.get('follow', 12) : peal.changing; else if (followed > N) followed = N; if (own) take(0); else $('take').textContent = `Ring the ${name(followed)} yourself`;
     setCells(); setBells(); setRoll(); signs = Scene.HANG.map((_, k) => { const b = peal.ring.findIndex((_, j) => spot(j + 1) === k + 1); return b < 0 ? '' : name(b + 1); }); run.from = e ?? opening();
@@ -243,9 +249,9 @@
     else { const k = Math.min(peal.plain.leads, 60); $('courses').innerHTML = table(['Change', 'Row'], Array.from({ length: k }, (_, j) => [say((j + 1) * peal.lead), order(Math.min(peal.total, (j + 1) * peal.lead))])); }
     const parts = [['b', 'bob'], ['s', 'single'], ['x', 'big bob']].map(([k, w]) => [tally(k), w]).filter(q => q[0]).map(([k, w]) => `${say(k)} ${w}${k > 1 ? 's' : ''}`), COVER = peal.covers > 1 ? ` The ${COUNT[peal.covers].toLowerCase()} back bells cover.` : peal.covers ? ' The tenor covers.' : '', every = times(peal.changing);
     $('scoresay').textContent = `${c.by ? `Composed by ${c.by}. ` : ''}Rung on ${on}: ${peal.ring.map(bellName).join(', ')}. That’s in ${peal.set.key}.${COVER} ${n ? `The conductor calls ${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0]}.` : 'It’s a plain course, so there are no calls.'}`;
-    $('scorenote').textContent = c.note || (c.own && n ? `Written out here${c.by ? '' : ', call by call'}. ${verdict(peal.plain, c.sound)}` : '') || (c.extents > 1 ? `The extent of ${Peal.STAGES[peal.changing]} is ${say(every)}, so this is ${say(c.extents)} extents, one after another, and every row comes ${say(c.extents)} times.${from ? ` ${c.each.length > 1 ? 'Each extent starts the calling a lead later than the one before, so it’s called from a different observation bell. ' : ''}${few ? 'At a call at Home the observation bell is at the back.' : 'The calling positions are H for Home, W for Wrong, F for fourths, T for thirds, I for In, O for Out and B for Before. An s marks a single.'}` : ''}` : c.found ? `This isn’t a published composition. The page tried callings of bobs and singles until it found a true one.${peal.total === times(peal.changing) ? ` It’s the extent of ${Peal.STAGES[peal.changing]}.` : ''}` : c.twice ? 'This plain course is false: some rows come more than once.' : ''); $('scorelink').hidden = !peal.source; $('edit').hidden = c.own || !n || !!c.use || /x/.test(peal.calls) || peal.calls.length > 1400 || !Own.canCall(peal.plain); $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('bb.ringing') ? 'See it on BellBoard' : peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
+    $('scorenote').textContent = c.note || (c.own && n ? `Written out here${c.by ? '' : ', call by call'}. ${verdict(peal.plain, c.sound)}` : '') || (c.extents > 1 ? `The extent of ${Peal.STAGES[peal.changing]} is ${say(every)}, so this is ${say(c.extents)} extents, one after another, and every row comes ${say(c.extents)} times.${from ? ` ${c.each.length > 1 ? 'Each extent starts the calling a lead later than the one before, so it’s called from a different observation bell. ' : ''}${few ? 'At a call at Home the observation bell is at the back.' : 'The calling positions are H for Home, W for Wrong, F for fourths, T for thirds, I for In, O for Out and B for Before. An s marks a single.'}` : ''}` : c.found ? `This isn’t a published composition. The page tried callings of bobs and singles until it found a true one.${peal.total === times(peal.changing) ? ` It’s the extent of ${Peal.STAGES[peal.changing]}.` : ''}` : c.twice ? 'This plain course is false: some rows come more than once.' : ''); $('scorelink').hidden = !peal.source; $('edit').hidden = c.own || !n || peal.total > Own.MOST || !!c.use || /x/.test(peal.calls) || peal.calls.length > 1400 || !Own.canCall(peal.plain); $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('bb.ringing') ? 'See it on BellBoard' : peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
     $('pages').textContent = say(pages()); $('boardmethod').textContent = curl(peal.methodName); $('boardlength').textContent = `${say(peal.total)} changes on ${on}`;
-    describe(); if (size) { layout(); ruleSheet(); weave(); drawLeads(); showPicks(); } changed();
+    if (grim() && !was) { const at = stand; walk('fen', true); cameFrom = at; } else if (was && !grim() && cameFrom) walk(cameFrom, true); $('fenchurch').hidden = $('fenchurchsay').hidden = !grim(); caption(); describe(); if (size) { layout(); ruleSheet(); weave(); drawLeads(); showPicks(); } changed();
   };
   /* --- writing your own --- */
   const verdict = (m, p) => {
@@ -430,7 +436,7 @@
   };
 
   /* --- the words --- */
-  let lastPhase = '';
+  let lastPhase = '', hailed = -1e9;                                                              // when somebody last spoke to the body in the belfry
   const near = i => { for (const d of [2, 1, 0, -1]) if (peal.called.has(i + d)) return CALL[peal.called.get(i + d)]; return ''; };   // called just before it happens
   const tell = e => {
     const ph = phase(e), key = [ph, run.on, Sound.on, Sound.ready, Sound.failed, peal.total, peal.methodName, peal.set.id, own].join(), i = rowNow(e);
@@ -442,7 +448,7 @@
       const began = new Date(real() - (run.on || !fresh ? e : -PAUSE)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
       $('boardwhen').textContent = began; $('boardby').textContent = own ? 'Rung by you and nobody else' : 'Rung by nobody';
     }
-    $('wait').textContent = Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
+    $('wait').textContent = grim() && performance.now() - hailed < 5000 ? 'No answer.' : Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
     $('when').textContent = stamp(e); $('hms').textContent = ph === 'changes' ? (v => `Peal speed ${Math.floor(v / 60)}h${String(v % 60).padStart(2, '0')}`)(Math.round(wants.row * (1 + band.pace(i)) * MINUTES)) : `into the ${noun()}`;
     const call = ph === 'changes' && run.on ? near(i) : ''; $('change').className = call ? 'call' : '';
     $('change').textContent = call ? call + '!' : ph === 'before' ? 'Look to' : ph === 'rounds' ? 'Rounds' : ph === 'changes' ? `Change ${say(Math.max(1, i))}` : 'That’s all'; $('of').textContent = ph === 'before' ? 'the treble calls first' : ph === 'rounds' ? 'until the call of “Go”' : ph === 'changes' ? `of ${say(peal.total)}` : 'the conductor calls at rounds';
@@ -451,9 +457,10 @@
   /* --- controls --- */
   const heard = () => { lastPhase = ''; tell(elapsed()); };
   const go = () => { if (phase(run.from) === 'stood') run.from = opening(); if (!run.on) { run.on = true; run.since = real(); } changed(); };
+  const piece = () => `${pick.title}|${pick.what}`, hold = () => { keep.set('at', elapsed()); keep.set('of', piece()); };       // how far in you are, and in what
   const listen = want => {
     if (want) { if (!run.on && Sound.ready) go(); if (!Sound.on) { if (!Sound.ready) $('listen').textContent = 'Fetching the bells…'; Sound.start(() => { if (!run.on) go(); heard(); }); } }
-    else { run.from = elapsed(); run.on = false; Sound.stop(); keep.set('at', run.from); changed(); }
+    else { run.from = elapsed(); run.on = false; Sound.stop(); hold(); changed(); }
   };
   for (const id of ['listen', 'ringit']) for (const how of ['pointerenter', 'focus']) $(id).addEventListener(how, Sound.warm, { once: true });      // a head start
   $('listen').onclick = () => listen(!(run.on && Sound.on)); $('back').onclick = () => visit(opening());
@@ -464,16 +471,17 @@
   $('bells').addEventListener('change', ev => follow(+ev.target.value));
   // walk to another place: the picture and the sound go with you
   const STREET = land.getAttribute('aria-label'), AFAR = { fen: 'The church tower seen from far out on the fen, small on a dead flat horizon under a wide sky, with its bells still turning. A straight lode with swans on it runs from your feet to the town, between fields of black earth and winter wheat, and a wind pump stands to the right. You’re on the bank in a blue coat, beside your bicycle.', valley: 'The church tower seen from up in the hills, small in the bottom of a green valley, with its bells still turning and sheep on the slopes. You’re on the hillside in a blue coat, beside your bicycle.' };
-  const walk = to => {
-    const was = hero.classList.contains('afar'); stand = to; keep.set('place', to); Sound.stand(to); for (const r of $('stand').querySelectorAll('input')) r.checked = r.value === to; if (!size) return;
-    layout(); relight(); land.setAttribute('aria-label', AFAR[to] || STREET); if (!still.matches && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
+  const caption = () => land.setAttribute('aria-label', AFAR[stand] || STREET + (!grim() ? '' : stand === 'belfry' ? ' The light has come on in the bell chamber. Somebody is tied to a post in the right-hand corner, gagged and dead.' : ' There’s no light in the bell chamber.'));
+  const walk = (to, led) => {                                                                     // led: you were taken there, so it isn't remembered as your own choice
+    const was = hero.classList.contains('afar'); if (to === 'belfry' && stand !== to) entered = performance.now(); stand = to; cameFrom = null; if (!led) keep.set('place', to); Sound.stand(to); for (const r of $('stand').querySelectorAll('input')) r.checked = r.value === to; if (!size) return;
+    layout(); relight(); caption(); if (!still.matches && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
   };
   if (!$('stand').querySelector(`[value="${stand}"]`)) stand = 'belfry'; walk(stand); $('stand').addEventListener('change', ev => walk(ev.target.value));
   // open unless you ask for muffles
   const muffled = () => $('halfmuffled').checked; Sound.muffles(muffled); $('muffles').addEventListener('change', Sound.jumped);
   works.addEventListener('click', ev => {
     if (hero.classList.contains('afar')) return walk('outside');                                  // the tower in the distance is the way back
-    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s; let best = 0, near = 7;                    // a bell, or its rope
+    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s, him = Scene.BODY; if (lamp().found && Math.abs(x - him.x) < him.w && y < him.y && y > him.y - him.h) { hailed = performance.now(); tell(elapsed()); return; } let best = 0, near = 7;                    // a bell, or its rope
     Scene.BELLS.forEach((q, k) => { const d = Math.min(Math.hypot(q.x - x, q.y - y) - q.r, y > -200 && y < 0 ? Math.abs(q.x - x) - 4 : 1e9); if (d < near) { near = d; best = k + 1; } });
     if (!best) return; const b = peal.ring.findIndex((_, j) => spot(j + 1) === best) + 1; if (b) follow(b); Sound.ring(Scene.HANG[best - 1]);
   });
@@ -492,7 +500,7 @@
     if (beat - slow > 200) { slow = beat; tell(e); } if (own) ropesight(e);
   };
   const fit = () => { layout(); ruleSheet(); weave(); drawLeads(); shownRow = null; struck = null; slow = 0; fresh = true; };
-  setInterval(() => { resync(); if (run.on) { keep.set('at', elapsed()); if (document.hidden) tell(elapsed()); } }, 5000);
+  setInterval(() => { resync(); if (run.on) { hold(); if (document.hidden) tell(elapsed()); } }, 5000);
   document.addEventListener('visibilitychange', () => { resync(); inked = -1; if (Sound.on && !document.hidden) Sound.context.resume(); });
   Sound.clock(() => run.on ? elapsed() : null, () => band);
   Library.open().then(() => {
@@ -501,8 +509,11 @@
     // 'pick' is what this page kept when it opened on Yorkshire, whether or not anyone had chosen it
     const OLD = 'Yorkshire Surprise Maximus', before = keep.get('choice', null), at = parseFloat(keep.get('at', 'NaN')); let was = {};
     try { was = JSON.parse(before ?? keep.get('pick', '{}')) || {}; } catch { /* nothing chosen yet */ } const moved = before === null && was.title === OLD; if (moved) was = {};
-    if (was.title) alter(was); else { alter({ stage: 12, covers: 0, title: 'Cambridge Surprise Maximus', what: 'cambridge5042' }); keep.set('choice', ''); }
-    if (at > 0 && at < band.ends && !moved) run.from = at;
+    // From New Year's Eve to 2 January it opens on the long length of Kent. A choice made before then waits until they're over; one made on the day stands
+    const NEWYEAR = '31 December to 2 January', now = real(), chosen = +keep.get('chosen', 0), of = keep.get('of', null), turning = Flags.on(NEWYEAR, now) && !(now - chosen < 2592e5 && Flags.on(NEWYEAR, chosen));
+    if (was.title && !turning) alter(was);
+    else { alter(turning ? { stage: 8, covers: 0, ring: 'back8', title: 'Kent Treble Bob Major', what: 'kent15840' } : { stage: 12, covers: 0, title: 'Cambridge Surprise Maximus', what: 'cambridge5042' }); keep.set('choice', was.title ? JSON.stringify(was) : ''); keep.set('chosen', 0); }
+    if (at > 0 && at < band.ends && !moved && (of === null ? !turning : of === piece())) run.from = at;
   }
   let lastW = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - lastW) > 1) { lastW = innerWidth; fit(); } }).observe(document.body);
   let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; } }).observe(words);

@@ -469,8 +469,28 @@ const Scene = (() => {
     const w = OMEGA(b), a = 4 * Math.atan(Math.exp(w * ((t - blows[k].at) / 1000 + LATE)));
     return blows[k].hand ? a : TAU - a;
   };
-  const works = (g, st) => {                                 // st: { turn, hot, tongue, idle: one for each bell from left to right; follow, red: which places to mark }
+  /* Whoever was in the bell chamber when they rang the 15,840 of Kent Treble Bob Major: tied to a post in the corner with an old bell rope, gagged, and dead.
+     It's dark up there, and nobody sees him until they've gone up and the light has come on */
+  const BODY = { x: 211, y: -(ROOM + FLOOR), w: 18, h: 52 };
+  const body = g => {
+    const c = h => css(L.tint(h, .8)), coat = c('#7d5a44'), fold = c('#5c3f30'), trousers = c('#3f4a5c'), boot = c('#231d1b'), cloth = c('#e6dcc4'), hemp = c('#c9ab74');
+    g.save(); g.translate(BODY.x, BODY.y); for (const [r, a] of [[70, .1], [46, .14], [26, .16]]) { g.save(); g.beginPath(); g.rect(-IN - BODY.x, -120, 2 * IN, 120); g.clip(); g.fillStyle = css(GLOW, a); g.beginPath(); g.arc(0, -26, r, 0, TAU); g.fill(); g.restore(); }
+    box(g, -5, -49, 10, 49, c('#4a2c12')); g.scale(1.28, 1.28);
+    g.fillStyle = 'rgba(12,18,24,.3)'; g.beginPath(); g.ellipse(0, -.5, 14, 2.2, 0, 0, TAU); g.fill();
+    g.strokeStyle = hemp; g.lineWidth = 1.3; g.stroke(new Path2D('M6 -10C12 -9 9 -2 13 -1.5')); g.strokeStyle = c('#8d4a5c'); g.lineWidth = 2.8; g.stroke(new Path2D('M10 -1.7L16 -1.5'));        // the loose end, with what's left of its sally
+    for (const d of [-1, 1]) poly(g, [[d * 6.5, -27], [d * 10.5, -17], [d * 8, -11], [d * 4, -13]], fold);
+    poly(g, [[-6.8, -28], [6.8, -28], [8, -8], [-8, -8]], coat); poly(g, [[-2.2, -28], [2.2, -28], [0, -21]], cloth);
+    for (const d of [-1, 1]) { poly(g, [[d * .6, -11], [d * 7.5, -12], [d * 9.2, -7], [d * 7.6, -1], [d * 2.4, -1]], trousers); g.fillStyle = boot; g.beginPath(); g.ellipse(d * 5.6, -2, 3.2, 2.6, 0, 0, TAU); g.fill(); }
+    g.strokeStyle = hemp; g.lineWidth = 1.5; g.beginPath(); for (const [y, q] of [[-20.5, 8.8], [-13.5, 9.4]]) { g.moveTo(-q, y + .8); g.quadraticCurveTo(0, y + 1.9, q, y - .8); } g.moveTo(-7.5, -4.6); g.lineTo(7.5, -5.4); g.stroke();
+    // the head has dropped forward on to the chest
+    g.translate(-1.4, -30.5); g.rotate(-.3); g.fillStyle = c('#dcc3ac'); g.beginPath(); g.arc(0, 0, 5.4, 0, TAU); g.fill(); g.fillStyle = c('#3a2a20'); g.beginPath(); g.arc(0, -.4, 5.7, Math.PI, 0); g.quadraticCurveTo(0, -2.2, -5.7, -.4); g.fill();
+    g.save(); g.beginPath(); g.arc(0, 0, 5.5, 0, TAU); g.clip(); box(g, -6, 2, 12, 2.3, cloth); g.restore();
+    g.strokeStyle = boot; g.lineWidth = .7; g.beginPath(); for (const d of [-1, 1]) { g.moveTo(d * 2.2 - 1.1, .6); g.lineTo(d * 2.2 + 1.1, .6); } g.stroke(); g.restore();
+  };
+  const works = (g, st) => {                                 // st: { turn, hot, tongue, idle: one for each bell from left to right; follow, red: which places to mark; dark: how dark it is behind the bells, and found: how plainly the body shows, both from 0 to 1 }
     g.save(); g.translate(cx, gy); g.scale(s, s); g.clearRect(-240, -570 - WALL, 480, 575 + WALL);
+    if (st.dark) box(g, -IN, -(ROOM + FLOOR + LOFT), IN * 2, LOFT, `rgba(7,14,18,${.86 * st.dark})`);          // only what's behind the bells: they keep their colours
+    if (st.found) { g.globalAlpha = st.found; body(g); g.globalAlpha = 1; }
     for (let tier = 0; tier < 3; tier++) { for (let k = tier; k < MANY; k += 3) ropeAbove(g, k); for (let k = tier; k < MANY; k += 3) bell(g, k, st); }
     for (const idle of [true, false]) for (let k = 0; k < MANY; k++) if (st.idle[k] === idle) sally(g, k, st);
     g.restore();
@@ -509,5 +529,5 @@ const Scene = (() => {
     g.fillStyle = 'rgba(255,190,215,.3)'; g.fillRect(x - w * .34, y - 6, w * .2, h + 8); g.fillStyle = 'rgba(40,8,30,.3)'; g.fillRect(x + w * .2, y - 6, w, h + 8); g.restore();
     g.restore();
   };
-  return { size, spot: () => Object.fromEntries(Object.entries(SPOTS).map(([k, f]) => [k, f()])), label, azimuthAt, lightAt, land, flag, works, angle, WALL, BELLS, HANG, lum };
+  return { size, spot: () => Object.fromEntries(Object.entries(SPOTS).map(([k, f]) => [k, f()])), label, azimuthAt, lightAt, land, flag, works, angle, WALL, BELLS, HANG, BODY, lum };
 })();

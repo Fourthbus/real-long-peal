@@ -77,6 +77,6 @@ const Own = (() => {
     const S = m.stage, all = factorial(S), written = calls.replace(/p+$/, ''), n = written.length * (m.six ? 6 : m.lead.length); if (S < 7) return Find.search(m, all, all, 400000, written);
     return n < 1250 && Find.search(m, 1250, 1500, 400000, written) || Find.search(m, 5000, 5500, 600000, written);
   };
-  return { canCall, course, read, write, prove, repeat, finish };
+  return { MOST, canCall, course, read, write, prove, repeat, finish };
 })();
 if (typeof module !== 'undefined') module.exports = Own;

@@ -250,7 +250,9 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
   <dl id="years">
     <dt>1677</dt><dd>Fabian Stedman sets out the rules of the art in <a href="https://www.gutenberg.org/ebooks/73423" target="_blank" rel="noopener"><i>Campanalogia</i></a>. He works out that the extent on twelve bells, 479,001,600 changes, would take more than seventy-five years to ring.</dd>
     <dt>1788</dt><dd>Twelve ringers in Cambridge ring <a href="https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf" target="_blank" rel="noopener">6,600 changes of Bob Maximus</a> in 5 hours and 5 minutes. The peal board that records it inspired the look of this page.</dd>
+    <dt>1868</dt><dd>Eight College Youths ring <a href="https://complib.org/composition/64478" target="_blank" rel="noopener">15,840 changes of Kent Treble Bob Major</a> at Bethnal Green, the <a href="https://www.ascy.org.uk/his_landmarks.htm" target="_blank" rel="noopener">longest peal there had been</a>. You can choose it above, if you have nine hours.</dd>
     <dt>1908</dt><dd>The <a href="https://complib.org/method/22683" target="_blank" rel="noopener">first peal of Cambridge Surprise Maximus</a> is rung in Ipswich.</dd>
+    <dt id="fenchurch" hidden>1930</dt><dd id="fenchurchsay" hidden>Eight ringers at Fenchurch St Paul, in the Fens, see in the New Year with 15,840 changes of Kent Treble Bob Major, in nine hours. One of the band is down with influenza, and a passing motorist takes the rope. Nobody goes up to the bell chamber until it’s over.</dd>
     <dt>1963</dt><dd><a href="https://cccbr.org.uk/peal-performance/?id=14" target="_blank" rel="noopener">Eight ringers at the Loughborough bell foundry</a> ring the extent of Major, 40,320 changes of Plain Bob, in 17 hours and 58 minutes without a break.</dd>
     <dt>2017</dt><dd><a href="https://cccbr.org.uk/peal-performance/?id=517" target="_blank" rel="noopener">Twelve ringers on Alderney</a>, in the Channel Islands, ring 25,056 changes of Bristol Surprise Maximus in 16 hours and 7 minutes, the longest peal yet on twelve. You can choose it above.</dd>
     <dt>2025</dt><dd>Six ringers ring <a href="https://bb.ringingworld.co.uk/view.php?id=1920774" target="_blank" rel="noopener">1,260 changes of Cross Two</a> on handbells at Saffron Walden. Two bells cross at every change while ten cover, which they think may be the record for most covers to a quarter peal. You can choose that too.</dd>
@@ -289,9 +291,10 @@ for (const c of Peal.COMPOSITIONS) {
   for (const k in c.claims) if (n[k] !== c.claims[k]) wrong.push(`${k}: ${n[k]}, published ${c.claims[k]}`);
   // the printed course ends turn up in order
   let at = 0; if (c.table) for (const line of c.table.split('|')) {
-    const head = (p.six ? '' : '1') + line.split(' ')[0].replace(/[()]/g, '');
+    if (line.startsWith('(')) continue;                    // one in brackets isn't reached
+    const head = (p.six ? '' : '1') + line.split(' ')[0];
     let i = at + 1; while (i &lt;= p.total &amp;&amp; !text(p.rowAt(i)).startsWith(head)) i++;
-    if (i &gt; p.total &amp;&amp; !line.startsWith('(')) wrong.push('no course end ' + head); else if (i &lt;= p.total) at = i;
+    if (i &gt; p.total) wrong.push('no course end ' + head); else at = i;
   }
   bad += wrong.length; console.log(`${wrong.length ? 'WRONG' : 'true '} ${String(c.length).padStart(5)} ${p.methodName}, ${c.by || 'composer not named'}: ${seen.size} different rows, ${p.marks.length} calls, 56s ${n.fives}, 65s ${n.sixes}, runs ${n.front} front ${n.back} back`, wrong.slice(0, 5).join('; '));
 }
@@ -388,6 +391,7 @@ const Peal = (() => {
     cambridgeroyal:   { name: 'Cambridge Surprise Royal', pn: '-30-14-1250-36-1470-58-16-70-18-90,12' },
     yorkshiremajor:   { name: 'Yorkshire Surprise Major', pn: '-38-14-58-16-12-38-14-78,12' },
     bristolmajor:     { name: 'Bristol Surprise Major',   pn: '-58-14.58-58.36.14-14.58-14-18,18' },
+    kent:             { name: 'Kent Treble Bob Major',    pn: '34-34.18-12-18-12-18-12-18,18' },
     plainbobmajor:    { name: 'Plain Bob Major',          pn: '-18-18-18-18,12' },
     grandsiretriples: { name: 'Grandsire Triples',        pn: '3,1.7.1.7.1.7.1' },
     plainbobminor:    { name: 'Plain Bob Minor',          pn: '-16-16-16,12' }
@@ -473,6 +477,16 @@ const Peal = (() => {
       note: 'In two parts: rung twice over. 130 runs of four, 66 at the front and 64 at the back, and tittums.',
       calls: 'pbppbppppbppbppppppbpppbbpbppbpppbpppbppppbppbppppbppbppppppbppppppbpppbpppbppppbppbppppbppbppppppbpppbbpbpp' +
       'bpppbpppbppppbppbppppbppbppppppbppppppbpppbpppbppp' },
+    { id: 'kent15840', method: 'kent', length: 15840, by: 'Thomas Day', claims: {fives: 24, front: 92, back: 142},
+      source: 'https://complib.org/composition/64478',
+      label: 'Long length of 15,840, published', tag: 'published long length',
+      heads: 'M I B F V W H', table: '23564 . . – . . . –|5273468 . . – – . . .|7263458 – . – . – . –|76324 . . . . . – 2|7562438 . – . . . – –|(2354768) . . . 2 . . .|3624578 . . – . – . .|64352 . . – . . . .|46532 . – . . – – 2|6752438 – – . . 2 . .|76425 . . – . . – 2|5437268 . . . – . . .|3467258 – . – . – . –|4275368 . – – . . – –|2563478 . – – . . . –|63542 . . 2 . . – .|4235678 . . 2 . . . .',
+      note: 'In three parts: rung three times over. 234 runs of four, 92 at the front and 142 at the back. The course in brackets runs straight into the next one. First rung at Bethnal Green on 27 April 1868.',
+      calls: 'pppbpppbpppbbppppppbppbpbppbppppppbpbbppbpppbpbppppbppbpbpbpppppbpppppbppbpbpbbpbpbppbbpppppbppbpbbppppbpppppp' +
+      'bppbpbppbppbbppbpbppbbpppbpppbppppppbppbppppbppppppbppppppbpppbpppbbppppppbppbpbppbppppppbpbbppbpppbpbppppbppb' +
+      'pbpbpppppbpppppbppbpbpbbpbpbppbbpppppbppbpbbppppbppppppbppbpbppbppbbppbpbppbbpppbpppbppppppbppbppppbppppppbppp' +
+      'pppbpppbpppbbppppppbppbpbppbppppppbpbbppbpppbpbppppbppbpbpbpppppbpppppbppbpbpbbpbpbppbbpppppbppbpbbppppbpppppp' +
+      'bppbpbppbppbbppbpbppbbpppbpppbppppppbppbppppbppppppbppp' },
     { id: 'plainbobmajor5056', method: 'plainbobmajor', length: 5056, by: 'John R Pritchard', claims: {front: 59, back: 59},
       source: 'https://complib.org/composition/14448',
       heads: 'W B H', table: '24536 – . 2|32546 – . 3|32465 – – 3|32654 – – 2[–]',
@@ -813,7 +827,7 @@ const Own = (() => {
     const S = m.stage, all = factorial(S), written = calls.replace(/p+$/, ''), n = written.length * (m.six ? 6 : m.lead.length); if (S < 7) return Find.search(m, all, all, 400000, written);
     return n < 1250 && Find.search(m, 1250, 1500, 400000, written) || Find.search(m, 5000, 5500, 600000, written);
   };
-  return { canCall, course, read, write, prove, repeat, finish };
+  return { MOST, canCall, course, read, write, prove, repeat, finish };
 })();
 if (typeof module !== 'undefined') module.exports = Own;
 
@@ -1125,13 +1139,14 @@ const Flags = (() => {
     const y = new Date(today).getUTCFullYear(), [from, to = from] = day.split(' to '), a = falls(from, y), z = falls(to, y);
     return a <= z ? a <= today && today <= z : today >= a || today <= z;
   };
+  const inCambridge = t => { const [d, m, y] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'numeric', year: 'numeric' }).format(t).split('/').map(Number); return Date.UTC(y, m - 1, d); };
+  const on = (day, t) => fits(day, inCambridge(t));        // whether time t falls on a day, written as in DAYS
   // what flies at time t: { flag, half }, or null for a bare pole
   const flying = (t, days = DAYS) => {
     const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('flag'); if (asked) return DESIGNS[asked] ? { flag: asked, half: false } : null;
-    const [d, m, y] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'numeric', year: 'numeric' }).format(t).split('/').map(Number), today = Date.UTC(y, m - 1, d);
-    const hit = days.find(([day]) => fits(day, today)); return hit ? { flag: hit[1], half: hit[2] === 'half' } : null;
+    const today = inCambridge(t), hit = days.find(([day]) => fits(day, today)); return hit ? { flag: hit[1], half: hit[2] === 'half' } : null;
   };
-  return { DAYS, DESIGNS, draw, flying };
+  return { DAYS, DESIGNS, draw, flying, on };
 })();
 if (typeof module !== 'undefined') module.exports = Flags;
 
@@ -1606,8 +1621,28 @@ const Scene = (() => {
     const w = OMEGA(b), a = 4 * Math.atan(Math.exp(w * ((t - blows[k].at) / 1000 + LATE)));
     return blows[k].hand ? a : TAU - a;
   };
-  const works = (g, st) => {                                 // st: { turn, hot, tongue, idle: one for each bell from left to right; follow, red: which places to mark }
+  /* Whoever was in the bell chamber when they rang the 15,840 of Kent Treble Bob Major: tied to a post in the corner with an old bell rope, gagged, and dead.
+     It's dark up there, and nobody sees him until they've gone up and the light has come on */
+  const BODY = { x: 211, y: -(ROOM + FLOOR), w: 18, h: 52 };
+  const body = g => {
+    const c = h => css(L.tint(h, .8)), coat = c('#7d5a44'), fold = c('#5c3f30'), trousers = c('#3f4a5c'), boot = c('#231d1b'), cloth = c('#e6dcc4'), hemp = c('#c9ab74');
+    g.save(); g.translate(BODY.x, BODY.y); for (const [r, a] of [[70, .1], [46, .14], [26, .16]]) { g.save(); g.beginPath(); g.rect(-IN - BODY.x, -120, 2 * IN, 120); g.clip(); g.fillStyle = css(GLOW, a); g.beginPath(); g.arc(0, -26, r, 0, TAU); g.fill(); g.restore(); }
+    box(g, -5, -49, 10, 49, c('#4a2c12')); g.scale(1.28, 1.28);
+    g.fillStyle = 'rgba(12,18,24,.3)'; g.beginPath(); g.ellipse(0, -.5, 14, 2.2, 0, 0, TAU); g.fill();
+    g.strokeStyle = hemp; g.lineWidth = 1.3; g.stroke(new Path2D('M6 -10C12 -9 9 -2 13 -1.5')); g.strokeStyle = c('#8d4a5c'); g.lineWidth = 2.8; g.stroke(new Path2D('M10 -1.7L16 -1.5'));        // the loose end, with what's left of its sally
+    for (const d of [-1, 1]) poly(g, [[d * 6.5, -27], [d * 10.5, -17], [d * 8, -11], [d * 4, -13]], fold);
+    poly(g, [[-6.8, -28], [6.8, -28], [8, -8], [-8, -8]], coat); poly(g, [[-2.2, -28], [2.2, -28], [0, -21]], cloth);
+    for (const d of [-1, 1]) { poly(g, [[d * .6, -11], [d * 7.5, -12], [d * 9.2, -7], [d * 7.6, -1], [d * 2.4, -1]], trousers); g.fillStyle = boot; g.beginPath(); g.ellipse(d * 5.6, -2, 3.2, 2.6, 0, 0, TAU); g.fill(); }
+    g.strokeStyle = hemp; g.lineWidth = 1.5; g.beginPath(); for (const [y, q] of [[-20.5, 8.8], [-13.5, 9.4]]) { g.moveTo(-q, y + .8); g.quadraticCurveTo(0, y + 1.9, q, y - .8); } g.moveTo(-7.5, -4.6); g.lineTo(7.5, -5.4); g.stroke();
+    // the head has dropped forward on to the chest
+    g.translate(-1.4, -30.5); g.rotate(-.3); g.fillStyle = c('#dcc3ac'); g.beginPath(); g.arc(0, 0, 5.4, 0, TAU); g.fill(); g.fillStyle = c('#3a2a20'); g.beginPath(); g.arc(0, -.4, 5.7, Math.PI, 0); g.quadraticCurveTo(0, -2.2, -5.7, -.4); g.fill();
+    g.save(); g.beginPath(); g.arc(0, 0, 5.5, 0, TAU); g.clip(); box(g, -6, 2, 12, 2.3, cloth); g.restore();
+    g.strokeStyle = boot; g.lineWidth = .7; g.beginPath(); for (const d of [-1, 1]) { g.moveTo(d * 2.2 - 1.1, .6); g.lineTo(d * 2.2 + 1.1, .6); } g.stroke(); g.restore();
+  };
+  const works = (g, st) => {                                 // st: { turn, hot, tongue, idle: one for each bell from left to right; follow, red: which places to mark; dark: how dark it is behind the bells, and found: how plainly the body shows, both from 0 to 1 }
     g.save(); g.translate(cx, gy); g.scale(s, s); g.clearRect(-240, -570 - WALL, 480, 575 + WALL);
+    if (st.dark) box(g, -IN, -(ROOM + FLOOR + LOFT), IN * 2, LOFT, `rgba(7,14,18,${.86 * st.dark})`);          // only what's behind the bells: they keep their colours
+    if (st.found) { g.globalAlpha = st.found; body(g); g.globalAlpha = 1; }
     for (let tier = 0; tier < 3; tier++) { for (let k = tier; k < MANY; k += 3) ropeAbove(g, k); for (let k = tier; k < MANY; k += 3) bell(g, k, st); }
     for (const idle of [true, false]) for (let k = 0; k < MANY; k++) if (st.idle[k] === idle) sally(g, k, st);
     g.restore();
@@ -1646,7 +1681,7 @@ const Scene = (() => {
     g.fillStyle = 'rgba(255,190,215,.3)'; g.fillRect(x - w * .34, y - 6, w * .2, h + 8); g.fillStyle = 'rgba(40,8,30,.3)'; g.fillRect(x + w * .2, y - 6, w, h + 8); g.restore();
     g.restore();
   };
-  return { size, spot: () => Object.fromEntries(Object.entries(SPOTS).map(([k, f]) => [k, f()])), label, azimuthAt, lightAt, land, flag, works, angle, WALL, BELLS, HANG, lum };
+  return { size, spot: () => Object.fromEntries(Object.entries(SPOTS).map(([k, f]) => [k, f()])), label, azimuthAt, lightAt, land, flag, works, angle, WALL, BELLS, HANG, BODY, lum };
 })();
 
 /* ---------- Sound ----------
@@ -1867,6 +1902,12 @@ const Sound = (() => {
   const blows = (b, i) => { const out = []; for (let k = Math.max(band.FIRST, i - 2); k <= Math.min(band.LAST, i + 2); k++) out.push({ at: band.strike(k, band.rowAt(k).indexOf(b)), hand: band.hand(k) }); return out; };
   // the bells swing full circle, mouth up to mouth up, and speak just after the bottom
   const REST = .4, swingTongue = (q, e) => { const u = Math.min(1, Math.max(0, (e - q.at) / 260 + 1)); return (q.hand ? 1 : -1) * REST * (u * u * (3 - 2 * u) * 2 - 1); };
+  // A secret. Ringing the 15,840 of Kent Treble Bob Major, and nothing else, starts you off out on the fen, with no light showing in the bell chamber. Go up there and the light comes on. It adds a line to the history too
+  let entered = -1e9, cameFrom = null; const grim = () => peal?.id === 'kent15840';
+  const lamp = () => {                                                                           // it catches at the second try, and only then can you see who's there
+    if (!grim()) return { dark: 0, found: 0 }; if (stand !== 'belfry') return { dark: 1, found: 0 }; const t = still.matches ? 1e9 : performance.now() - entered;
+    return { dark: t < 800 || t > 880 && t < 1050 ? 1 : t <= 880 ? .45 : Math.max(0, 1 - (t - 1050) / 650), found: Math.min(1, Math.max(0, (t - 1900) / 500)) };
+  };
   const pose = e => {
     const turn = Array(13).fill(Math.PI), hot = Array(13).fill(0), tongue = Array(13).fill(0), idle = Array(13).fill(true), i = rowNow(e);       // a bell that isn't wanted hangs mouth down
     for (let b = 1; b <= N; b++) {
@@ -1874,7 +1915,7 @@ const Sound = (() => {
       idle[k] = false; hot[k] = last ? Math.exp(-(e - last.at) / 190) : 0; if (still.matches) { turn[k] = 0; tongue[k] = -REST; continue; }
       turn[k] = Scene.angle(spot(b), q, e); tongue[k] = next && next.at - e < 260 ? swingTongue(next, e) : last && last.hand ? REST : -REST;
     }
-    return { turn, hot, tongue, idle, follow: spot(followed), red: spot(1) };
+    return { turn, hot, tongue, idle, follow: spot(followed), red: spot(1), ...lamp() };
   };
 
   /* --- ringing one bell yourself: it's left out of the band, and each pull is measured as HawkEar would hear it, like everyone else's --- */
@@ -2022,10 +2063,10 @@ const Sound = (() => {
     pick.ring = Peal.ringOf(pick.ring, pick.stage + pick.covers).id;
     if (!Library.get(pick.title) || Library.get(pick.title).stage !== pick.stage) pick.title = (Library.of(pick.stage).find(m => published(m.title).length) || Library.of(pick.stage)[0]).title;
     const P = pieces(pick.title, pick.covers); if (pick.title !== was.title && !change.what || !P.some(c => c.what === pick.what)) pick.what = (was.what === 'own' && P.find(c => c.own) || P.find(c => c.id && c.source) || P.find(c => c.what === was.what && c.what !== 'course') || P[0]).what;
-    keep.set('choice', JSON.stringify(pick)); choose(P.find(c => c.what === pick.what), pick.ring, e); showChoice(); describe(); if (pick.stage !== was.stage || !$('methods-list').children.length) { shown = 40; $('find').value = ''; showMethods(); } else for (const r of $('methods-list').querySelectorAll('input')) r.checked = r.value === pick.title;
+    keep.set('choice', JSON.stringify(pick)); keep.set('chosen', real()); choose(P.find(c => c.what === pick.what), pick.ring, e); showChoice(); describe(); if (pick.stage !== was.stage || !$('methods-list').children.length) { shown = 40; $('find').value = ''; showMethods(); } else for (const r of $('methods-list').querySelectorAll('input')) r.checked = r.value === pick.title;
   };
   const choose = (c, ring, e) => {
-    run.on = false; Sound.stop(); const old = peal && peal.stage;
+    run.on = false; Sound.stop(); const old = peal && peal.stage, was = grim();
     const speed = old ? wants.row / usualRow() : wants.speed || 1; peal = Peal.build(c, ring); N = peal.stage; wants.row = usualRow() * speed; band = Band.make(peal, wants); DEEP = peal.lead > 72 ? 48 : peal.lead * Math.max(1, Math.round(48 / peal.lead));
     N = peal.stage; if (old !== N) followed = N === 12 ? +keep.get('follow', 12) : peal.changing; else if (followed > N) followed = N; if (own) take(0); else $('take').textContent = `Ring the ${name(followed)} yourself`;
     setCells(); setBells(); setRoll(); signs = Scene.HANG.map((_, k) => { const b = peal.ring.findIndex((_, j) => spot(j + 1) === k + 1); return b < 0 ? '' : name(b + 1); }); run.from = e ?? opening();
@@ -2039,9 +2080,9 @@ const Sound = (() => {
     else { const k = Math.min(peal.plain.leads, 60); $('courses').innerHTML = table(['Change', 'Row'], Array.from({ length: k }, (_, j) => [say((j + 1) * peal.lead), order(Math.min(peal.total, (j + 1) * peal.lead))])); }
     const parts = [['b', 'bob'], ['s', 'single'], ['x', 'big bob']].map(([k, w]) => [tally(k), w]).filter(q => q[0]).map(([k, w]) => `${say(k)} ${w}${k > 1 ? 's' : ''}`), COVER = peal.covers > 1 ? ` The ${COUNT[peal.covers].toLowerCase()} back bells cover.` : peal.covers ? ' The tenor covers.' : '', every = times(peal.changing);
     $('scoresay').textContent = `${c.by ? `Composed by ${c.by}. ` : ''}Rung on ${on}: ${peal.ring.map(bellName).join(', ')}. That’s in ${peal.set.key}.${COVER} ${n ? `The conductor calls ${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0]}.` : 'It’s a plain course, so there are no calls.'}`;
-    $('scorenote').textContent = c.note || (c.own && n ? `Written out here${c.by ? '' : ', call by call'}. ${verdict(peal.plain, c.sound)}` : '') || (c.extents > 1 ? `The extent of ${Peal.STAGES[peal.changing]} is ${say(every)}, so this is ${say(c.extents)} extents, one after another, and every row comes ${say(c.extents)} times.${from ? ` ${c.each.length > 1 ? 'Each extent starts the calling a lead later than the one before, so it’s called from a different observation bell. ' : ''}${few ? 'At a call at Home the observation bell is at the back.' : 'The calling positions are H for Home, W for Wrong, F for fourths, T for thirds, I for In, O for Out and B for Before. An s marks a single.'}` : ''}` : c.found ? `This isn’t a published composition. The page tried callings of bobs and singles until it found a true one.${peal.total === times(peal.changing) ? ` It’s the extent of ${Peal.STAGES[peal.changing]}.` : ''}` : c.twice ? 'This plain course is false: some rows come more than once.' : ''); $('scorelink').hidden = !peal.source; $('edit').hidden = c.own || !n || !!c.use || /x/.test(peal.calls) || peal.calls.length > 1400 || !Own.canCall(peal.plain); $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('bb.ringing') ? 'See it on BellBoard' : peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
+    $('scorenote').textContent = c.note || (c.own && n ? `Written out here${c.by ? '' : ', call by call'}. ${verdict(peal.plain, c.sound)}` : '') || (c.extents > 1 ? `The extent of ${Peal.STAGES[peal.changing]} is ${say(every)}, so this is ${say(c.extents)} extents, one after another, and every row comes ${say(c.extents)} times.${from ? ` ${c.each.length > 1 ? 'Each extent starts the calling a lead later than the one before, so it’s called from a different observation bell. ' : ''}${few ? 'At a call at Home the observation bell is at the back.' : 'The calling positions are H for Home, W for Wrong, F for fourths, T for thirds, I for In, O for Out and B for Before. An s marks a single.'}` : ''}` : c.found ? `This isn’t a published composition. The page tried callings of bobs and singles until it found a true one.${peal.total === times(peal.changing) ? ` It’s the extent of ${Peal.STAGES[peal.changing]}.` : ''}` : c.twice ? 'This plain course is false: some rows come more than once.' : ''); $('scorelink').hidden = !peal.source; $('edit').hidden = c.own || !n || peal.total > Own.MOST || !!c.use || /x/.test(peal.calls) || peal.calls.length > 1400 || !Own.canCall(peal.plain); $('scorelink').href = peal.source || '#'; $('scorelink').textContent = peal.source.includes('bb.ringing') ? 'See it on BellBoard' : peal.source.includes('cccbr') ? 'See it on the Central Council’s site' : 'See it in the Composition Library'; $('keyplain').textContent = `Plain ${unit}`; $('keybig').hidden = !tally('x'); $('keycalls').hidden = !n;
     $('pages').textContent = say(pages()); $('boardmethod').textContent = curl(peal.methodName); $('boardlength').textContent = `${say(peal.total)} changes on ${on}`;
-    describe(); if (size) { layout(); ruleSheet(); weave(); drawLeads(); showPicks(); } changed();
+    if (grim() && !was) { const at = stand; walk('fen', true); cameFrom = at; } else if (was && !grim() && cameFrom) walk(cameFrom, true); $('fenchurch').hidden = $('fenchurchsay').hidden = !grim(); caption(); describe(); if (size) { layout(); ruleSheet(); weave(); drawLeads(); showPicks(); } changed();
   };
   /* --- writing your own --- */
   const verdict = (m, p) => {
@@ -2226,7 +2267,7 @@ const Sound = (() => {
   };
 
   /* --- the words --- */
-  let lastPhase = '';
+  let lastPhase = '', hailed = -1e9;                                                              // when somebody last spoke to the body in the belfry
   const near = i => { for (const d of [2, 1, 0, -1]) if (peal.called.has(i + d)) return CALL[peal.called.get(i + d)]; return ''; };   // called just before it happens
   const tell = e => {
     const ph = phase(e), key = [ph, run.on, Sound.on, Sound.ready, Sound.failed, peal.total, peal.methodName, peal.set.id, own].join(), i = rowNow(e);
@@ -2238,7 +2279,7 @@ const Sound = (() => {
       const began = new Date(real() - (run.on || !fresh ? e : -PAUSE)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
       $('boardwhen').textContent = began; $('boardby').textContent = own ? 'Rung by you and nobody else' : 'Rung by nobody';
     }
-    $('wait').textContent = Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
+    $('wait').textContent = grim() && performance.now() - hailed < 5000 ? 'No answer.' : Sound.failed ? 'The sound of the bells didn’t load, so this is silent. Press Listen to try again.' : ph === 'before' ? (run.on && e < band.begins - 2 * PAUSE ? `It starts in ${stamp(band.begins - e)}.` : `It takes ${span(band.ends)}.`) : ph === 'stood' ? 'That’s all. Stand.' : run.on ? `It comes round at ${clockOf(real() + band.ends - e)}, in ${span(band.ends - e)}.` : `Stood ${span(Math.max(0, e))} in, with ${span(band.ends - e)} to go.`;
     $('when').textContent = stamp(e); $('hms').textContent = ph === 'changes' ? (v => `Peal speed ${Math.floor(v / 60)}h${String(v % 60).padStart(2, '0')}`)(Math.round(wants.row * (1 + band.pace(i)) * MINUTES)) : `into the ${noun()}`;
     const call = ph === 'changes' && run.on ? near(i) : ''; $('change').className = call ? 'call' : '';
     $('change').textContent = call ? call + '!' : ph === 'before' ? 'Look to' : ph === 'rounds' ? 'Rounds' : ph === 'changes' ? `Change ${say(Math.max(1, i))}` : 'That’s all'; $('of').textContent = ph === 'before' ? 'the treble calls first' : ph === 'rounds' ? 'until the call of “Go”' : ph === 'changes' ? `of ${say(peal.total)}` : 'the conductor calls at rounds';
@@ -2247,9 +2288,10 @@ const Sound = (() => {
   /* --- controls --- */
   const heard = () => { lastPhase = ''; tell(elapsed()); };
   const go = () => { if (phase(run.from) === 'stood') run.from = opening(); if (!run.on) { run.on = true; run.since = real(); } changed(); };
+  const piece = () => `${pick.title}|${pick.what}`, hold = () => { keep.set('at', elapsed()); keep.set('of', piece()); };       // how far in you are, and in what
   const listen = want => {
     if (want) { if (!run.on && Sound.ready) go(); if (!Sound.on) { if (!Sound.ready) $('listen').textContent = 'Fetching the bells…'; Sound.start(() => { if (!run.on) go(); heard(); }); } }
-    else { run.from = elapsed(); run.on = false; Sound.stop(); keep.set('at', run.from); changed(); }
+    else { run.from = elapsed(); run.on = false; Sound.stop(); hold(); changed(); }
   };
   for (const id of ['listen', 'ringit']) for (const how of ['pointerenter', 'focus']) $(id).addEventListener(how, Sound.warm, { once: true });      // a head start
   $('listen').onclick = () => listen(!(run.on && Sound.on)); $('back').onclick = () => visit(opening());
@@ -2260,16 +2302,17 @@ const Sound = (() => {
   $('bells').addEventListener('change', ev => follow(+ev.target.value));
   // walk to another place: the picture and the sound go with you
   const STREET = land.getAttribute('aria-label'), AFAR = { fen: 'The church tower seen from far out on the fen, small on a dead flat horizon under a wide sky, with its bells still turning. A straight lode with swans on it runs from your feet to the town, between fields of black earth and winter wheat, and a wind pump stands to the right. You’re on the bank in a blue coat, beside your bicycle.', valley: 'The church tower seen from up in the hills, small in the bottom of a green valley, with its bells still turning and sheep on the slopes. You’re on the hillside in a blue coat, beside your bicycle.' };
-  const walk = to => {
-    const was = hero.classList.contains('afar'); stand = to; keep.set('place', to); Sound.stand(to); for (const r of $('stand').querySelectorAll('input')) r.checked = r.value === to; if (!size) return;
-    layout(); relight(); land.setAttribute('aria-label', AFAR[to] || STREET); if (!still.matches && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
+  const caption = () => land.setAttribute('aria-label', AFAR[stand] || STREET + (!grim() ? '' : stand === 'belfry' ? ' The light has come on in the bell chamber. Somebody is tied to a post in the right-hand corner, gagged and dead.' : ' There’s no light in the bell chamber.'));
+  const walk = (to, led) => {                                                                     // led: you were taken there, so it isn't remembered as your own choice
+    const was = hero.classList.contains('afar'); if (to === 'belfry' && stand !== to) entered = performance.now(); stand = to; cameFrom = null; if (!led) keep.set('place', to); Sound.stand(to); for (const r of $('stand').querySelectorAll('input')) r.checked = r.value === to; if (!size) return;
+    layout(); relight(); caption(); if (!still.matches && (was || hero.classList.contains('afar'))) for (const c of [land, works, banner]) c.animate([{ opacity: 0 }, { opacity: 1 }], 600);
   };
   if (!$('stand').querySelector(`[value="${stand}"]`)) stand = 'belfry'; walk(stand); $('stand').addEventListener('change', ev => walk(ev.target.value));
   // open unless you ask for muffles
   const muffled = () => $('halfmuffled').checked; Sound.muffles(muffled); $('muffles').addEventListener('change', Sound.jumped);
   works.addEventListener('click', ev => {
     if (hero.classList.contains('afar')) return walk('outside');                                  // the tower in the distance is the way back
-    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s; let best = 0, near = 7;                    // a bell, or its rope
+    const o = works.getBoundingClientRect(), x = (ev.clientX - o.left + size.x - size.cx) / size.s, y = (ev.clientY - o.top + size.y - size.gy) / size.s, him = Scene.BODY; if (lamp().found && Math.abs(x - him.x) < him.w && y < him.y && y > him.y - him.h) { hailed = performance.now(); tell(elapsed()); return; } let best = 0, near = 7;                    // a bell, or its rope
     Scene.BELLS.forEach((q, k) => { const d = Math.min(Math.hypot(q.x - x, q.y - y) - q.r, y > -200 && y < 0 ? Math.abs(q.x - x) - 4 : 1e9); if (d < near) { near = d; best = k + 1; } });
     if (!best) return; const b = peal.ring.findIndex((_, j) => spot(j + 1) === best) + 1; if (b) follow(b); Sound.ring(Scene.HANG[best - 1]);
   });
@@ -2288,7 +2331,7 @@ const Sound = (() => {
     if (beat - slow > 200) { slow = beat; tell(e); } if (own) ropesight(e);
   };
   const fit = () => { layout(); ruleSheet(); weave(); drawLeads(); shownRow = null; struck = null; slow = 0; fresh = true; };
-  setInterval(() => { resync(); if (run.on) { keep.set('at', elapsed()); if (document.hidden) tell(elapsed()); } }, 5000);
+  setInterval(() => { resync(); if (run.on) { hold(); if (document.hidden) tell(elapsed()); } }, 5000);
   document.addEventListener('visibilitychange', () => { resync(); inked = -1; if (Sound.on && !document.hidden) Sound.context.resume(); });
   Sound.clock(() => run.on ? elapsed() : null, () => band);
   Library.open().then(() => {
@@ -2297,8 +2340,11 @@ const Sound = (() => {
     // 'pick' is what this page kept when it opened on Yorkshire, whether or not anyone had chosen it
     const OLD = 'Yorkshire Surprise Maximus', before = keep.get('choice', null), at = parseFloat(keep.get('at', 'NaN')); let was = {};
     try { was = JSON.parse(before ?? keep.get('pick', '{}')) || {}; } catch { /* nothing chosen yet */ } const moved = before === null && was.title === OLD; if (moved) was = {};
-    if (was.title) alter(was); else { alter({ stage: 12, covers: 0, title: 'Cambridge Surprise Maximus', what: 'cambridge5042' }); keep.set('choice', ''); }
-    if (at > 0 && at < band.ends && !moved) run.from = at;
+    // From New Year's Eve to 2 January it opens on the long length of Kent. A choice made before then waits until they're over; one made on the day stands
+    const NEWYEAR = '31 December to 2 January', now = real(), chosen = +keep.get('chosen', 0), of = keep.get('of', null), turning = Flags.on(NEWYEAR, now) && !(now - chosen < 2592e5 && Flags.on(NEWYEAR, chosen));
+    if (was.title && !turning) alter(was);
+    else { alter(turning ? { stage: 8, covers: 0, ring: 'back8', title: 'Kent Treble Bob Major', what: 'kent15840' } : { stage: 12, covers: 0, title: 'Cambridge Surprise Maximus', what: 'cambridge5042' }); keep.set('choice', was.title ? JSON.stringify(was) : ''); keep.set('chosen', 0); }
+    if (at > 0 && at < band.ends && !moved && (of === null ? !turning : of === piece())) run.from = at;
   }
   let lastW = 0; new ResizeObserver(() => { if (Math.abs(innerWidth - lastW) > 1) { lastW = innerWidth; fit(); } }).observe(document.body);
   let tall = 0; new ResizeObserver(() => { if (size && Math.abs(words.offsetHeight - tall) > 4) { tall = words.offsetHeight; layout(); slow = 0; } }).observe(words);

@@ -2,7 +2,7 @@
 global.Peal = require('../src/peal.js'); global.Find = require('../src/find.js'); const Own = require('../src/own.js');
 let bad = 0; const say = (ok, ...w) => { if (!ok) bad++; console.log(ok, ...w); };
 for (const c of Peal.COMPOSITIONS) {
-  const m = Peal.methodOf(c); if (!Own.canCall(m) || c.use || /x/.test(c.calls)) continue;
+  const m = Peal.methodOf(c); if (!Own.canCall(m) || c.use || /x/.test(c.calls) || c.length > Own.MOST) continue;
   const text = Own.write(m, m.stage, c.calls), back = Own.read(m, m.stage, text), p = Own.prove(m, back.calls || '');
   const rung = p.round && Peal.build({ method: m, calls: p.calls, length: p.length });
   say(back.calls === c.calls.replace(/p+$/, '') && p.round && p.true && p.length === c.length && rung.total === c.length && rung.rowAt(c.length).every((b, k) => b === k + 1), String(c.length).padStart(6), m.name, text.slice(0, 60));

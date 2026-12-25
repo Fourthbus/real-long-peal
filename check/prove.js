@@ -22,9 +22,10 @@ for (const c of Peal.COMPOSITIONS) {
   for (const k in c.claims) if (n[k] !== c.claims[k]) wrong.push(`${k}: ${n[k]}, published ${c.claims[k]}`);
   // the printed course ends turn up in order
   let at = 0; if (c.table) for (const line of c.table.split('|')) {
-    const head = (p.six ? '' : '1') + line.split(' ')[0].replace(/[()]/g, '');
+    if (line.startsWith('(')) continue;                    // one in brackets isn't reached
+    const head = (p.six ? '' : '1') + line.split(' ')[0];
     let i = at + 1; while (i <= p.total && !text(p.rowAt(i)).startsWith(head)) i++;
-    if (i > p.total && !line.startsWith('(')) wrong.push('no course end ' + head); else if (i <= p.total) at = i;
+    if (i > p.total) wrong.push('no course end ' + head); else at = i;
   }
   bad += wrong.length; console.log(`${wrong.length ? 'WRONG' : 'true '} ${String(c.length).padStart(5)} ${p.methodName}, ${c.by || 'composer not named'}: ${seen.size} different rows, ${p.marks.length} calls, 56s ${n.fives}, 65s ${n.sixes}, runs ${n.front} front ${n.back} back`, wrong.slice(0, 5).join('; '));
 }

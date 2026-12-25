@@ -22,6 +22,7 @@ const Peal = (() => {
     cambridgeroyal:   { name: 'Cambridge Surprise Royal', pn: '-30-14-1250-36-1470-58-16-70-18-90,12' },
     yorkshiremajor:   { name: 'Yorkshire Surprise Major', pn: '-38-14-58-16-12-38-14-78,12' },
     bristolmajor:     { name: 'Bristol Surprise Major',   pn: '-58-14.58-58.36.14-14.58-14-18,18' },
+    kent:             { name: 'Kent Treble Bob Major',    pn: '34-34.18-12-18-12-18-12-18,18' },
     plainbobmajor:    { name: 'Plain Bob Major',          pn: '-18-18-18-18,12' },
     grandsiretriples: { name: 'Grandsire Triples',        pn: '3,1.7.1.7.1.7.1' },
     plainbobminor:    { name: 'Plain Bob Minor',          pn: '-16-16-16,12' }
@@ -107,6 +108,16 @@ const Peal = (() => {
       note: 'In two parts: rung twice over. 130 runs of four, 66 at the front and 64 at the back, and tittums.',
       calls: 'pbppbppppbppbppppppbpppbbpbppbpppbpppbppppbppbppppbppbppppppbppppppbpppbpppbppppbppbppppbppbppppppbpppbbpbpp' +
       'bpppbpppbppppbppbppppbppbppppppbppppppbpppbpppbppp' },
+    { id: 'kent15840', method: 'kent', length: 15840, by: 'Thomas Day', claims: {fives: 24, front: 92, back: 142},
+      source: 'https://complib.org/composition/64478',
+      label: 'Long length of 15,840, published', tag: 'published long length',
+      heads: 'M I B F V W H', table: '23564 . . – . . . –|5273468 . . – – . . .|7263458 – . – . – . –|76324 . . . . . – 2|7562438 . – . . . – –|(2354768) . . . 2 . . .|3624578 . . – . – . .|64352 . . – . . . .|46532 . – . . – – 2|6752438 – – . . 2 . .|76425 . . – . . – 2|5437268 . . . – . . .|3467258 – . – . – . –|4275368 . – – . . – –|2563478 . – – . . . –|63542 . . 2 . . – .|4235678 . . 2 . . . .',
+      note: 'In three parts: rung three times over. 234 runs of four, 92 at the front and 142 at the back. The course in brackets runs straight into the next one. First rung at Bethnal Green on 27 April 1868.',
+      calls: 'pppbpppbpppbbppppppbppbpbppbppppppbpbbppbpppbpbppppbppbpbpbpppppbpppppbppbpbpbbpbpbppbbpppppbppbpbbppppbpppppp' +
+      'bppbpbppbppbbppbpbppbbpppbpppbppppppbppbppppbppppppbppppppbpppbpppbbppppppbppbpbppbppppppbpbbppbpppbpbppppbppb' +
+      'pbpbpppppbpppppbppbpbpbbpbpbppbbpppppbppbpbbppppbppppppbppbpbppbppbbppbpbppbbpppbpppbppppppbppbppppbppppppbppp' +
+      'pppbpppbpppbbppppppbppbpbppbppppppbpbbppbpppbpbppppbppbpbpbpppppbpppppbppbpbpbbpbpbppbbpppppbppbpbbppppbpppppp' +
+      'bppbpbppbppbbppbpbppbbpppbpppbppppppbppbppppbppppppbppp' },
     { id: 'plainbobmajor5056', method: 'plainbobmajor', length: 5056, by: 'John R Pritchard', claims: {front: 59, back: 59},
       source: 'https://complib.org/composition/14448',
       heads: 'W B H', table: '24536 – . 2|32546 – . 3|32465 – – 3|32654 – – 2[–]',

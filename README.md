@@ -9,7 +9,7 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 ## What it does
 
 - Rings any of the 23,665 methods on two to twelve bells in the Central Council's library, with any number of covering bells up to twelve in all.
-- Has seventeen published compositions, from 720 Plain Bob Minor to 25,056 Bristol Surprise Maximus. For most other methods it works out a true peal, quarter peal or touch.
+- Has eighteen published compositions, from 720 Plain Bob Minor to 25,056 Bristol Surprise Maximus. For most other methods it works out a true peal, quarter peal or touch.
 - Rings peals on six bells or fewer as whole extents, so that every row comes equally often: 5,040 Plain Bob Doubles is 42 extents.
 - Lets you write your own composition for any method that takes bobs or singles. Tap the leads to place calls, or type them by calling position: `W sH`, or `3(W H)` to ring a part three times. The page proves it as you write, outlines false leads, and can finish one that you've begun. You can also start by changing a published composition.
 - Names each call by where the conductor's bell is, such as Home or Wrong.
@@ -17,6 +17,7 @@ A web page that rings church bells. Choose the bells and a method, and it works 
 - Lets you ring one of the bells yourself. Press the space bar, or the button, for each blow. The page tells you your place and which bell to follow, and measures your striking.
 - Rings open, or half-muffled if you choose.
 - Lets you walk round the picture to listen: up in the belfry, on the turret stair, in the street, or by the signpost out across the fen and up in the hills. The view changes with you, and you wear a safety helmet and ear defenders in the belfry. Across the fen there's no echo. The sound bends back down through still, cold air, along paths worked out in [`tools/fen.js`](tools/fen.js), and loses its high notes on the way.
+- Opens on Cambridge Surprise Maximus, or on whatever you chose last. From 31 December to 2 January, by the date in Cambridge, it opens on the 15,840 of Kent Treble Bob Major instead, unless you've chosen something else since the 31st.
 - Shows each bell swinging full circle, with its rope, under the sun, moon and stars as they are over Cambridge. The clock on the tower tells Cambridge time.
 - Draws the rows page by page, and goes to any row, lead or call you tap.
 - Makes a link that plays the same ringing to someone else at the same moment. There is no server: every blow is worked out from the time the ringing began.
@@ -112,6 +113,7 @@ The compositions belong to their composers.
 | 5,040 | Cambridge Surprise Royal | Donald F Morrison | [complib 16009](https://complib.org/composition/16009) |
 | 5,056 | Yorkshire Surprise Major | Jonathan H Potter | [complib 18778](https://complib.org/composition/18778) |
 | 5,056 | Bristol Surprise Major | Frederick Dench | [complib 85996](https://complib.org/composition/85996) |
+| 15,840 | Kent Treble Bob Major | Thomas Day | [complib 64478](https://complib.org/composition/64478) |
 | 5,056 | Plain Bob Major | John R Pritchard | [complib 14448](https://complib.org/composition/14448) |
 | 5,040 | Grandsire Triples | Edward Taylor | [complib 10820](https://complib.org/composition/10820) |
 | 5,040 | Plain Bob Triples | David R Finch | [complib 12958](https://complib.org/composition/12958) |
@@ -123,10 +125,12 @@ The compositions belong to their composers.
 - Frank H. King, [*The 1788 Peal Board. The Restored Peal Board: Some Notes on its Construction and Conservation*](https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf), The University Church of Saint Mary the Great, Cambridge, February 2011: the colours, gilt frame, trefoils and bells.
 - [The Long Peal](https://github.com/willh258-stack/the-long-peal), the project this one grew from.
 - Central Council of Church Bell Ringers, [Methods Library](https://cccbr.github.io/methods-library/index.html), read from [kneasle/cc-method-lib](https://github.com/kneasle/cc-method-lib).
-- [Composition Library](https://complib.org): fifteen of the compositions, and [Cambridge Surprise Maximus](https://complib.org/method/22683) for its first peal. Its [help on calling positions](https://help.complib.org/compositions/calling_positions/) gives the rules for naming calls.
+- [Composition Library](https://complib.org): sixteen of the compositions, and [Cambridge Surprise Maximus](https://complib.org/method/22683) for its first peal. Its [help on calling positions](https://help.complib.org/compositions/calling_positions/) gives the rules for naming calls.
 - Central Council of Church Bell Ringers, [Framework for Method Ringing](https://framework.cccbr.org.uk/edition2/fundamentals.html): what makes a touch true, and how rows may repeat in one longer than an extent.
 - BellBoard, [1,260 Cross Two at Saffron Walden](https://bb.ringingworld.co.uk/view.php?id=1920774), Cambridge University Guild, 31 December 2025.
 - Central Council peal records: [25,056 Bristol Surprise Maximus](https://cccbr.org.uk/peal-performance/?id=517) and [40,320 Plain Bob Major](https://cccbr.org.uk/peal-performance/?id=14).
+- Ancient Society of College Youths, [Landmarks in History](https://www.ascy.org.uk/his_landmarks.htm): the 15,840 of Kent Treble Bob Major in 1868.
+- Dorothy L. Sayers, [*The Nine Tailors*](https://en.wikipedia.org/wiki/The_Nine_Tailors), Gollancz, 1934: nine hours of Kent Treble Bob Major to see in the New Year, and what was in the bell chamber.
 - Fabian Stedman, [*Campanalogia*](https://www.gutenberg.org/ebooks/73423), 1677.
 - *Dove's Guide*, [Cambridge, S Mary the Great](https://dove.cccbr.org.uk/detail.php?tbid=922): the bells' weights and notes.
 - BellBoard, [1,280 Cambridge Surprise Major at Great St Mary's](https://bb.ringingworld.co.uk/view.php?id=1985005): the pace on eight bells.
