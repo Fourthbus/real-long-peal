@@ -1,8 +1,10 @@
 # The Real Long Peal
 
-**[Open the page: fourthbus.github.io/real-long-peal](https://fourthbus.github.io/real-long-peal/)**
+*Dedicated to the [Guild](https://cugcr.org.uk)*.
 
-A web page that rings church bells. Choose the bells and a method, and it works out every row and rings it, blow by blow, on the twelve bells and 6 flat of a made-up church tower. The tower and its band are fictional; the sounds, the look and the methods come from the real things listed under Sources.
+**[Click here to play](https://fourthbus.github.io/real-long-peal/)**
+
+A web page that rings church bells, and helps you learn bell ringing (or makes background music). Choose the bells and a method, and it works out every row and rings it like a real band (you can indeed get HawkEar stars, if you know what that is), blow by blow, on a typical twelve-bell tower. The tower and its band are fictional (any speculations will be a pure coincidence); the sounds, the look and the methods come from the real things listed under Sources.
 
 [![Cambridge Surprise Maximus on 28 February: a church tower flying the rainbow flag, cut open, with bells on wheels above the ringing chamber and the church clock between them](cambridge-28-february.png)](https://fourthbus.github.io/real-long-peal/)
 
@@ -58,8 +60,8 @@ The compositions belong to their composers.
 
 ## Sources
 
+- [The Long Peal](https://github.com/willh258-stack/the-long-peal), the project this one grew from. It does not have real callings so not practically ringable by human ringers (unless someone is able to call a 1234567890 bob).
 - Frank H. King, [*The 1788 Peal Board. The Restored Peal Board: Some Notes on its Construction and Conservation*](https://www.cl.cam.ac.uk/~fhk1/Bells/1788pealBoard.pdf), The University Church of Saint Mary the Great, Cambridge, February 2011: the colours, gilt frame, trefoils and bells.
-- [The Long Peal](https://github.com/willh258-stack/the-long-peal), the project this one grew from.
 - Central Council of Church Bell Ringers, [Methods Library](https://cccbr.github.io/methods-library/index.html), read from [kneasle/cc-method-lib](https://github.com/kneasle/cc-method-lib).
 - [Composition Library](https://complib.org): sixteen of the compositions, and [Cambridge Surprise Maximus](https://complib.org/method/22683) for its first peal. Its [help on calling positions](https://help.complib.org/compositions/calling_positions/) gives the rules for naming calls.
 - Central Council of Church Bell Ringers, [Framework for Method Ringing](https://framework.cccbr.org.uk/edition2/fundamentals.html): what makes a touch true, and how rows may repeat in one longer than an extent.
@@ -77,7 +79,7 @@ The compositions belong to their composers.
 - John Harrison, [12 bell striking](https://jaharrison.me.uk/New/Articles/Striking12.pdf): the accuracy to aim for on twelve bells.
 - Abel, [Controlling Abel's striking](https://www.abelsim.co.uk/doc/strkctrl.htm): modelling error as a share of the gap, and ringers who follow the bell in front.
 - Central Council, [How fast should we go?](https://cccbr.org.uk/wp-content/uploads/2016/02/200409.pdf), The Ringing World, 3 September 2004: how far ringing speed varies.
-- HawkEar's touch lists for [Market Weighton](https://weightonringing.uk/hawkear/) and the [Society of Royal Cumberland Youths](https://hawkear.srcy.org.uk/index.html): the timings of real touches, which set how each number of stars rings. HawkEar doesn't say where one star ends and the next begins, so the boundaries in `src/human.js` are estimates, read off the touches either side.
+- HawkEar's touch lists for [Market Weighton](https://weightonringing.uk/hawkear/) and the [Society of Royal Cumberland Youths](https://hawkear.srcy.org.uk/index.html): the timings of real touches, which set how each number of stars rings. HawkEar doesn't have a publicised algorithm for stars, so the boundaries in `src/human.js` are estimates, read off the touches either side.
 - ISO 9613-1, [Attenuation of sound during propagation outdoors](https://www.iso.org/standard/17426.html): how much of each note the air takes on the way across the fen.
 - T. F. W. Embleton, [Review of outdoor sound propagation](https://www.ioa.org.uk/system/files/publications/TFW%20EMBLETON%20REVIEW%20OF%20OUTDOOR%20SOUND%20PROPAGATION%20-%20THE%20SOUND%20FIELD%20MICROMETEOROLOGY%20AND%20TOPOGRAPHY.pdf), Institute of Acoustics: how still night air and flat ground carry sound. The ground's own effect uses M. E. Delany and E. N. Bazley's formula, *Applied Acoustics* 3, 1970.
 - Knots 3D, [Bell Ringer's Knot](https://knots3d.com/en/bell-ringers-knot): how the unused ropes are tied.
