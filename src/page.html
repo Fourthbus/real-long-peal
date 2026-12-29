@@ -143,6 +143,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 #choice label{position:relative;cursor:pointer;display:grid}#choice input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #choice label span{display:block;min-height:44px;padding:9px 15px;border:1.5px solid #6d5a34;border-radius:6px;line-height:1.3}#choice label:hover input:not(:checked)+span{background:#f0ca7718}#choice small{display:block;font-size:var(--note);opacity:.85}
 #choice :checked+span{background:var(--gold);border-color:var(--gold);color:#1b1608}#choice :focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}#stages b,#sets b{font-weight:600}#sets label{min-width:min(210px,100%)}
+#hand{display:grid;gap:14px}#hand h3{margin:0}#handbells{--n:13;--few:7}@media(max-width:620px){#handbells b{font-size:21px}}#handbells small{position:absolute;left:0;right:0;top:100%;text-align:center;line-height:1.5}#handbells button{margin-bottom:1.6em}#handbells [aria-pressed=false] svg{fill:none;stroke:#a58a50;stroke-width:1.8}#handbells [aria-pressed=false] :is(.rim,.tongue){visibility:hidden}#handbells [aria-pressed=false] b{color:#e9d9ae}
 #stages label span{padding-inline:12px}#finder{display:grid;gap:12px}#finder h3{margin:0}#find{width:100%;max-width:440px;min-height:48px;padding:6px 16px;border:1.5px solid var(--leaf);border-radius:6px;background:#0c1011}#find::placeholder{color:var(--dim);opacity:.85}
 #methods-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px;max-height:338px;overflow-y:auto;overscroll-behavior:contain;padding:4px;margin:-4px}#methods-list label span{height:100%}
 #compose{display:grid;gap:14px;max-width:760px}#compose h3{margin:0}#observe label span{min-width:44px;padding:9px 8px;text-align:center}
@@ -159,6 +160,8 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
     <fieldset id="stages"></fieldset>
     <fieldset id="covers"></fieldset>
     <fieldset id="sets"></fieldset>
+    <div id="hand"><h3 id="handtitle">Or pick your own</h3><p>Any bells will do. Five in the right places make a scale from China, Japan, India or Ethiopia, and the page tells you when you’ve found one.</p><div id="handbells" class="bellrow" role="group" aria-labelledby="handtitle"></div><p id="handsay" aria-live="polite"></p>
+      <div><button class="btn" id="handring" type="button" hidden></button></div></div>
     <div id="finder"><h3 id="methodtitle">Method</h3><input type="search" id="find" placeholder="Search by name, such as bristol" aria-label="Search the methods by name" autocomplete="off" spellcheck="false"><p id="found" aria-live="polite"></p><div id="methods-list" role="radiogroup" aria-labelledby="methodtitle"></div><div><button class="btn" id="more" type="button">Show more</button></div></div>
     <fieldset id="what"></fieldset>
     <div id="compose" hidden>
@@ -205,18 +208,18 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 
 <style>
 #yours .in{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:48px clamp(32px,6vw,96px);align-items:first baseline}#yours .in>div{display:grid;gap:20px;align-content:start}
-#taps{display:grid;grid-template-columns:repeat(var(--n,12),1fr);gap:6px;max-width:calc(var(--n,12)*63px)}#taps button{position:relative;aspect-ratio:60/64;padding:0;border:0;background:none;transition:transform .12s}#taps button:hover:not(:disabled){transform:rotate(-7deg)}#taps button:active{transform:rotate(9deg)}
-#taps svg{position:absolute;inset:0;width:100%;height:100%;fill:#e9bd62;overflow:visible}#taps .rim{fill:none;stroke:#fff0bd;stroke-width:1.6}#taps .tongue{fill:#8a5a1c}#taps b{position:absolute;inset:22% 0 0;font-weight:500;font-size:clamp(20px,2vw,27px);line-height:1;color:#1d1207;display:grid;place-items:center}#taps button:disabled{opacity:.22}
+.bellrow{display:grid;grid-template-columns:repeat(var(--n,12),1fr);gap:6px;max-width:calc(var(--n,12)*63px)}.bellrow button{position:relative;aspect-ratio:60/64;padding:0;border:0;background:none;transition:transform .12s}.bellrow button:hover:not(:disabled){transform:rotate(-7deg)}.bellrow button:active{transform:rotate(9deg)}
+.bellrow svg{position:absolute;inset:0;width:100%;height:100%;fill:#e9bd62;overflow:visible}.bellrow .rim{fill:none;stroke:#fff0bd;stroke-width:1.6}.bellrow .tongue{fill:#8a5a1c}.bellrow b{position:absolute;inset:22% 0 0;font-weight:500;font-size:clamp(20px,2vw,27px);line-height:1;color:#1d1207;display:grid;place-items:center}.bellrow button:disabled{opacity:.22}
 #slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,12),1fr);gap:6px;max-width:calc(var(--n,12)*63px);font-size:clamp(28px,3.6vw,46px);line-height:1.15;text-align:center}#slots li{border-bottom:3px solid #c8903899;min-height:1.2em}
 .small{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.small .btn{min-height:42px}
 #answer{display:grid;gap:4px}#answer b{font-weight:500;font-size:var(--head);line-height:1.06}#answer .acts{margin-top:12px}#ask{font-size:var(--lead);font-style:italic}
-@media(max-width:900px){#yours .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:620px){#taps{grid-template-columns:repeat(var(--few,6),1fr);gap:8px}#taps b{font-size:27px}}
+@media(max-width:900px){#yours .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:620px){.bellrow{grid-template-columns:repeat(var(--few,6),1fr);gap:8px}.bellrow b{font-size:27px}}
 </style>
 <section id="yours" class="band"><div class="in">
   <div>
     <h2>Is your favourite row in it?</h2>
     <p id="tapsay"></p>
-    <div id="taps"></div>
+    <div id="taps" class="bellrow"></div>
     <ol id="slots" aria-label="Your order so far"></ol>
     <div aria-live="polite"><p id="ask">Tap the first bell.</p>
       <div id="answer" hidden><span id="verb"></span><b id="day"></b><b id="hour"></b><span id="where"></span><div class="acts"><button class="btn main" id="goto" type="button">Go and hear it</button></div></div></div>

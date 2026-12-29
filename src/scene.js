@@ -296,7 +296,7 @@ const Scene = (() => {
   /* --- the tower, cut open --- */
   const WALL = 112;                  // a piece of the outer wall left standing between the bells and the ringers, with the clock on it
   const ROOM = 214, BEAM = 14, FLOOR = BEAM + WALL, TIER = 107, LOFT = TIER * 3 + 8, IN = 230, OUT = 254;   // chamber height, floor, one row of bells, belfry height, half widths
-  const HANG = [1, 2, 3, 4, 5, 6, 13, 7, 8, 9, 10, 11, 12], MANY = HANG.length;                                                        // the bells from left to right; 13 is the 6 flat, whose rope falls close beside the 6's
+  const HANG = Peal.HANG, MANY = HANG.length;                                                        // the bells from left to right; 13 is the 6 flat, whose rope falls close beside the 6's
   const BELLS = HANG.map((_, k) => { const u = k / (MANY - 1), tier = k % 3, near = .6, along = (k - (k > 5 ? 1 - near : 0)) / (MANY - 2 + near); return { x: lerp(-193, 183, along), y: -(ROOM + FLOOR) - TIER * (2.5 - tier) - 1, r: lerp(31, 45.5, Math.pow(u, .85)), tier }; });
 
   let signs = []; const label = names => { signs = names; };          // what each rope is called; empty for a bell that isn't being rung

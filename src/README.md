@@ -31,12 +31,13 @@ node tools/maximus.js         # writes src/maximus.txt again, after a change to 
 
 To see it, open `index.html` in a browser.
 
-Four checks need Node:
+Five checks need Node:
 
 ```
 node check/prove.js           # rings every published composition: length, truth, course ends, music
 node check/own.js             # writes the published callings by calling position, reads them back and proves them
 node check/extent.js          # rings every row of the extents of Plain Bob on seven to twelve bells; add a number of bells, then "all" for every method
+node check/sets.js            # the sets of bells, the scales and every way of picking bells by hand
 node check/library.js         # reads every method and rings a spread of the callings and extents found; add a number to try more, then a number of bells
 ```
 
@@ -58,4 +59,4 @@ node check/library.js         # reads every method and rings a spread of the cal
 | Union Flag | [`union.svg`](../flags/union.svg) | Remembrance, Commonwealth Day and royal days |
 | University of Cambridge | [`university.svg`](../flags/university.svg) | 1 October and degree days |
 
-**Change the sets of bells.** They are listed in [`src/peal.js`](peal.js), and `node tools/sets.js` draws the picture in the README from that list. The sound's paths across the fen come from [`tools/fen.js`](../tools/fen.js).
+**Change the sets of bells.** The sets, and the scales the page recognises when someone picks bells by hand, are listed in [`src/peal.js`](peal.js). `node tools/sets.js` draws the picture in the README from both lists, and `node check/sets.js` checks them. The sound's paths across the fen come from [`tools/fen.js`](../tools/fen.js).

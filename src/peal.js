@@ -171,7 +171,46 @@ const Peal = (() => {
     ['back3', 'Back three', '10 11 12', 'D major'], ['mid3', 'Back three of middle eight', '7 8 9', 'G major'], ['light3', 'Back three of middle six', '6 7 8', 'A major'], ['front3', 'Front three of middle six', '3 4 5', 'D major'],
     ['back2', 'Back two', '11 12', 'D major'], ['mid2', 'Back two of middle eight', '8 9', 'G major'], ['light2', 'Back two of middle six', '7 8', 'A major']
   ].map(([id, title, bells, key]) => ({ id, title, key, bells: bells.split(' ').map(Number) }));
-  const ringsFor = n => RINGS.filter(r => r.bells.length === n), ringOf = (id, n) => ringsFor(n).find(r => r.id === id) || ringsFor(n)[0];
+  const ringsFor = n => RINGS.filter(r => r.bells.length === n), ringOf = (id, n) => ringsFor(n).find(r => r.id === id) || handPicked(id, n) || ringsFor(n)[0];
+
+  /* Any other bells can be picked by hand. Such a set's id is its bells, as in 5.6b.7.10, so a link carries it like any other.
+     They always ring down from the lightest to the heaviest, and if they turn out to be one of the sets above, that's what they're called. */
+  const HANG = [1, 2, 3, 4, 5, 6, 13, 7, 8, 9, 10, 11, 12], PITCH = [, 9, 7, 6, 4, 2, 1, 11, 9, 7, 6, 4, 2, 0], NOTES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], noteOf = b => NOTES[PITCH[b]];
+  const idOf = bells => { const down = HANG.filter(b => bells.includes(b)), id = down.map(b => b === 13 ? '6b' : b).join('.'); return RINGS.find(r => r.bells.join() === down.join())?.id || id; };
+  const handPicked = (id, n) => {
+    const said = String(id).split('.').map(b => b === '6b' ? 13 : /^([1-9]|1[0-2])$/.test(b) ? +b : 0), bells = HANG.filter(b => said.includes(b)); if (said.length !== n || bells.length !== n) return null;
+    return RINGS.find(r => r.bells.join() === bells.join()) || { id: idOf(bells), title: `Hand-picked ${['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n - 2]}`, key: keyOf(bells), scale: scaleOf(bells), bells, picked: true };
+  };
+  // the key of a set, taking its heaviest bell as the keynote; nothing if the bells don't settle on one
+  const keyOf = bells => {
+    const home = PITCH[bells.at(-1)], has = new Set(bells.map(b => (PITCH[b] - home + 12) % 12)), note = NOTES[home], major = has.has(4), minor = has.has(3);
+    if (major === minor) return '';
+    const odd = [], degrees = major ? [[5, 6, 'sharp fourth'], [11, 10, 'flat seventh'], [2, 1, 'flat second'], [9, 8, 'flat sixth']] : [[2, 1, 'flat second'], [7, 6, 'flat fifth'], [8, 9, 'sharp sixth'], [10, 11, 'sharp seventh']];
+    for (const [usual, other, called] of degrees) if (has.has(other)) { if (has.has(usual)) return ''; odd.push(called); }
+    return !odd.length ? `${note} ${major ? 'major' : 'minor'}` : bells.length < 5 || odd.length > 1 ? '' : `${note}${major ? '' : ' minor'}, with a ${odd[0]}`;
+  };
+  /* Five-note scales these bells can ring, for the picture in the README. They aren't among the sets to choose: people pick the bells themselves,
+     and the page says what they've found. Each has its steps in semitones up from its heaviest bell, its names and where they come from, and one place to find it. */
+  const SCALES = [
+    ['0 2 4 7 9', 'Gong, China; Bhupali, India; Tizita major, Ethiopia', '7 8 10 11 12'],
+    ['0 2 5 7 10', 'Shang, China; Megh, India; Yematebela wofe, Ethiopia', '5 7 8 10 11'],
+    ['0 3 5 8 10', 'Jue, China; Malkauns, India; Shegaye, Ethiopia', '4 5 7 8 10'],
+    ['0 2 5 7 9', 'Zhi, China; Yo, Japan; Durga, India', '3 4 5 7 8'],
+    ['0 3 5 7 10', 'Yu, China; Dhani, India; Bati minor, Ethiopia', '1 3 4 5 7'],
+    ['0 2 3 7 8', 'Hirajoshi, Japan; Tizita minor, Ethiopia', '13 7 9 10 11'],
+    ['0 1 5 7 8', 'In, Japan; Gunkali, India; Ambassel, Ethiopia', '5 6 7 9 10'],
+    ['0 1 5 7 10', 'Insen, Japan; Bairagi, India', '4 6 7 9 10'],
+    ['0 1 5 6 10', 'Iwato, Japan', '4 13 7 9 10'],
+    ['0 4 5 7 11', 'Ryukyu, Okinawa; Tilang, India; Bati major, Ethiopia', '6 8 9 10 12'],
+    ['0 2 4 7 11', 'Hamsadhwani, India', '6 8 10 11 12'],
+    ['0 2 3 7 9', 'Shivaranjani, India', '6 7 9 10 11'],
+    ['0 4 7 9 10', 'Kalavati, India', '13 7 8 10 12'],
+    ['0 2 3 5 9', 'Abhogi, India', '6 8 9 10 11'],
+    ['0 1 3 7 8', 'Bhupali Todi, India', '5 6 8 9 10'],
+    ['0 4 6 7 11', 'Amritavarshini, India', '3 5 6 7 9'],
+    ['0 4 6 9 11', 'Hindol, India', '3 4 6 7 9']
+  ].map(([steps, names, bells]) => ({ steps, names: names.split('; ').map(q => { const [name, place] = q.split(', '); return { name, place }; }), bells: bells.split(' ').map(Number) }));
+  const scaleOf = bells => { const home = PITCH[bells.at(-1)], steps = [...new Set(bells.map(b => (PITCH[b] - home + 12) % 12))].sort((a, b) => a - b).join(' '); return SCALES.find(s => s.steps === steps); };
   const STAGES = { 2: 'Two', 3: 'Singles', 4: 'Minimus', 5: 'Doubles', 6: 'Minor', 7: 'Triples', 8: 'Major', 9: 'Caters', 10: 'Royal', 11: 'Cinques', 12: 'Maximus' };
   const stageOf = name => +Object.keys(STAGES).find(n => name.endsWith(STAGES[n]));
 
@@ -220,7 +259,7 @@ const Peal = (() => {
     return { out, marks, lead: size, offset: 0 };
   };
 
-  // a composition is { method, calls, length, covers }; ring is one of RINGS, or left out for the first that fits
+  // a composition is { method, calls, length, covers }; ring is the id of a set of bells, or left out for the first that fits
   const build = (c, ring) => {
     const m = methodOf(c), { out, marks, lead, offset } = changes(c), covers = c.covers || 0, S = m.stage, N = S + covers, n = out.length, rows = new Uint8Array((n + 1) * N);
     for (let p = 0; p < N; p++) rows[p] = p + 1;
@@ -244,6 +283,6 @@ const Peal = (() => {
   const positioned = m => !m.six && m.hunts === 1 && (m.calls.b || m.calls.s || [''])[0].startsWith('1');
 
   const course = (m, covers = 0) => ({ id: 'course', method: m, covers, calls: 'p'.repeat(m.six ? 2 * m.stage - 1 : m.leads), length: m.six ? 12 * m.stage : m.lead.length * m.leads });
-  return { SIGN, STAGES, RINGS, ringsFor, ringOf, name, method, methodOf, move, rounds, METHODS, COMPOSITIONS, build, course, positionOf, positioned };
+  return { SIGN, STAGES, RINGS, HANG, ringsFor, ringOf, SCALES, scaleOf, idOf, keyOf, noteOf, name, method, methodOf, move, rounds, METHODS, COMPOSITIONS, build, course, positionOf, positioned };
 })();
 if (typeof module !== 'undefined') module.exports = Peal;

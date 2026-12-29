@@ -11,6 +11,7 @@ A web page that rings church bells, and helps you learn bell ringing (or makes b
 ## What it does
 
 - Rings any of the 23,665 methods on two to twelve bells in the Central Council's library, with any number of covering bells up to twelve in all.
+- Lets you pick your own bells: any of the twelve and the 6 flat, in any combination. Swap them while they ring, and the changes carry on from the same place.
 - Has eighteen published compositions, from 720 Plain Bob Minor to 25,056 Bristol Surprise Maximus. For most other methods it works out a true peal, quarter peal or touch.
 - Rings peals on six bells or fewer as whole extents, so that every row comes equally often: 5,040 Plain Bob Doubles is 42 extents.
 - Rings the extent on any number of bells, every row once, up to 479,001,600 changes of Plain Bob Maximus, which takes nearly 36 years. You can go to any row in it, or ask when a row comes.
@@ -31,7 +32,9 @@ A web page that rings church bells, and helps you learn bell ringing (or makes b
 
 The bells sound A G F♯ E D C♯ B A G F♯ E D from the 1 to the 12, and the 6 flat is a C. A set that ends on the 12 is a back set, and one that starts from the 1 is a front set. The rest are the middle ten, eight and six, and the back or front of each.
 
-![The sets of bells: which bells are in each, what it is called and its key](sets-of-bells.svg)
+Or pick your own from all thirteen, in any combination. The five-note scales at the foot of the picture are ideas to try: they aren't in the list of sets, so tap the bells yourself, and the page names the scale when you find it. The same shape of scale turns up under different names around the world. The bells give its nearest notes, not the tuning or style of the music it comes from.
+
+![The sets of bells: which bells are in each, what it is called and its key, and five-note scales to pick by hand](sets-of-bells.svg)
 
 ## Published compositions
 
@@ -70,6 +73,7 @@ The compositions belong to their composers.
 - Central Council peal records: [25,056 Bristol Surprise Maximus](https://cccbr.org.uk/peal-performance/?id=517) and [40,320 Plain Bob Major](https://cccbr.org.uk/peal-performance/?id=14).
 - Ancient Society of College Youths, [Landmarks in History](https://www.ascy.org.uk/his_landmarks.htm): the 15,840 of Kent Treble Bob Major in 1868.
 - Dorothy L. Sayers, [*The Nine Tailors*](https://en.wikipedia.org/wiki/The_Nine_Tailors), Gollancz, 1934: nine hours of Kent Treble Bob Major to see in the New Year, and what was in the bell chamber.
+- The five-note scales: Wikipedia on the [Chinese modes and Indian ragas](https://en.wikipedia.org/wiki/Pentatonic_scale) and the [hirajoshi and iwato](https://en.wikipedia.org/wiki/Hiraj%C5%8Dshi_scale) scales, [Musicnotes](https://www.musicnotes.com/blog/japanese-scales-in-music-theory/) for the other Japanese ones, [Raga Junglism](https://ragajunglism.org/tag/audav) for more ragas, [Ethiopian Music Modes](https://music-of-ethiopia.pubpub.org/pub/v1v1u0fy/release/2) for the qenet, and [Okinawa's scale](https://www.asahi-net.or.jp/~HB9T-KTD/music/English/Research/Genre/Ethnic/okinawan.html).
 - Fabian Stedman, [*Campanalogia*](https://www.gutenberg.org/ebooks/73423), 1677.
 - *Dove's Guide*, [Cambridge, S Mary the Great](https://dove.cccbr.org.uk/detail.php?tbid=922): the bells' weights and notes.
 - BellBoard, [1,280 Cambridge Surprise Major at Great St Mary's](https://bb.ringingworld.co.uk/view.php?id=1985005): the pace on eight bells.
