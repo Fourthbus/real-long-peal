@@ -202,10 +202,10 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
     <fieldset id="muffles"><legend>Muffles</legend><label><input type="radio" name="muffles" id="open" value="open" autocomplete="off" checked>open</label><label><input type="radio" name="muffles" id="halfmuffled" value="half" autocomplete="off">half-muffled</label></fieldset>
     <p class="note" id="mufflenote">Half-muffled, each backstroke is a dull echo of the handstroke. It’s for funerals, Remembrance Sunday and the last of the old year.</p>
   </div>
-  <div><h3>How HawkEar hears</h3><p class="note"><a href="https://www.12bell.org.uk/hawkear/" target="_blank" rel="noopener">HawkEar</a> times every blow a real band rings, and gives the band stars. This band is made up, so the page works the figures out for itself.</p>
+  <div><h3>How HawkEar hears</h3><p class="note"><a href="https://www.12bell.org.uk/hawkear/" target="_blank" rel="noopener">HawkEar</a> times every blow a real band rings, and gives the band stars. This band is made up, so the page works the figures out for itself, with the same Contest model that HawkEar uses.</p>
     <dl id="marks"></dl><p class="note" id="marksnote"></p>
     <p>The dots are the last twenty whole pulls, + late and − early. An arrow is off the scale, which usually means a clash. The averages and standard deviations are for the whole touch, clashes and all.</p><canvas id="striking" role="img" aria-label="How early or late each bell has struck lately, in milliseconds, with handstrokes above and backstrokes below"></canvas>
-    <p class="note">At the usual speed for the bells the stars go by the milliseconds alone, as HawkEar’s do. In a quicker peal the same stars take closer striking. A fault is a gap more than a third of a blow out, which comes close to the way HawkEar counts them.</p></div>
+    <p class="note">At the usual speed for the bells the stars go by the milliseconds alone, as HawkEar’s do. In a quicker peal the same stars take closer striking. The model follows the band’s own speed, so an error is how far a blow is from where the ringing before it says it should be. A fault is a blow more than a quarter of the gap between bells out.</p></div>
 </div></section>
 
 <style>
@@ -1053,11 +1053,11 @@ if (typeof module !== 'undefined') module.exports = Own;
    How much of each comes from HawkEar's timings of real touches, from bands with no stars to bands with six. The same band always makes the same mistakes. */
 const Band = (() => {
   const LEADIN = 8, GAP = 1;                                 // rows of rounds before "Go"; the handstroke gap, in beats: real touches run from three quarters of one to a little over one
-  // The standards a ringer, or a whole band, can ring to, from learners to six stars. HawkEar's own touch lists give the stars, by milliseconds alone, whatever the number of bells;
+  // The standards a ringer, or a whole band, can ring to, from learners to six stars. HawkEar's own touch lists give the stars, by the Contest model's error alone, whatever the number of bells;
   // below a star the standards have names instead. A ringer's error is two things added together, as it was in the real touches: everyone's ordinary scatter, and now and then
   // a mistake of half a blow to a whole one. How a band does is worked out from who's in it: its error is the root mean square of its ringers'. Good ringers can carry a learner to a star, but not many, because everyone rings to what they hear and one bell out of place unsettles the rest.
   // All the times in ms are for a peal at the usual speed for the bells, and shrink or grow with the gap between them, so at a quicker speed the same standard has to be closer
-  // under: the band's error has to be less than this, in ms; the stars' limits were read off real touches either side of them;
+  // under: the band's error has to be less than this, in ms; the stars' limits lie between the nearest real touches either side of them, 94 in all, and each is about 1.17 times the next;
   // ms: the error of a ringer of this standard, all told; slip: how many blows in a hundred are mistakes; clash: the share of those that land right on the next bell;
   // habit: the most they average out at either stroke, in ms (at the top, steadier than the real ringers);
   // sway: how far a band of them drifts in speed over a long peal, flutter: how much it wavers within a lead, settle: how slow the first whole pull is, in per cent
@@ -1065,11 +1065,11 @@ const Band = (() => {
     { stars: 0, name: 'Learner', under: Infinity, ms: 125, slip: 12, clash: .15, habit: 45, sway: 10, flutter: 1.8, settle: 8 },
     { stars: 0, name: 'Improver', under: 105, ms: 88, slip: 6, clash: .08, habit: 38, sway: 9, flutter: 1.5, settle: 7 },
     { stars: 0, name: 'Not quite a star', under: 75, ms: 62, slip: 3.5, clash: .03, habit: 32, sway: 8, flutter: 1.3, settle: 6 },
-    { stars: 1, under: 52, ms: 48, slip: 1.3, clash: .02, habit: 28, sway: 7, flutter: 1.1, settle: 5 },
-    { stars: 2, under: 43.3, ms: 40, slip: .8, clash: .02, habit: 26, sway: 6, flutter: 1, settle: 5 },
-    { stars: 3, under: 37.2, ms: 34.5, slip: .6, clash: .02, habit: 22, sway: 5, flutter: .9, settle: 5 },
-    { stars: 4, under: 31.8, ms: 29.6, slip: .35, clash: .02, habit: 18, sway: 3, flutter: .75, settle: 3.5 },
-    { stars: 5, under: 27.4, ms: 25.4, slip: .2, clash: .02, habit: 12, sway: 1.8, flutter: .6, settle: 3 },
+    { stars: 1, under: 51, ms: 48, slip: 1.3, clash: .02, habit: 30, sway: 7, flutter: 1.1, settle: 5 },
+    { stars: 2, under: 43.6, ms: 40, slip: .8, clash: .02, habit: 29, sway: 6, flutter: 1, settle: 5 },
+    { stars: 3, under: 37.2, ms: 34.5, slip: .6, clash: .02, habit: 27, sway: 5, flutter: .9, settle: 5 },
+    { stars: 4, under: 31.8, ms: 29.6, slip: .35, clash: .02, habit: 24, sway: 3, flutter: .75, settle: 3.5 },
+    { stars: 5, under: 27.4, ms: 25.4, slip: .2, clash: .02, habit: 19, sway: 1.8, flutter: .6, settle: 3 },
     { stars: 6, under: 23.4, ms: 10, slip: .04, clash: .02, habit: 1.5, sway: 1, flutter: .3, settle: 2 }];
   const levelOf = ms => LEVELS.findLastIndex(l => ms < l.under), ROPES = 12;
   // Who's on each rope is written as one figure a rope, treble first: the ringer's place in LEVELS. Fewer figures than ropes start again from the first
@@ -1092,6 +1092,33 @@ const Band = (() => {
   const wave = (x, seed) => {                                        // a smooth wander between -1 and 1
     const i = Math.floor(x), f = x - i, u = f * f * f * (f * (f * 6 - 15) + 10), v = k => hash(seed, k, 5, 3) * 2 - 1;
     return v(i) + (v(i + 1) - v(i)) * u;
+  };
+
+  // HawkEar's Contest model: where every blow ought to have been, given where they all were. It isn't published, but this gives HawkEar's own ideal times for touches on five, six, eight, ten and
+  // twelve bells, to the last figure it prints. It's a Kalman filter. After each whole pull it knows three things: when the pull started, the beat, and the wait from the last backstroke to the next
+  // handstroke. They foretell the next whole pull, all evenly spaced, and once that's been rung they move part of the way to what was heard. How far depends on how much the beat and the wait are
+  // expected to change by themselves in a whole pull, a variance of LOOSE at first and STEADY after three pulls, where the ringers' own scatter is 1. The number of bells comes in only through the
+  // number of blows, so the same rule does for any number. It looks back and never ahead, so a band that changes speed is marked down until the model has caught up
+  const LOOSE = 1 / 3, STEADY = 1 / 300, moves = {}, movesFor = N => moves[N] ??= [LOOSE, STEADY].map(drift => {
+    const M = 2 * N, n = M, s = M * (M - 1) / 2, ss = s * (2 * M - 1) / 3, det = n * ss - s * s; let P = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], G;
+    for (let turn = 0; turn < 300; turn++) {
+      const a = P[0][0] + ss / det, b = P[0][1] - s / det, c = P[1][1] + n / det, d = a * c - b * b;              // what's foretold and what's heard, weighed against each other
+      G = P.map(r => { const u = (r[0] * c - r[1] * b) / d, v = (r[1] * a - r[0] * b) / d; return r.map((x, k) => x - u * P[0][k] - v * P[1][k]); });
+      const on = G[0].map((x, k) => x + (M - 1) * G[1][k] + G[2][k]), F = [on, G[1], G[2]]; P = F.map(r => [r[0] + (M - 1) * r[1] + r[2], r[1], r[2]]); P = P.map((r, i) => r.map((x, k) => (x + P[k][i]) / 2)); P[1][1] += drift; P[2][2] += drift;       // kept symmetrical, or rounding runs away with it
+    }
+    return G;
+  });
+  // times are in the order the blows ought to come, whole pulls from a handstroke; back come each blow's error in ms, late or early, and the beat of each whole pull
+  const contest = (times, N) => {
+    const M = 2 * N, pulls = Math.floor(times.length / M), errors = new Float32Array(times.length), beats = new Float64Array(pulls), [fast, slow] = movesFor(N); let start = times[0], beat = (times[M - 1] - times[0]) / (M - 1), wait = 2 * beat;
+    for (let w = 0; w < pulls; w++) {
+      if (w) {
+        start += (M - 1) * beat + wait; let e = 0, je = 0; for (let j = 0; j < M; j++) { const out = times[w * M + j] - start - j * beat; e += out; je += j * out; }
+        const [a, b, c] = (w < 4 ? fast : slow).map(g => g[0] * e + g[1] * je); start += a; beat += b; wait += c;
+      }
+      beats[w] = beat; for (let j = 0; j < M; j++) errors[w * M + j] = times[w * M + j] - start - j * beat;
+    }
+    return { errors, beats };
   };
 
   // A band for so many bells that comes out at the level asked for. An ordinary band's ringers are all much of a muchness, as real ones are; a mixed one may have anybody in it, or the best ringers with learners:
@@ -1155,37 +1182,29 @@ const Band = (() => {
     };
     const place = (i, p) => start[slot(i)] + p * beat[slot(i)];                                               // where the blow ought to be
     const strike = (i, p) => place(i, p) + off[slot(i) * N + p];                                              // where it lands
-    // What HawkEar would make of it. Its Contest model isn't published, but a steady rhythm refitted at every row to the three rows either side, nearer rows counting for more,
-    // comes within one part in fifty of its figure on the real touches. heard is what's left over: how late each blow is against that rhythm. Every figure the page gives comes from it
-    const heard = new Float32Array(rows * N), hear = () => {
-      const P = N * (N - 1) / 2, PP = P * (2 * N - 1) / 3, sums = Array.from({ length: rows }, (_, k) => { let y = 0, py = 0; for (let p = 0; p < N; p++) { const v = p * beat[k] + off[k * N + p]; y += v; py += p * v; } return [y, py]; });
-      for (let k = 0; k < rows; k++) {
-        let a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, u = 0, v = 0, x = 0;                                     // the sums for a least-squares fit of a start, a beat and a handstroke gap
-        for (let s = Math.max(0, k - 3); s <= Math.min(rows - 1, k + 3); s++) {
-          const g = 1 - Math.abs(s - k) / 4, q = (s - k) * N, h = (s >> 1) - (k >> 1), [y0, py] = sums[s], t0 = start[s] - start[k], y = y0 + N * t0, m = N * q + P;      // k is even at handstroke, and the gap comes before it
-          a += g * N; b += g * m; c += g * h * N; d += g * (N * q * q + 2 * q * P + PP); e += g * h * m; f += g * h * h * N; u += g * y; v += g * (q * y + py + P * t0); x += g * h * y;
-        }
-        const A = d * f - e * e, B = c * e - b * f, C = b * e - c * d, D = a * A + b * B + c * C, from = (A * u + B * v + C * x) / D, by = (B * u + (a * f - c * c) * v + (b * c - a * e) * x) / D;
-        for (let p = 0; p < N; p++) heard[k * N + p] = p * beat[k] + off[k * N + p] - from - by * p;
-      }
+    // What HawkEar would make of it: how late each blow is by the Contest model, starting from the rounds. Every figure the page gives comes from it
+    let heard, beats; const times = new Float64Array(rows * N), hear = () => {
+      for (let k = 0; k < rows; k++) for (let p = 0; p < N; p++) times[k * N + p] = start[k] + p * beat[k] + off[k * N + p];
+      ({ errors: heard, beats } = contest(times, N));
     };
     const late = (i, p) => heard[slot(i) * N + p], error = (i, b) => late(i, rowAt(i).indexOf(b));                // milliseconds late
     const yours = (i, b, ms) => { const p = rowAt(i).indexOf(b); return late(i, p) + ms - off[slot(i) * N + p]; };       // and how late a blow of your own is, ms after its place, against the same rhythm
-    // HawkEar's figures for some of the rows: the error (a root mean square, in ms), the stars it earns, faults in every hundred changes, and how uneven the gaps and handstroke leads are.
-    // A fault is a gap more than a third of a beat out: on forty real touches that comes closest to HawkEar's own count, usually within a sixth of it. A clash is two bells within 20 ms
+    // HawkEar's figures for some of the rows: the error (the root of the squares' sum over one less than the number of blows, in ms), the stars it earns, and faults in every hundred changes.
+    // A fault is a blow more than a quarter of a beat from where it ought to be, by the average beat of the rows asked for. And how uneven the gaps and handstroke leads are. A clash is two bells within 20 ms
     // With you ringing a bell, your blows stand in for the ringer's you took over from: you is { bell, blows }, blows a Map from row to how late it was, and a blow you missed isn't counted
     const report = (from, to, you) => {
+      const limit = (a => a.reduce((t, v) => t + v, 0) / a.length / 4)(beats.slice(slot(Math.min(last, Math.max(FIRST, from))) >> 1, (slot(Math.min(last, Math.max(FIRST, to))) >> 1) + 1));
       const mine = (i, p) => you && rowAt(i)[p] === you.bell ? (you.blows.get(i) ?? NaN) - late(i, p) : 0; let n = 0, blows = 0, between = 0, sq = 0, gaps = 0, leads = 0, pulls = 0, faults = 0, clashes = 0;
       for (let i = Math.max(FIRST + 1, from); i <= Math.min(last, to); i++) {
         let clash = false; n++;
         for (let p = 0; p < N; p++) {
-          const own = mine(i, p), e = late(i, p) + own, back = p ? mine(i, p - 1) : mine(i - 1, N - 1), out = e - back - (p ? late(i, p - 1) : late(i - 1, N - 1)); if (e === e) { sq += e * e; blows++; } if (out !== out) continue;
-          gaps += out * out; between++; if (Math.abs(out) > .34 * beat[slot(i)]) faults++;
+          const own = mine(i, p), e = late(i, p) + own, back = p ? mine(i, p - 1) : mine(i - 1, N - 1), out = e - back - (p ? late(i, p - 1) : late(i - 1, N - 1)); if (e === e) { sq += e * e; blows++; if (Math.abs(e) > limit) faults++; } if (out !== out) continue;
+          gaps += out * out; between++;
           if (!p && hand(i)) { leads += out * out; pulls++; } if (p && Math.abs(strike(i, p) + own - strike(i, p - 1) - back) < 20) clash = true;
         }
         if (clash) clashes++;
       }
-      const ms = Math.sqrt(sq / (blows || 1)); return { rows: n, ms, level: levelOf(ms / quick), stars: LEVELS[levelOf(ms / quick)].stars, faults: 100 * faults / (n || 1), clashes, gap: Math.sqrt(gaps / (between || 1)), lead: Math.sqrt(leads / (pulls || 1)) };
+      const ms = Math.sqrt(sq / Math.max(1, blows - 1)); return { rows: n, ms, level: levelOf(ms / quick), stars: LEVELS[levelOf(ms / quick)].stars, faults: 100 * faults / (n || 1), clashes, gap: Math.sqrt(gaps / (between || 1)), lead: Math.sqrt(leads / (pulls || 1)) };
     };
     // the scatter is sized so that HawkEar would hear the band at its level: try none, try some, and work out how much
     const tryAt = size => { ringAt(size); hear(); return report(1, total).ms ** 2; }, none = tryAt(0), some = tryAt(1); tryAt(Math.min(2, Math.sqrt(Math.max(.01, ms ** 2 - none) / Math.max(1, some - none))));       // a touch of a few changes is too short to go by, so never more than twice what's asked
@@ -1217,7 +1236,7 @@ const Band = (() => {
     const at = e => { const j = Math.min(count - 1, Math.max(0, Math.floor(e / share))), q = get(j).at(e - j * share); return { i: q.i + j * PIECE, blow: q.blow }; };
     return { ...first, LAST, rowAt: i => peal.rowAt(i <= 0 ? 0 : i >= total ? total : i), strike: timed('strike'), place: timed('place'), error: ask('error'), yours: ask('yours'), pace: ask('pace'), report, at, ends: last / PIECE * share + end.ends, stands: last / PIECE * share + end.stands };
   };
-  return { make, deal, crew, rowFor, LEVELS, USUAL };
+  return { make, deal, crew, rowFor, contest, LEVELS, USUAL };
 })();
 if (typeof module !== 'undefined') module.exports = Band;
 

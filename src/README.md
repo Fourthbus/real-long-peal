@@ -12,7 +12,7 @@
 | [`src/find.js`](find.js) | Finds a true calling for a method with no published composition here, and builds peals out of extents |
 | [`src/extent.js`](extent.js), [`src/maximus.txt`](maximus.txt) | Works out the extents on seven bells and more, and finds any row in them |
 | [`src/own.js`](own.js) | Reads and writes callings by calling position, and proves them |
-| [`src/human.js`](human.js) | Turns rows into times: peal speed, habits at each stroke, ringers listening to the bell in front, and the error HawkEar would hear |
+| [`src/human.js`](human.js) | Turns rows into times: peal speed, habits at each stroke, ringers listening to the bell in front, and the error HawkEar's Contest model would find |
 | [`src/sound.js`](sound.js), [`src/echo.js`](echo.js) | Load the bells, schedule each blow live or work out five minutes ahead for music mode, and make the echo of each listening place |
 | [`src/sky.js`](sky.js) | Works out where the sun, moon and stars are |
 | [`src/scene.js`](scene.js), [`src/board.js`](board.js), [`src/flags.js`](flags.js) | Draw the tower, the bells, Cambridge, the gilt frames and the flag |
@@ -39,6 +39,7 @@ node check/own.js             # writes the published callings by calling positio
 node check/extent.js          # rings every row of the extents of Plain Bob on seven to twelve bells; add a number of bells, then "all" for every method
 node check/sets.js            # the sets of bells, the scales and every way of picking bells by hand
 node check/library.js         # reads every method and rings a spread of the callings and extents found; add a number to try more, then a number of bells
+node check/contest.js FILE.csv   # compares the page's Contest model with HawkEar's own, from the strike data and ideal times you can download with a touch
 ```
 
 ## Changing it
