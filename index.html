@@ -571,7 +571,7 @@ const Peal = (() => {
   /* Scales of five notes or more that these bells can ring, for the picture in the README. They aren't among the sets to choose: people pick the bells
      themselves, and the page says what they've found. Each has its steps in semitones up from its heaviest bell, what it's called and where, and one place
      to find it. Where several countries have the scale no name comes before another: they go in alphabetical order of country. */
-  const SCALES = [
+  const SCALES = [[                                         // the most common in each country. For ragas that means the ones Raga Junglism lists as famous or often performed
     ['0 2 4 7 9', 'Gong, China; Tizita major, Ethiopia; Bhupali, India', '7 8 10 11 12'],
     ['0 3 5 8 10', 'Jue, China; Shegaye, Ethiopia; Malkauns, India', '4 5 7 8 10'],
     ['0 2 5 7 10', 'Shang, China; Yematebela wofe, Ethiopia; Megh, India', '5 7 8 10 11'],
@@ -582,58 +582,62 @@ const Peal = (() => {
     ['0 2 3 7 8', 'Tizita minor, Ethiopia; Japaniya, India; Hirajoshi, Japan', '13 7 9 10 11'],
     ['0 1 5 7 10', 'Bairagi, India; Insen, Japan', '4 6 7 9 10'],
     ['0 2 3 5 9', 'Abhogi, India', '6 8 9 10 11'],
-    ['0 2 4 9 11', 'Adbhut Kalyan, India', '6 7 10 11 12'],
-    ['0 4 6 7 11', 'Amritavarshini, India', '3 5 6 7 9'],
-    ['0 1 3 7 10', 'Bairagi Todi, India', '4 6 8 9 10'],
     ['0 1 3 7 8', 'Bhupali Todi, India', '5 6 8 9 10'],
     ['0 2 4 7 11', 'Hamsadhwani, India', '6 8 10 11 12'],
     ['0 4 6 9 11', 'Hindol, India', '3 4 6 7 9'],
     ['0 4 7 9 10', 'Kalavati, India', '13 7 8 10 12'],
     ['0 4 5 9 11', 'Kaushik Dhwani, India', '6 7 9 10 12'],
-    ['0 3 7 9 10', 'Lilavati, India', '5 6 7 9 11'],
-    ['0 3 6 7 10', 'Madhukauns, India', '4 6 13 8 10'],
-    ['0 2 5 9 11', 'Rasaranjani, India', '6 7 9 11 12'],
-    ['0 2 5 8 10', 'Sarangkauns, India', '5 13 8 10 11'],
-    ['0 2 4 7 10', 'Shankh Dhwani, India', '13 8 10 11 12'],
     ['0 2 3 7 9', 'Shivaranjani, India', '6 7 9 10 11'],
-    ['0 2 5 7 8', 'Shobhawari, India', '13 7 8 10 11'],
-    ['0 3 5 9 10', 'Sundarkauns, India', '5 6 8 9 11'],
     ['0 1 5 6 10', 'Iwato, Japan', '4 13 7 9 10'],
     ['0 2 3 4 7 9', 'Lagan Gandhar, India; Major blues, United States', '3 4 6 13 7 8'],
     ['0 3 5 6 7 10', 'Shrutivardhini, India; Blues, United States', '4 6 13 7 8 10'],
     ['0 2 5 7 10 11', 'Brindabani Sarang, India', '6 13 8 9 11 12'],
     ['0 2 5 7 9 10', 'Gorakh Kalyan, India', '13 7 8 9 11 12'],
-    ['0 4 5 6 9 11', 'Hindolita, India', '3 4 6 13 7 9'],
     ['0 2 4 7 9 10', 'Jansammohini, India', '13 7 8 10 11 12'],
     ['0 3 4 5 7 10', 'Jog, India', '2 4 5 6 13 8'],
+    ['0 2 3 5 7 10', 'Nayaki Kanada, India', '5 7 8 9 10 11'],
+    ['0 3 5 7 8 10', 'Pancham Malkauns, India', '5 13 7 8 9 11'],
+    ['0 2 4 5 9 10', 'Rageshri, India', '13 7 9 10 11 12'],
+    ['0 2 4 7 9 11', 'Shankara, India', '6 7 8 10 11 12'],
+    ['0 2 4 5 7 9 11', 'Ajam, Arab world; Major, Europe; Bilaval, India', '6 7 8 9 10 11 12'],
+    ['0 1 3 5 7 8 10', 'Kurd, Arab world; Phrygian, Europe; Bhairavi, India', '4 5 6 7 8 9 10'],
+    ['0 2 3 5 7 8 10', 'Nahawand, Arab world; Natural minor, Europe; Asavari, India', '5 13 7 8 9 10 11'],
+    ['0 2 3 5 7 9 10', 'Dorian, Europe; Kafi, India', '5 6 7 8 9 10 11'],
+    ['0 2 4 6 7 9 11', 'Lydian, Europe; Kalyan, India', '3 4 5 6 7 8 9'],
+    ['0 2 4 5 7 9 10', 'Mixolydian, Europe; Khamaj, India', '13 7 8 9 10 11 12'],
+    ['0 2 5 6 7 9 11', 'Kedar, India', '3 4 5 6 13 8 9'],
+    ['0 2 5 7 9 10 11', 'Surdasi Malhar, India', '6 13 7 8 9 11 12'],
+    ['0 2 4 5 7 9 10 11', 'Dominant bebop, United States', '6 13 7 8 9 10 11 12']
+  ], [                                                     // and the others
+    ['0 2 4 9 11', 'Adbhut Kalyan, India', '6 7 10 11 12'],
+    ['0 4 6 7 11', 'Amritavarshini, India', '3 5 6 7 9'],
+    ['0 1 3 7 10', 'Bairagi Todi, India', '4 6 8 9 10'],
+    ['0 3 7 9 10', 'Lilavati, India', '5 6 7 9 11'],
+    ['0 3 6 7 10', 'Madhukauns, India', '4 6 13 8 10'],
+    ['0 2 5 9 11', 'Rasaranjani, India', '6 7 9 11 12'],
+    ['0 2 5 8 10', 'Sarangkauns, India', '5 13 8 10 11'],
+    ['0 2 4 7 10', 'Shankh Dhwani, India', '13 8 10 11 12'],
+    ['0 2 5 7 8', 'Shobhawari, India', '13 7 8 10 11'],
+    ['0 3 5 9 10', 'Sundarkauns, India', '5 6 8 9 11'],
+    ['0 4 5 6 9 11', 'Hindolita, India', '3 4 6 13 7 9'],
     ['0 3 4 5 9 10', 'Jogeshwari, India', '2 3 5 6 13 8'],
     ['0 4 5 9 10 11', 'Madhuradhwani, India', '6 13 7 9 10 12'],
     ['0 2 3 7 9 10', 'Manavi, India', '5 6 7 9 10 11'],
     ['0 1 3 6 8 10', 'Mangal Gujari, India', '4 5 13 8 9 10'],
     ['0 2 4 6 9 11', 'Maru, India', '3 4 6 7 8 9'],
     ['0 3 4 7 9 10', 'Milan Gandhar, India', '2 3 4 6 13 8'],
-    ['0 2 3 5 7 10', 'Nayaki Kanada, India', '5 7 8 9 10 11'],
-    ['0 3 5 7 8 10', 'Pancham Malkauns, India', '5 13 7 8 9 11'],
-    ['0 2 4 5 9 10', 'Rageshri, India', '13 7 9 10 11 12'],
     ['0 1 3 7 8 10', 'Saheli Todi, India', '4 5 6 8 9 10'],
-    ['0 2 4 7 9 11', 'Shankara, India', '6 7 8 10 11 12'],
-    ['0 2 4 5 7 9 11', 'Ajam, Arab world; Major, Europe; Bilaval, India', '6 7 8 9 10 11 12'],
-    ['0 1 3 5 7 8 10', 'Kurd, Arab world; Phrygian, Europe; Bhairavi, India', '4 5 6 7 8 9 10'],
-    ['0 2 3 5 7 8 10', 'Nahawand, Arab world; Natural minor, Europe; Asavari, India', '5 13 7 8 9 10 11'],
-    ['0 2 3 5 7 9 10', 'Dorian, Europe; Kafi, India', '5 6 7 8 9 10 11'],
     ['0 1 3 5 6 8 10', 'Locrian, Europe; Meladalan, India', '4 5 13 7 8 9 10'],
-    ['0 2 4 6 7 9 11', 'Lydian, Europe; Kalyan, India', '3 4 5 6 7 8 9'],
-    ['0 2 4 5 7 9 10', 'Mixolydian, Europe; Khamaj, India', '13 7 8 9 10 11 12'],
     ['0 2 3 4 5 7 10', 'Anup, India', '2 4 5 6 13 7 8'],
     ['0 2 4 5 6 9 11', 'Deepavali, India', '3 4 6 13 7 8 9'],
     ['0 3 4 5 7 9 10', 'Jogeshwari Pancham, India', '2 3 4 5 6 13 8'],
-    ['0 2 5 6 7 9 11', 'Kedar, India', '3 4 5 6 13 8 9'],
     ['0 4 5 7 9 10 11', 'Khokar, India', '6 13 7 8 9 10 12'],
-    ['0 2 5 7 9 10 11', 'Surdasi Malhar, India', '6 13 7 8 9 11 12'],
-    ['0 2 4 5 7 9 10 11', 'Dominant bebop, United States', '6 13 7 8 9 10 11 12'],
     ['0 2 3 4 5 7 9 10', 'Dorian bebop, United States', '2 3 4 5 6 13 7 8']
-  ].map(([steps, names, bells]) => ({ steps, notes: steps.split(' ').length, names: names.split('; ').map(q => { const [name, place] = q.split(', '); return { name, place }; }), bells: bells.split(' ').map(Number) }));
-  const scaleOf = bells => { const home = PITCH[bells.at(-1)], steps = [...new Set(bells.map(b => (PITCH[b] - home + 12) % 12))].sort((a, b) => a - b).join(' '); return SCALES.find(s => s.steps === steps); };
+  ]].flatMap((part, k) => part.map(([steps, names, bells]) => ({ common: !k, steps, notes: steps.split(' ').length, names: names.split('; ').map(q => { const [name, place] = q.split(', '); return { name, place }; }), bells: bells.split(' ').map(Number) })));
+  const stepsFrom = (home, bells) => [...new Set(bells.map(b => (PITCH[b] - PITCH[home] + 12) % 12))].sort((a, b) => a - b).join(' ');
+  // the scale some bells make, and the bell it starts on. That's the heaviest if it can be; with notes added an octave down it may be one further up
+  const scaleOf = bells => { for (const home of [...bells].reverse()) { const steps = stepsFrom(home, bells), s = SCALES.find(q => q.steps === steps); if (s) return { ...s, home }; } };
+  const octavesOf = s => HANG.filter(b => !s.bells.includes(b) && s.bells.some(q => PITCH[q] === PITCH[b]));       // the bells with the same notes an octave up or down, for ringing a scale on more bells
   const STAGES = { 2: 'Two', 3: 'Singles', 4: 'Minimus', 5: 'Doubles', 6: 'Minor', 7: 'Triples', 8: 'Major', 9: 'Caters', 10: 'Royal', 11: 'Cinques', 12: 'Maximus' };
   const stageOf = name => +Object.keys(STAGES).find(n => name.endsWith(STAGES[n]));
 
@@ -706,7 +710,7 @@ const Peal = (() => {
   const positioned = m => !m.six && m.hunts === 1 && (m.calls.b || m.calls.s || [''])[0].startsWith('1');
 
   const course = (m, covers = 0) => ({ id: 'course', method: m, covers, calls: 'p'.repeat(m.six ? 2 * m.stage - 1 : m.leads), length: m.six ? 12 * m.stage : m.lead.length * m.leads });
-  return { SIGN, STAGES, RINGS, HANG, ringsFor, ringOf, SCALES, scaleOf, idOf, keyOf, noteOf, name, method, methodOf, move, rounds, METHODS, COMPOSITIONS, build, course, positionOf, positioned };
+  return { SIGN, STAGES, RINGS, HANG, ringsFor, ringOf, SCALES, scaleOf, octavesOf, idOf, keyOf, noteOf, name, method, methodOf, move, rounds, METHODS, COMPOSITIONS, build, course, positionOf, positioned };
 })();
 if (typeof module !== 'undefined') module.exports = Peal;
 
@@ -2163,7 +2167,7 @@ const Sound = (() => {
   if (!/^[0-8]{12}$/.test(wants.ringers)) wants = { ...Band.USUAL };
   let peal = null, band = null, N = 12; const usualRow = () => Band.rowFor(N, peal.ring[N - 1]);
   const spot = b => Scene.HANG.indexOf(peal.ring[b - 1]) + 1;                                     // where a bell hangs in the picture, the 6 flat between the 6 and the 7
-  const scaleSay = () => { const s = peal.set.scale; if (!s) return ''; const names = s.names.map(q => `${q.name} in ${/^(Arab|United)/.test(q.place) ? 'the ' : ''}${q.place}`); return ` That’s ${s.notes === 8 ? 'an' : 'a'} ${COUNT[s.notes].toLowerCase()}-note scale on ${Peal.noteOf(peal.ring.at(-1))}, called ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`; };
+  const scaleSay = () => { const s = peal.set.scale; if (!s) return ''; const names = s.names.map(q => `${q.name} in ${/^(Arab|United)/.test(q.place) ? 'the ' : ''}${q.place}`); return ` That’s ${s.notes === 8 ? 'an' : 'a'} ${COUNT[s.notes].toLowerCase()}-note scale on ${Peal.noteOf(s.home)}, called ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`; };
   const onBells = () => peal.set.id === 'all12' ? 'all twelve' : `${peal.set.picked ? 'a' : 'the'} ${peal.set.title.toLowerCase()}`;
   const noun = () => peal.extent ? 'extent' : peal.total >= 5000 ? 'peal' : peal.total >= 1250 ? 'quarter peal' : 'touch', times = n => { let f = 1; for (let k = 2; k <= n; k++) f *= k; return f; };
   const run = { on: false, from: 0, since: 0 }, PAUSE = 1500;                                     // a breath before the first blow

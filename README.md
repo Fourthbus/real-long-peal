@@ -32,7 +32,7 @@ A web page that rings church bells, and helps you learn bell ringing (or makes b
 
 The bells sound A G F♯ E D C♯ B A G F♯ E D from the 1 to the 12, and the 6 flat is a C. A set that ends on the 12 is a back set, and one that starts from the 1 is a front set. The rest are the middle ten, eight and six, and the back or front of each.
 
-Or pick your own from all thirteen, in any combination. The scales at the foot of the picture are ideas to try, from five notes to eight: tap the bells yourself, and the page names the scale when you find it. Many countries share a scale under different names, listed in alphabetical order of country. The bells give the nearest notes, not the tuning or style of the music, and a raga or a maqam is more than its notes.
+Or pick your own from all thirteen, in any combination. The scales at the foot of the picture are ideas to try, from five notes to eight, with the most common of each country first. Pale bells are the same notes an octave higher or lower, for ringing a scale on more bells. To try one, tap the bells yourself, and the page names the scale when you find it. Many countries share a scale under different names, listed in alphabetical order of country. The bells give the nearest notes, not the tuning or style of the music, and a raga or a maqam is more than its notes.
 
 ![The sets of bells: which bells are in each, what it is called and its key, and scales from round the world to pick by hand](sets-of-bells.svg)
 
