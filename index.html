@@ -194,7 +194,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
 <section id="people" class="band"><div class="in">
   <div>
     <h2>Rung by people, more or less</h2>
-    <p>No band rings like a machine. I measured dozens of real touches, from bands well short of a star to bands with six, and this one is made from what they had in common: a little scatter in every blow, and now and then a real mistake. The first rounds are slow, and after that the speed wanders. Every bell has its own ringer, and the stars come from how they ring together, so good ringers can carry a learner, though one bell out of place unsettles everybody. It starts with the best on every rope, steadier than any real band I measured.</p>
+    <p>No band ring like a machine. Every bell has its own ringer, and the stars come from how they ring together, so good ringers can carry a learner, though one bell out of place unsettles everybody. It starts with the best on every rope, steadier than most real bands.</p>
     <div class="dial"><label for="level">The band</label><output id="levelsay" for="level"></output><input type="range" id="level" min="0" max="8" step="1"><p class="ends"><span>learners</span><span>competition</span></p><small id="levelnote"></small></div>
     <div><h3 id="ringershead">Who’s ringing</h3><p class="note">Tap a ringer and somebody else takes the rope. Can you get a star with a learner in the band?</p><div id="ringers" role="group" aria-labelledby="ringershead"></div>
       <div class="small"><button class="btn" id="newband" type="button">Try another band</button><button class="btn" id="usual" type="button">Back to the usual</button></div></div>
@@ -202,7 +202,7 @@ a{color:inherit;text-decoration-color:var(--leaf);text-decoration-thickness:1.5p
     <fieldset id="muffles"><legend>Muffles</legend><label><input type="radio" name="muffles" id="open" value="open" autocomplete="off" checked>open</label><label><input type="radio" name="muffles" id="halfmuffled" value="half" autocomplete="off">half-muffled</label></fieldset>
     <p class="note" id="mufflenote">Half-muffled, each backstroke is a dull echo of the handstroke. It’s for funerals, Remembrance Sunday and the last of the old year.</p>
   </div>
-  <div><h3>How HawkEar hears</h3><p class="note"><a href="https://www.12bell.org.uk/hawkear/" target="_blank" rel="noopener">HawkEar</a> times every blow a real band rings, and gives the band stars. This band is made up, so the page works the figures out for itself, with the same Contest model that HawkEar uses.</p>
+  <div><h3>How HawkEar hears</h3><p class="note"><a href="https://www.12bell.org.uk/hawkear/" target="_blank" rel="noopener">HawkEar</a> analyses every blow a real band ring, and gives the band stars. This band are made up, so the page works the figures out for itself from a reverse-engineered HawkEar Contest Model.</p>
     <dl id="marks"></dl><p class="note" id="marksnote"></p>
     <p>The dots are the last twenty whole pulls, + late and − early. An arrow is off the scale, which usually means a clash. The averages and standard deviations are for the whole touch, clashes and all.</p><canvas id="striking" role="img" aria-label="How early or late each bell has struck lately, in milliseconds, with handstrokes above and backstrokes below"></canvas>
     <p class="note">At the usual speed for the bells the stars go by the milliseconds alone, as HawkEar’s do. In a quicker peal the same stars take closer striking. The model follows the band’s own speed, so an error is how far a blow is from where the ringing before it says it should be. A fault is a blow more than a quarter of the gap between bells out.</p></div>
@@ -1050,7 +1050,7 @@ if (typeof module !== 'undefined') module.exports = Own;
 /* ---------- The band ----------
    Turns rows into moments. Nobody rings like a clock: the pace drifts through a peal, every ringer
    is habitually a shade early or late, by one amount at handstroke and another at backstroke, and every blow lands a little off its place.
-   How much of each comes from HawkEar's timings of real touches, from bands with no stars to bands with six. The same band always makes the same mistakes. */
+   How much of each comes from HawkEar's timings of real touches, from bands with no stars to bands with six. The same band always make the same mistakes. */
 const Band = (() => {
   const LEADIN = 8, GAP = 1;                                 // rows of rounds before "Go"; the handstroke gap, in beats: real touches run from three quarters of one to a little over one
   // The standards a ringer, or a whole band, can ring to, from learners to six stars. HawkEar's own touch lists give the stars, by the Contest model's error alone, whatever the number of bells;
@@ -2518,7 +2518,7 @@ const Sound = (() => {
     const all = ringers(), stars = Band.LEVELS[band.level].stars, strong = all.filter(l => l.stars).length, weak = N - strong, low = Math.min(...all.map(l => l.stars)), high = Math.max(...all.map(l => l.stars));
     if (all.every(l => l === all[0])) return all[0].stars ? `Everyone here is a ${count(all[0].stars).toLowerCase()}-star ringer.` : `Everyone here is ${['a learner', 'an improver', 'nearly up to a star'][Band.LEVELS.indexOf(all[0])]}.`;
     if (!strong) return 'Nobody here is up to a star yet.'; if (!weak) return `The ringers go from ${starry(low).toLowerCase()} to ${count(high).toLowerCase()}.`;
-    return stars ? `${count(weak)} of the ${N} ringers ${weak > 1 ? 'aren’t' : 'isn’t'} up to a star, and the band still gets ${starry(stars).toLowerCase()}.` : `${count(strong)} of the ${N} ringers ${strong > 1 ? 'are' : 'is'} good enough for stars, but the band isn’t there yet.`;
+    return stars ? `${count(weak)} of the ${N} ringers ${weak > 1 ? 'aren’t' : 'isn’t'} up to a star, and the band still get ${starry(stars).toLowerCase()}.` : `${count(strong)} of the ${N} ringers ${strong > 1 ? 'are' : 'is'} good enough for stars, but the band aren't there yet.`;
   };
   const showRingers = () => {
     $('ringers').innerHTML = ringers().map((l, k) => k + 1 === own ? `<button type="button" disabled><b>${name(k + 1)}</b><span>You</span></button>` : `<button type="button" data-rope="${k}" aria-label="Bell ${k + 1}, ${standard(l).toLowerCase()}. Swap the ringer"><b>${name(k + 1)}</b><span>${mark(l)}</span></button>`).join('');
