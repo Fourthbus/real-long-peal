@@ -6,7 +6,7 @@ const INK = '#2b2118', SOFT = '#6d6354', LINE = '#b9ac90', PAPER = '#f6f0e1', BA
 const COLOUR = { D: '#7d1f2b', G: '#a8741a', A: '#2f6b5e' }, OTHER = '#5b6076', SCALE = '#74406f';
 const family = t => t.match(/ of (middle \w+)$/)?.[1] || (/^Middle/.test(t) ? t.toLowerCase() : t.split(' ')[0].toLowerCase());
 const GROUPS = [['all', ''], ['back', 'Back: ends on the 12'], ['front', 'Front: starts from the 1'], ['middle ten', ''], ['middle eight', ''], ['middle six', '']];
-const W = 908, ROW = 27, HEAD = 34, LEFT = 300, STEP = 38, KEY = LEFT + STEP * 13 + 4;
+const W = 940, ROW = 27, HEAD = 34, LEFT = 300, STEP = 38, KEY = LEFT + STEP * 13 + 4;
 const colour = key => (/^[DGA] major$/.test(key) ? COLOUR[key[0]] : OTHER);
 const text = (x, y, s, more = '') => `<text x="${x}" y="${y}" ${more}>${s}</text>`;
 // a bell seen from the side, h high, standing with its middle on (x, y); heavier bells are drawn bigger
@@ -26,15 +26,18 @@ for (const [id, title] of GROUPS) {
   });
   if (last > top) out += `<path d="M30 ${whole ? top + ROW - 5 : top}V${last}" stroke="${LINE}" stroke-width="1.5"/>`;
 }
-// scales from round the world, for picking by hand: the names on the left, the notes from the lightest bell down on the right
-y += 12 + HEAD; out += text(24, y - 11, 'Pick your own: five-note scales from round the world', `font-weight="700" fill="${INK}"`);
-SCALES.forEach((s, k) => {
-  const [first, ...more] = s.names, high = more.length ? 44 : ROW, c = y + high / 2, called = q => `${q.name} (${q.place})`;
-  if (k % 2 === 0) out += `<rect x="12" y="${y}" width="${W - 24}" height="${high}" fill="${BAND}"/>`;
-  out += text(24, more.length ? c - 3 : c + 5, called(first), `fill="${INK}"`); if (more.length) out += text(24, c + 14, more.map(called).join(', '), `font-size="12" fill="${SOFT}"`);
-  ORDER.forEach((b, i) => { const at = LEFT + STEP * i + STEP / 2; out += s.bells.includes(b) ? bell(at, c, 13 + i * .75, SCALE) : `<circle cx="${at}" cy="${c}" r="1.6" fill="${LINE}"/>`; });
-  out += text(KEY, c + 5, s.bells.map(noteOf).join(' '), `fill="${SCALE}" font-size="13"`); y += high;
-});
+// scales from round the world, for picking by hand. Every name has a line of its own, all alike; the notes on the right go from the lightest bell down
+y += 12 + HEAD; out += text(24, y - 11, 'Pick your own: scales from round the world', `font-weight="700" fill="${INK}"`);
+for (const [n, title] of [[5, 'Five notes'], [6, 'Six notes'], [7, 'Seven notes'], [8, 'Eight notes']]) {
+  y += HEAD - 6; out += text(24, y - 9, title, `font-weight="700" fill="${SCALE}"`);
+  SCALES.filter(s => s.notes === n).forEach((s, k) => {
+    const high = ROW + 20 * (s.names.length - 1), c = y + high / 2;
+    if (k % 2 === 0) out += `<rect x="12" y="${y}" width="${W - 24}" height="${high}" fill="${BAND}"/>`;
+    s.names.forEach((q, i) => { out += text(24, y + ROW / 2 + 5 + 20 * i, `${q.place}: ${q.name}`, `fill="${INK}"`); });
+    ORDER.forEach((b, i) => { const at = LEFT + STEP * i + STEP / 2; out += s.bells.includes(b) ? bell(at, c, 13 + i * .75, SCALE) : `<circle cx="${at}" cy="${c}" r="1.6" fill="${LINE}"/>`; });
+    out += text(KEY, c + 5, s.bells.map(noteOf).join(' '), `fill="${SCALE}" font-size="13"`); y += high;
+  });
+}
 const H = y + 18, heads = ORDER.map((b, i) => text(LEFT + STEP * i + STEP / 2, 42, b === 13 ? '6♭' : b, `text-anchor="middle" font-weight="700" fill="${INK}"`)).join('') + text(24, 42, 'Set', `font-weight="700" fill="${INK}"`) + text(KEY, 42, 'Key', `font-weight="700" fill="${INK}"`);
-fs.writeFileSync(path.join(__dirname, '../sets-of-bells.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Cabin, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15"><title>The sets of bells and what they are called, and five-note scales to pick by hand</title><rect width="${W}" height="${H}" rx="8" fill="${PAPER}"/>${heads}<path d="M12 54H${W - 12}" stroke="${INK}" stroke-width="1.5"/>${out}</svg>\n`);
+fs.writeFileSync(path.join(__dirname, '../sets-of-bells.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Cabin, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15"><title>The sets of bells and what they are called, and scales from round the world to pick by hand</title><rect width="${W}" height="${H}" rx="8" fill="${PAPER}"/>${heads}<path d="M12 54H${W - 12}" stroke="${INK}" stroke-width="1.5"/>${out}</svg>\n`);
 console.log(`sets-of-bells.svg: ${RINGS.length} sets`);

@@ -14,7 +14,7 @@
   if (!/^[0-8]{12}$/.test(wants.ringers)) wants = { ...Band.USUAL };
   let peal = null, band = null, N = 12; const usualRow = () => Band.rowFor(N, peal.ring[N - 1]);
   const spot = b => Scene.HANG.indexOf(peal.ring[b - 1]) + 1;                                     // where a bell hangs in the picture, the 6 flat between the 6 and the 7
-  const scaleSay = () => { const s = peal.set.scale; if (!s) return ''; const names = s.names.map(q => `${q.name} in ${q.place}`); return ` That’s a five-note scale on ${Peal.noteOf(peal.ring.at(-1))}, called ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`; };
+  const scaleSay = () => { const s = peal.set.scale; if (!s) return ''; const names = s.names.map(q => `${q.name} in ${/^(Arab|United)/.test(q.place) ? 'the ' : ''}${q.place}`); return ` That’s ${s.notes === 8 ? 'an' : 'a'} ${COUNT[s.notes].toLowerCase()}-note scale on ${Peal.noteOf(peal.ring.at(-1))}, called ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`; };
   const onBells = () => peal.set.id === 'all12' ? 'all twelve' : `${peal.set.picked ? 'a' : 'the'} ${peal.set.title.toLowerCase()}`;
   const noun = () => peal.extent ? 'extent' : peal.total >= 5000 ? 'peal' : peal.total >= 1250 ? 'quarter peal' : 'touch', times = n => { let f = 1; for (let k = 2; k <= n; k++) f *= k; return f; };
   const run = { on: false, from: 0, since: 0 }, PAUSE = 1500;                                     // a breath before the first blow

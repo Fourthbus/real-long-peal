@@ -4,7 +4,8 @@ for (const r of RINGS) {                                                        
   if (Peal.idOf([...r.bells].reverse()) !== r.id || Peal.ringOf(r.bells.map(b => b === 13 ? '6b' : b).join('.'), r.bells.length) !== r) no(r.title);
   const key = Peal.keyOf(r.bells); if (key && key !== r.key) no(r.title, 'is said to be in', r.key, 'but sounds in', key);
 }
-for (const s of SCALES) { if (Peal.scaleOf(s.bells) !== s || HANG.filter(b => s.bells.includes(b)).join() !== s.bells.join()) no(s.names[0].name); if (RINGS.some(r => r.bells.join() === s.bells.join())) no(s.names[0].name, 'is a set already'); }
+for (const s of SCALES) { if (Peal.scaleOf(s.bells) !== s || HANG.filter(b => s.bells.includes(b)).join() !== s.bells.join()) no(s.names[0].name) }
+for (const s of SCALES) if (s.names.some((q, k) => k && q.place <= s.names[k - 1].place)) no(s.names.map(q => q.place).join(), 'are out of order');
 if (new Set(SCALES.map(s => s.steps)).size !== SCALES.length) no('two scales are the same');
 let many = 0, named = 0; for (let k = 1; k < 1 << 13; k++) {
   const bells = HANG.filter((_, i) => k >> i & 1); if (bells.length < 2 || bells.length > 12) continue; many++;

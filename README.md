@@ -32,9 +32,9 @@ A web page that rings church bells, and helps you learn bell ringing (or makes b
 
 The bells sound A G F♯ E D C♯ B A G F♯ E D from the 1 to the 12, and the 6 flat is a C. A set that ends on the 12 is a back set, and one that starts from the 1 is a front set. The rest are the middle ten, eight and six, and the back or front of each.
 
-Or pick your own from all thirteen, in any combination. The five-note scales at the foot of the picture are ideas to try: they aren't in the list of sets, so tap the bells yourself, and the page names the scale when you find it. The same shape of scale turns up under different names around the world. The bells give its nearest notes, not the tuning or style of the music it comes from.
+Or pick your own from all thirteen, in any combination. The scales at the foot of the picture are ideas to try, from five notes to eight: tap the bells yourself, and the page names the scale when you find it. Many countries share a scale under different names, listed in alphabetical order of country. The bells give the nearest notes, not the tuning or style of the music, and a raga or a maqam is more than its notes.
 
-![The sets of bells: which bells are in each, what it is called and its key, and five-note scales to pick by hand](sets-of-bells.svg)
+![The sets of bells: which bells are in each, what it is called and its key, and scales from round the world to pick by hand](sets-of-bells.svg)
 
 ## Published compositions
 
@@ -73,7 +73,7 @@ The compositions belong to their composers.
 - Central Council peal records: [25,056 Bristol Surprise Maximus](https://cccbr.org.uk/peal-performance/?id=517) and [40,320 Plain Bob Major](https://cccbr.org.uk/peal-performance/?id=14).
 - Ancient Society of College Youths, [Landmarks in History](https://www.ascy.org.uk/his_landmarks.htm): the 15,840 of Kent Treble Bob Major in 1868.
 - Dorothy L. Sayers, [*The Nine Tailors*](https://en.wikipedia.org/wiki/The_Nine_Tailors), Gollancz, 1934: nine hours of Kent Treble Bob Major to see in the New Year, and what was in the bell chamber.
-- The five-note scales: Wikipedia on the [Chinese modes and Indian ragas](https://en.wikipedia.org/wiki/Pentatonic_scale) and the [hirajoshi and iwato](https://en.wikipedia.org/wiki/Hiraj%C5%8Dshi_scale) scales, [Musicnotes](https://www.musicnotes.com/blog/japanese-scales-in-music-theory/) for the other Japanese ones, [Raga Junglism](https://ragajunglism.org/tag/audav) for more ragas, [Ethiopian Music Modes](https://music-of-ethiopia.pubpub.org/pub/v1v1u0fy/release/2) for the qenet, and [Okinawa's scale](https://www.asahi-net.or.jp/~HB9T-KTD/music/English/Research/Genre/Ethnic/okinawan.html).
+- The scales: Wikipedia on [pentatonic](https://en.wikipedia.org/wiki/Pentatonic_scale), [hirajoshi and iwato](https://en.wikipedia.org/wiki/Hiraj%C5%8Dshi_scale), [blues](https://en.wikipedia.org/wiki/Blues_scale) and [bebop](https://en.wikipedia.org/wiki/Bebop_scale) scales, the [thaats and the modes that match them](https://en.wikipedia.org/wiki/Thaat) and the [Arabic maqamat](https://en.wikipedia.org/wiki/Arab_maqam); [Musicnotes](https://www.musicnotes.com/blog/japanese-scales-in-music-theory/) for the other Japanese scales; [Raga Junglism](https://ragajunglism.org/ragas/tags/) for the ragas; [Ethiopian Music Modes](https://music-of-ethiopia.pubpub.org/pub/v1v1u0fy/release/2) for the qenet; [Okinawa's scale](https://www.asahi-net.or.jp/~HB9T-KTD/music/English/Research/Genre/Ethnic/okinawan.html); and [Hello Music Theory](https://hellomusictheory.com/learn/bebop-scales/) for the two bebop scales.
 - Fabian Stedman, [*Campanalogia*](https://www.gutenberg.org/ebooks/73423), 1677.
 - *Dove's Guide*, [Cambridge, S Mary the Great](https://dove.cccbr.org.uk/detail.php?tbid=922): the bells' weights and notes.
 - BellBoard, [1,280 Cambridge Surprise Major at Great St Mary's](https://bb.ringingworld.co.uk/view.php?id=1985005): the pace on eight bells.
